@@ -1,0 +1,349 @@
+/* Bauteile für die Visualisierungen auf den Office-Folien: Symbole, Handy-Apps, Paket-Inspektor, Animationen.
+   Alles bleibt im Office-Look: Standardfarben, Calibri, Formen wie aus "Einfügen > Formen" und "Symbole". */
+
+/* ---------- Symbole ---------- */
+.reveal section.office svg.icon { position: absolute; overflow: visible; --f: #4472C4; --s: #2F528F; }
+.reveal section.office svg.mini { flex: none; width: 34px; height: 34px; overflow: visible; --f: #4472C4; --s: #2F528F; }
+.reveal section.office .orange:is(svg.icon, svg.mini) { --f: #ED7D31; --s: #AE5A21; }
+.reveal section.office .gruen:is(svg.icon, svg.mini) { --f: #70AD47; --s: #507E32; }
+.reveal section.office .grau:is(svg.icon, svg.mini) { --f: #A5A5A5; --s: #7F7F7F; }
+.reveal section.office .an:is(svg.icon, svg.mini) {
+  --h: #FFD966;
+  filter: drop-shadow(0 0 8px #FFC000) drop-shadow(0 0 24px rgba(255, 192, 0, 0.7));
+}
+.reveal section.office .form svg.mini { --f: #fff; --s: #fff; --h: transparent; --w: transparent; }
+/* reveal.js setzt b und strong auf normale Schrift zurück */
+.reveal section.office :is(b, strong) { font-weight: 700; }
+.reveal section.office .form:is(.gold, .grau) svg.mini { --f: #404040; --s: #404040; }
+.reveal section.office .form.mitbild { flex-direction: row; gap: 8px; }
+
+/* ---------- Kleine Formen ---------- */
+.reveal section.office .siegel {
+  position: absolute; box-sizing: border-box; height: 56px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  border: 2px solid #404040; border-radius: 8px; background: #fff; font-size: 13px; line-height: 1.15;
+}
+.reveal section.office .siegel b { font-size: 17px; }
+.reveal section.office .siegel.matter { height: 64px; border: 3px solid #2F528F; color: #2F528F; }
+.reveal section.office .siegel.matter b { font-size: 28px; }
+
+.reveal section.office .system {
+  position: absolute; box-sizing: border-box; width: 300px; height: 96px;
+  display: flex; align-items: center; gap: 12px; padding: 0 16px;
+  background: #DAE3F3; border: 1.33px solid #2F528F; font-size: 23px;
+}
+.reveal section.office .system svg.mini { width: 50px; height: 50px; --f: #404040; }
+
+.reveal section.office .marke {
+  position: absolute; width: 44px; height: 44px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 28px; font-weight: 700; line-height: 1;
+}
+.reveal section.office .marke.ja { background: #70AD47; }
+.reveal section.office .marke.nein { background: #C00000; }
+
+.reveal section.office .punkt {
+  position: absolute; width: 18px; height: 18px; border-radius: 50%;
+  background: #4472C4; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #2F528F;
+}
+.reveal section.office .nummer {
+  position: absolute; width: 36px; height: 36px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #ED7D31; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #AE5A21;
+  color: #fff; font-size: 22px; font-weight: 700;
+}
+.reveal section.office .ring {
+  position: absolute; box-sizing: border-box; border: 4px solid var(--c, #FFC000); border-radius: 12px;
+  box-shadow: 0 0 12px var(--c, #FFC000);
+}
+.reveal section.office .ring.rund { border-radius: 50%; }
+.reveal section.office .kreuz { position: absolute; color: #C00000; font-size: 110px; font-weight: 700; line-height: 1; }
+
+/* Sprechblase */
+.reveal section.office .blase {
+  position: absolute; box-sizing: border-box; text-align: center; white-space: nowrap;
+  background: #fff; border: 2px solid #595959; border-radius: 14px; padding: 3px 8px; font-size: 17px;
+}
+.reveal section.office .blase.gruen { border-color: #507E32; background: #E2F0D9; font-weight: 700; }
+.reveal section.office .blase.grau { color: #7F7F7F; border-color: #BFBFBF; }
+
+/* Batterie */
+.reveal section.office .batterie {
+  position: absolute; width: 40px; height: 18px; box-sizing: border-box;
+  border: 2px solid #404040; border-radius: 4px; background: #fff;
+}
+.reveal section.office .batterie::after {
+  content: ""; position: absolute; right: -6px; top: 3px; width: 3px; height: 8px; background: #404040;
+}
+.reveal section.office .batterie > b {
+  position: absolute; left: 2px; top: 2px; bottom: 2px;
+  width: calc((100% - 4px) * var(--stand, 1)); background: var(--c, #70AD47);
+}
+
+/* Adresszeile wie im Browser */
+.reveal section.office .adresse {
+  position: absolute; box-sizing: border-box; display: flex; align-items: center; padding: 0 24px;
+  border: 2px solid #BFBFBF; border-radius: 28px; background: #fff;
+  font-family: "Consolas", "Menlo", monospace; font-size: 30px; white-space: pre;
+}
+.reveal section.office .adresse .cursor {
+  display: inline-block; width: 3px; height: 32px; background: #000; margin-left: 2px;
+  animation: blinken 1s steps(1) infinite;
+}
+@keyframes blinken { 50% { opacity: 0; } }
+.reveal section.office .taste {
+  position: absolute; width: 56px; height: 40px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  background: #F2F2F2; border: 2px solid #A6A6A6; border-bottom-width: 5px; font-size: 24px;
+}
+
+/* Cluster als Karte */
+.reveal section.office .clusterkarte {
+  position: absolute; box-sizing: border-box; background: #fff;
+  border: 1.33px solid #A6A6A6; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2); font-size: 20px;
+}
+.reveal section.office .ck-kopf {
+  position: relative; background: #70AD47; color: #fff; padding: 10px 14px; font-weight: 700;
+}
+.reveal section.office .ck-zeile {
+  display: flex; align-items: center; gap: 8px; padding: 14px; border-top: 1px solid #E7E6E6;
+}
+.reveal section.office .ck-art { width: 92px; flex: none; color: #7F7F7F; font-size: 16px; }
+.reveal section.office .knopf {
+  position: relative; padding: 3px 9px; border-radius: 6px; background: #DAE3F3; border: 1.33px solid #2F528F;
+}
+.reveal section.office .innen { position: absolute; inset: -7px; }
+
+/* ---------- Handy mit App ---------- */
+.reveal section.office .telefon {
+  position: absolute; box-sizing: border-box; padding: 9px; border-radius: 30px; background: #262626;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
+}
+.reveal section.office .bildschirm {
+  position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 22px;
+  background: #F2F2F2; font-size: 15px; line-height: 1.2; color: #000;
+}
+.reveal section.office .bildschirm .kopf { position: absolute; left: 14px; top: 18px; font-size: 21px; font-weight: 700; }
+.reveal section.office .bildschirm .kachel {
+  position: absolute; left: 10px; right: 10px; box-sizing: border-box; padding: 9px 11px;
+  background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+.reveal section.office .k-zeile { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.reveal section.office .k-info { margin-top: 6px; color: #7F7F7F; font-size: 14px; }
+.reveal section.office .k-gross { margin-top: 4px; font-size: 24px; font-weight: 700; color: #2F528F; }
+.reveal section.office .schalter {
+  position: relative; margin-left: auto; flex: none; width: 40px; height: 24px; border-radius: 12px; background: #BFBFBF;
+}
+.reveal section.office .schalter::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+.reveal section.office .schalter.ein { background: #70AD47; }
+.reveal section.office .schalter.ein::after { left: 19px; }
+.reveal section.office .regler { position: relative; height: 6px; margin-top: 10px; border-radius: 3px; background: #D9D9D9; }
+.reveal section.office .regler > b { position: absolute; left: 0; top: 0; bottom: 0; width: 60%; border-radius: 3px; background: #FFC000; }
+/* Ein ganzer Bildschirminhalt, der den vorigen verdeckt */
+.reveal section.office .panel {
+  position: absolute; inset: 0; background: #F2F2F2; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 14px; box-sizing: border-box;
+}
+.reveal section.office .panel b { font-size: 18px; }
+.reveal section.office .panel .gross { font-size: 30px; }
+.reveal section.office .dialog {
+  position: absolute; left: 10px; right: 10px; bottom: 14px; box-sizing: border-box; padding: 12px;
+  background: #fff; border-radius: 14px; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3); text-align: center;
+}
+.reveal section.office .sucher {
+  width: 96px; height: 96px; box-sizing: border-box; border: 3px solid #fff; border-radius: 12px;
+  outline: 2px dashed #7F7F7F; outline-offset: -12px; background: #404040;
+}
+
+/* ---------- Fliegende Inhalte ---------- */
+.reveal section.office .paket.weiss {
+  background: #fff; color: #000; border: 1.33px solid #A6A6A6; border-left: 8px solid var(--c, #4472C4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); font-size: 19px; line-height: 1.35; text-align: left; padding: 8px 16px;
+}
+.reveal section.office .paket.ausweis {
+  padding: 0; background: #fff; color: #000; border: 1.33px solid #7F7F7F; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); font-size: 15px; line-height: 1.3; text-align: left; min-width: 170px;
+}
+.reveal section.office .paket.ausweis b { display: block; padding: 4px 10px; background: var(--c, #4472C4); color: #fff; }
+.reveal section.office .paket.ausweis span { display: block; padding: 2px 10px; }
+.reveal section.office .paket.ausweis span:last-child { padding-bottom: 6px; }
+.reveal section.office .paket.zettel {
+  background: #FFF2CC; color: #000; border: 1px solid #BF9000; box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.25);
+  font-size: 17px; padding: 8px 12px; line-height: 1.3; text-align: center;
+}
+.reveal section.office .paket.nackt { background: none; border: none; padding: 0; }
+.reveal section.office .paket.nackt svg.mini { width: 56px; height: 56px; }
+.reveal section.office .paket.orange { background: #ED7D31; border-color: #AE5A21; }
+.reveal section.office .paket.gruen { background: #70AD47; border-color: #507E32; }
+.reveal section.office .paket.gold { background: #FFC000; border-color: #BC8C00; color: #000; }
+
+/* ---------- Schrittleiste ---------- */
+.reveal section.office .schritt {
+  position: absolute; box-sizing: border-box; height: 40px; width: 148px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 20px; background: #F2F2F2; border: 1.33px solid #D9D9D9; color: #A6A6A6; font-size: 17px;
+}
+.reveal section.office .schritt.aktiv { background: #4472C4; border-color: #2F528F; color: #fff; }
+
+/* Sicherer Kanal als Röhre, in der Daten fließen */
+.reveal section.office .roehre {
+  position: absolute; box-sizing: border-box; height: 30px; margin-top: -15px; border-radius: 15px;
+  border: 2px solid #4472C4;
+  background: radial-gradient(circle, #4472C4 0 3px, transparent 4px) 0 50% / 28px 28px repeat-x, #DEEBF7;
+  animation: fliessen 1.2s linear infinite;
+}
+@keyframes fliessen { to { background-position: 28px 50%, 0 0; } }
+.reveal section.office .strasse {
+  background: repeating-linear-gradient(90deg, currentColor 0 18px, transparent 18px 30px);
+  background-size: 30px 100%;
+  animation: strasse 0.8s linear infinite;
+}
+@keyframes strasse { to { background-position: 30px 0; } }
+
+/* ---------- Fenster wie ein eingefügter Screenshot ---------- */
+.reveal section.office .fenster {
+  position: absolute; box-sizing: border-box; overflow: hidden; background: #fff;
+  border: 1px solid #A6A6A6; box-shadow: 0 3px 14px rgba(0, 0, 0, 0.25);
+  font-family: "Segoe UI", "Calibri", "Carlito", sans-serif; font-size: 15px;
+}
+.reveal section.office .fenster .leiste {
+  height: 28px; display: flex; align-items: center; gap: 7px; padding: 0 10px;
+  background: #E7E6E6; border-bottom: 1px solid #C9C9C9; font-size: 14px; color: #404040;
+}
+.reveal section.office .fenster .leiste i { width: 11px; height: 11px; border-radius: 50%; background: #BFBFBF; }
+.reveal section.office .fenster .leiste span { margin-left: 8px; }
+.reveal section.office .zeile {
+  position: absolute; left: 0; right: 0; height: 26px; display: flex; align-items: center;
+  font-family: "Consolas", "Menlo", monospace; font-size: 14px; white-space: nowrap; background: #E4F2F8;
+  border-bottom: 1px solid #fff;
+}
+.reveal section.office .zeile.kopf { background: #F2F2F2; font-family: "Segoe UI", "Calibri", "Carlito", sans-serif; font-weight: 700; }
+.reveal section.office .zeile.markiert { background: #2F75B5; color: #fff; }
+.reveal section.office .zeile > span { flex: none; padding: 0 8px; overflow: hidden; }
+.reveal section.office .zeile > span:last-child { flex: 1; }
+.reveal section.office .details {
+  position: absolute; left: 0; right: 0; bottom: 0; border-top: 3px solid #D9D9D9; background: #fff;
+}
+.reveal section.office .baum { position: absolute; left: 14px; top: 10px; font-size: 15px; line-height: 1.55; }
+.reveal section.office .baum .ein { padding-left: 22px; }
+.reveal section.office .hex {
+  position: absolute; top: 10px; font-family: "Consolas", "Menlo", monospace; font-size: 15px; line-height: 1.55; white-space: pre;
+}
+.reveal section.office .hx-adr { color: #A6A6A6; }
+.reveal section.office .hx-lesbar { background: #DAE3F3; }
+.reveal section.office .hx-geheim { color: #C00000; }
+.reveal section.office .hx-klar { background: #E2F0D9; }
+.reveal section.office .hx-mic { color: #7F7F7F; }
+.reveal section.office .buch { position: absolute; border-collapse: collapse; font-size: 16px; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.reveal section.office .buch th { background: #4472C4; color: #fff; padding: 4px 10px; text-align: left; }
+.reveal section.office .buch td { padding: 3px 10px; border-top: 1px solid #fff; background: #E9EBF5; font-family: "Consolas", "Menlo", monospace; font-size: 15px; }
+
+/* Verben als Karten */
+.reveal section.office .verb {
+  position: absolute; box-sizing: border-box; width: 260px; height: 230px; text-align: center;
+  border: 1.33px solid #2F528F; background: #fff;
+}
+.reveal section.office .verb b { display: block; padding: 14px 0; background: #4472C4; color: #fff; font-size: 32px; font-weight: 400; }
+.reveal section.office .verb code { display: block; margin: 26px 0 18px; font-size: 26px; color: #7F7F7F; }
+.reveal section.office .verb span { display: block; padding: 0 18px; font-size: 21px; }
+
+/* ---------- Animationen ---------- */
+/* "Zoom" */
+.reveal .slides section.office .fragment.zoom {
+  transform: scale(0.3);
+  transition: opacity 0.35s, visibility 0.35s, transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.reveal .slides section.office .fragment.zoom.visible { transform: none; }
+/* "Wischen" für beliebige Formen */
+.reveal .slides section.office .fragment.wisch {
+  opacity: 1; visibility: inherit; clip-path: inset(-20px 100% -20px -20px); transition: clip-path 0.7s linear;
+}
+.reveal .slides section.office .fragment.wisch.visible { clip-path: inset(-20px -20px -20px -20px); }
+/* "Schreibmaschine": --b ist die Breite in ch, --n die Zahl der Zeichen. Der Cursor wandert mit. */
+.reveal .slides section.office .fragment.tippen {
+  opacity: 1; visibility: inherit; display: inline-block; vertical-align: top; overflow: hidden; white-space: pre;
+  max-width: 0; transition: max-width calc(var(--n, 9) * 0.07s) steps(var(--n, 9), end);
+}
+.reveal .slides section.office .fragment.tippen.visible { max-width: var(--b, 10ch); }
+/* "Impuls" */
+.reveal .slides section.office .fragment.puls.visible { animation: puls 0.35s ease-in-out var(--verzug, 0s) 4 alternate; }
+@keyframes puls { to { transform: scale(1.12); } }
+/* Drücken eines Knopfes */
+.reveal .slides section.office .fragment.druck.visible { animation: druck 0.5s ease-in-out var(--verzug, 0s) 1; }
+@keyframes druck { 40% { transform: scale(0.86); } }
+
+/* Welle, die sich von einem Punkt aus ausbreitet. --d: Durchmesser am Ende, --mal: Wiederholungen. */
+.reveal section.office .welle {
+  position: absolute; width: var(--d, 300px); height: var(--d, 300px);
+  margin: calc(var(--d, 300px) / -2) 0 0 calc(var(--d, 300px) / -2);
+  box-sizing: border-box; border: 3px solid var(--c, #4472C4); border-radius: 50%; pointer-events: none;
+}
+.reveal section.office .welle.immer { animation: welle 2.4s ease-out var(--verzug, 0s) infinite both; }
+.reveal .slides section.office .welle.fragment { opacity: 0; visibility: hidden; transition: none; }
+.reveal .slides section.office .welle.fragment.visible {
+  visibility: visible; animation: welle var(--dauer, 1.6s) ease-out var(--verzug, 0s) var(--mal, 1) both;
+}
+@keyframes welle { from { opacity: 0.9; transform: scale(0.06); } to { opacity: 0; transform: scale(1); } }
+
+/* Scanner-Linie über einem QR-Code */
+.reveal section.office .scan { position: absolute; height: 3px; background: #FF0000; box-shadow: 0 0 8px 1px rgba(255, 0, 0, 0.7); }
+.reveal .slides section.office .scan.fragment { opacity: 0; visibility: hidden; transition: none; }
+.reveal .slides section.office .scan.fragment.visible { visibility: visible; animation: scan 1.6s ease-in-out var(--verzug, 0s) both; }
+@keyframes scan {
+  0% { opacity: 0; transform: translateY(0); }
+  10% { opacity: 1; transform: translateY(0); }
+  45% { transform: translateY(var(--weg)); }
+  85% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+
+/* Schlafende Geräte: zZ steigt immer wieder auf */
+.reveal section.office .schlaf { position: absolute; font-size: 18px; font-weight: 700; color: #7F7F7F; animation: schlaf 2.4s ease-in-out infinite; }
+@keyframes schlaf {
+  0% { opacity: 0; transform: translate(0, 6px); }
+  30%, 60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(8px, -16px); }
+}
+
+/* Symbole in weißen Formen behalten ihre Farben */
+.reveal section.office .form.leer svg.mini { --f: #4472C4; --s: #2F528F; --h: #fff; --w: #fff; }
+
+/* ---------- Folie "Wie reist eine Nachricht?": ein Paket wandert durch die Schichten ---------- */
+#reise .reise { position: absolute; left: 0; top: 0; z-index: 6; display: flex; color: #fff; font-size: 20px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); }
+#reise .reise > span { display: block; overflow: hidden; padding: 7px 12px; }
+#reise .b-matter { background: #4472C4; }
+#reise .b-ip { background: #7F7F7F; }
+#reise .b-funk { background: #70AD47; }
+#reise .b-funk.wlan { background: #BF9000; }
+.reveal .slides section#reise .reise.fragment { opacity: 0; visibility: hidden; transition: none; }
+.reveal .slides section#reise .reise.fragment.visible { visibility: visible; animation: reise 8s ease-in-out both; }
+.reveal .slides section#reise .reise.visible .b-ip { animation: band-ip 8s linear both; }
+.reveal .slides section#reise .reise.visible .b-funk { animation: band-funk 8s linear both; }
+@keyframes reise {
+  0% { opacity: 0; transform: translate(calc(208px - 50%), calc(285px - 50%)); }
+  4%, 7.5% { opacity: 1; transform: translate(calc(208px - 50%), calc(285px - 50%)); }
+  15%, 22.5% { transform: translate(calc(208px - 50%), calc(351px - 50%)); }
+  30%, 37.5% { transform: translate(calc(208px - 50%), calc(417px - 50%)); }
+  42.5% { transform: translate(calc(208px - 50%), calc(520px - 50%)); }
+  62.5% { transform: translate(calc(1072px - 50%), calc(520px - 50%)); }
+  67.5%, 73.75% { transform: translate(calc(1072px - 50%), calc(417px - 50%)); }
+  80%, 86.25% { transform: translate(calc(1072px - 50%), calc(351px - 50%)); }
+  91.25%, 95% { opacity: 1; transform: translate(calc(1072px - 50%), calc(285px - 50%)); }
+  100% { opacity: 0; transform: translate(calc(1072px - 50%), calc(285px - 50%)); }
+}
+@keyframes band-ip {
+  0%, 16% { max-width: 0; padding-left: 0; padding-right: 0; }
+  19.5%, 80.5% { max-width: 160px; padding-left: 10px; padding-right: 10px; }
+  84%, 100% { max-width: 0; padding-left: 0; padding-right: 0; }
+}
+@keyframes band-funk {
+  0%, 31% { max-width: 0; padding-left: 0; padding-right: 0; }
+  34.5%, 68% { max-width: 120px; padding-left: 10px; padding-right: 10px; }
+  71.5%, 100% { max-width: 0; padding-left: 0; padding-right: 0; }
+}
+
+/* Verzögerung pro Element über style="--verzug: 1s". Steht am Ende, weil die Regeln oben "transition" neu setzen. */
+.reveal .slides section.office .fragment.visible { transition-delay: var(--verzug, 0s); }

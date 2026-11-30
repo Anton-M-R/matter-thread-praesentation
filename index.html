@@ -7,11 +7,86 @@
   <link rel="stylesheet" href="vendor/reveal/reset.css">
   <link rel="stylesheet" href="vendor/reveal/reveal.css">
   <link rel="stylesheet" href="css/office.css">
+  <link rel="stylesheet" href="css/visual.css">
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
   </script>
 </head>
 <body>
+  <!-- Symbole für die Folien, Office-Stil. Farben über --f (Fläche), --s (Kontur), --h (Glas, Licht). -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-gluehbirne" viewBox="0 0 100 100">
+        <path d="M50 6a30 30 0 0 0-18 54c4 3 6 8 6 12h24c0-4 2-9 6-12A30 30 0 0 0 50 6z" fill="var(--h,#fff)" stroke="var(--s,#2F528F)" stroke-width="4"/>
+        <rect x="37" y="76" width="26" height="7" rx="2" fill="var(--f,#4472C4)"/>
+        <rect x="39" y="86" width="22" height="7" rx="2" fill="var(--f,#4472C4)"/>
+      </symbol>
+      <symbol id="i-stehlampe" viewBox="0 0 100 100">
+        <path d="M30 6h40l12 30H18z" fill="var(--h,#fff)" stroke="var(--s,#2F528F)" stroke-width="4" stroke-linejoin="round"/>
+        <rect x="47" y="36" width="6" height="52" fill="var(--f,#4472C4)"/>
+        <rect x="30" y="88" width="40" height="7" rx="3" fill="var(--f,#4472C4)"/>
+      </symbol>
+      <symbol id="i-steckdose" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="4"/>
+        <circle cx="50" cy="50" r="30" fill="#F2F2F2" stroke="var(--s,#2F528F)" stroke-width="2"/>
+        <circle cx="38" cy="50" r="6" fill="var(--s,#2F528F)"/>
+        <circle cx="62" cy="50" r="6" fill="var(--s,#2F528F)"/>
+      </symbol>
+      <symbol id="i-router" viewBox="0 0 100 100">
+        <path d="M28 52 20 22M72 52l8-30" stroke="var(--s,#2F528F)" stroke-width="5" stroke-linecap="round"/>
+        <rect x="8" y="50" width="84" height="32" rx="8" fill="var(--f,#4472C4)" stroke="var(--s,#2F528F)" stroke-width="3"/>
+        <circle cx="24" cy="66" r="4" fill="#A9D18E"/><circle cx="38" cy="66" r="4" fill="#A9D18E"/><circle cx="52" cy="66" r="4" fill="#A9D18E"/>
+      </symbol>
+      <symbol id="i-bridge" viewBox="0 0 100 100">
+        <rect x="10" y="10" width="80" height="80" rx="24" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="4"/>
+        <circle cx="50" cy="50" r="16" fill="none" stroke="var(--f,#4472C4)" stroke-width="7"/>
+      </symbol>
+      <symbol id="i-taster" viewBox="0 0 100 100">
+        <rect x="12" y="12" width="76" height="76" rx="16" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="4"/>
+        <circle cx="50" cy="50" r="22" fill="var(--f,#4472C4)" stroke="var(--s,#2F528F)" stroke-width="3"/>
+      </symbol>
+      <symbol id="i-laptop" viewBox="0 0 100 100">
+        <rect x="16" y="18" width="68" height="48" rx="4" fill="var(--f,#4472C4)"/>
+        <rect x="21" y="23" width="58" height="38" fill="#fff"/>
+        <path d="M6 70h88l-6 10H12z" fill="var(--s,#2F528F)"/>
+      </symbol>
+      <symbol id="i-tv" viewBox="0 0 100 100">
+        <rect x="6" y="14" width="88" height="58" rx="4" fill="var(--f,#4472C4)"/>
+        <rect x="11" y="19" width="78" height="48" fill="#fff"/>
+        <path d="M40 72h20l4 12H36z" fill="var(--s,#2F528F)"/>
+      </symbol>
+      <symbol id="i-drucker" viewBox="0 0 100 100">
+        <rect x="26" y="10" width="48" height="26" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="3"/>
+        <rect x="8" y="34" width="84" height="38" rx="6" fill="var(--f,#4472C4)"/>
+        <rect x="26" y="60" width="48" height="30" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="3"/>
+      </symbol>
+      <symbol id="i-luftreiniger" viewBox="0 0 100 100">
+        <rect x="28" y="8" width="44" height="86" rx="14" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="4"/>
+        <path d="M38 50h24M38 60h24M38 70h24M38 80h24" stroke="var(--f,#4472C4)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="50" cy="26" r="7" fill="var(--f,#4472C4)"/>
+      </symbol>
+      <symbol id="i-thermometer" viewBox="0 0 100 100">
+        <path d="M42 14a8 8 0 0 1 16 0v46a16 16 0 1 1-16 0z" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="4"/>
+        <circle cx="50" cy="74" r="10" fill="#C00000"/><rect x="47" y="36" width="6" height="36" fill="#C00000"/>
+      </symbol>
+      <symbol id="i-handy" viewBox="0 0 100 100">
+        <rect x="28" y="6" width="44" height="88" rx="9" fill="var(--f,#404040)"/>
+        <rect x="32" y="14" width="36" height="68" rx="3" fill="#fff"/>
+      </symbol>
+      <symbol id="i-schloss" viewBox="0 0 100 100">
+        <path d="M32 46V32a18 18 0 0 1 36 0v14" fill="none" stroke="#404040" stroke-width="8"/>
+        <rect x="22" y="44" width="56" height="46" rx="6" fill="var(--f,#FFC000)" stroke="#404040" stroke-width="3"/>
+        <circle cx="50" cy="62" r="6" fill="#404040"/><rect x="47" y="64" width="6" height="13" fill="#404040"/>
+      </symbol>
+      <symbol id="i-schluessel" viewBox="0 0 100 100">
+        <circle cx="28" cy="50" r="17" fill="none" stroke="var(--f,#BF9000)" stroke-width="9"/>
+        <path d="M45 50h47M82 50v15M70 50v11" stroke="var(--f,#BF9000)" stroke-width="9" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="i-wolke" viewBox="0 0 100 100">
+        <path d="M28 76a18 18 0 0 1-2-36 24 24 0 0 1 46-6 21 21 0 0 1 4 42z" fill="#fff" stroke="var(--s,#7F7F7F)" stroke-width="4"/>
+      </symbol>
+    </defs>
+  </svg>
   <div class="reveal">
     <div class="slides">
       <!-- Szene 1: Mein Smart Home. Jedes Fragment ist ein Klick aus szene-1-smart-home.md, Klick 9 ist die Folie danach. -->
@@ -49,52 +124,61 @@
 
       <section id="wer" class="office">
         <h2>Wer steht hinter Matter?</h2>
-        <div class="form" style="left:88px;top:200px;width:240px;height:80px">Apple Home</div>
-        <div class="form" style="left:376px;top:200px;width:240px;height:80px">Google Home</div>
-        <div class="form" style="left:664px;top:200px;width:240px;height:80px">Amazon Alexa</div>
-        <div class="form" style="left:952px;top:200px;width:240px;height:80px">Samsung SmartThings</div>
-        <div class="fragment fade-out" data-fragment-index="3">
-          <div class="form hell klein" style="left:88px;top:292px;width:240px;height:56px">Works with Apple HomeKit</div>
-          <div class="form hell klein" style="left:376px;top:292px;width:240px;height:56px">Works with Google Assistant</div>
-          <div class="form hell klein" style="left:664px;top:292px;width:240px;height:56px">Works with Alexa</div>
-          <div class="form hell klein" style="left:952px;top:292px;width:240px;height:56px">Works with SmartThings</div>
+        <!-- eine Verpackung im Laden, als Office-Würfel -->
+        <svg class="icon" style="left:88px;top:196px;width:300px;height:364px" viewBox="0 0 300 364">
+          <path d="M1 40 40 1h259l-39 39z" fill="#F2F2F2" stroke="#7F7F7F" stroke-width="2"/>
+          <path d="M260 40 299 1v323l-39 39z" fill="#D9D9D9" stroke="#7F7F7F" stroke-width="2"/>
+          <rect x="1" y="40" width="259" height="323" fill="#fff" stroke="#7F7F7F" stroke-width="2"/>
+          <use href="#i-steckdose" x="75" y="62" width="110" height="110"/>
+        </svg>
+        <div class="text mitte" style="left:88px;top:378px;width:260px;font-size:26px"><b>Smarte Steckdose</b></div>
+        <div class="text mitte grau" style="left:88px;top:412px;width:260px;font-size:17px">per App schalten, Strom messen</div>
+        <div class="fragment fade-out" data-fragment-index="2">
+          <div class="siegel" style="left:102px;top:478px;width:112px">works with<br><b>Alexa</b></div>
+          <div class="siegel" style="left:222px;top:478px;width:112px">works with<br><b>Google</b></div>
         </div>
-        <div class="form hell fragment" data-fragment-index="3" style="left:88px;top:292px;width:1104px;height:56px">Matter</div>
+        <div class="siegel matter fragment zoom" data-fragment-index="2" style="left:134px;top:474px;width:170px;--verzug:0.3s"><b>Matter</b></div>
 
-        <i class="pfeil fragment" data-fragment-index="1" data-von="208,350" data-nach="560,438"></i>
-        <i class="pfeil fragment" data-fragment-index="1" data-von="496,350" data-nach="610,438"></i>
-        <i class="pfeil fragment" data-fragment-index="1" data-von="784,350" data-nach="670,438"></i>
-        <i class="pfeil fragment" data-fragment-index="1" data-von="1072,350" data-nach="720,438"></i>
-        <i class="pfeil fragment" data-fragment-index="1" data-von="328,490" data-nach="438,490"></i>
-        <div class="form fragment" data-fragment-index="1" style="left:88px;top:455px;width:240px;height:70px">Zigbee Alliance</div>
-        <div class="form fragment" data-fragment-index="1" style="left:440px;top:440px;width:400px;height:96px">Project CHIP<br>(Connected Home over IP)</div>
-        <div class="form klein fragment" data-fragment-index="2" style="left:88px;top:455px;width:240px;height:70px">Connectivity Standards Alliance</div>
-        <div class="form fragment" data-fragment-index="2" style="left:440px;top:440px;width:400px;height:96px">Matter</div>
+        <!-- die vier großen Systeme -->
+        <div class="system" style="left:520px;top:200px"><svg class="mini"><use href="#i-handy"/></svg>Apple Home</div>
+        <div class="system" style="left:892px;top:200px"><svg class="mini"><use href="#i-handy"/></svg>Google Home</div>
+        <div class="system" style="left:520px;top:316px"><svg class="mini"><use href="#i-handy"/></svg>Amazon Alexa</div>
+        <div class="system" style="left:892px;top:316px"><svg class="mini"><use href="#i-handy"/></svg>SmartThings</div>
+        <div class="marke nein fragment zoom" data-fragment-index="0" style="left:760px;top:226px">✗</div>
+        <div class="marke ja fragment zoom" data-fragment-index="0" style="left:1132px;top:226px;--verzug:0.3s">✓</div>
+        <div class="marke ja fragment zoom" data-fragment-index="0" style="left:760px;top:342px;--verzug:0.6s">✓</div>
+        <div class="marke nein fragment zoom" data-fragment-index="0" style="left:1132px;top:342px;--verzug:0.9s">✗</div>
+        <div class="marke ja fragment zoom" data-fragment-index="2" style="left:760px;top:226px;--verzug:0.9s">✓</div>
+        <div class="marke ja fragment zoom" data-fragment-index="2" style="left:1132px;top:342px;--verzug:1.1s">✓</div>
 
-        <div class="text gross fragment fade-in-then-out" data-fragment-index="1" style="left:880px;top:466px">Dez. 2019</div>
-        <div class="text gross fragment fade-in-then-out" data-fragment-index="2" style="left:880px;top:466px">Mai 2021</div>
-        <div class="form fragment" data-fragment-index="3" style="left:440px;top:440px;width:400px;height:96px">Matter 1.0</div>
-        <div class="text gross fragment" data-fragment-index="3" style="left:880px;top:466px">Okt. 2022</div>
+        <!-- Zeitstrahl -->
+        <i class="pfeil fragment" data-fragment-index="1" data-von="530,470" data-nach="1190,470"></i>
+        <div class="punkt fragment zoom" data-fragment-index="1" style="left:551px;top:461px;--verzug:0.3s"></div>
+        <div class="punkt fragment zoom" data-fragment-index="1" style="left:851px;top:461px;--verzug:0.9s"></div>
+        <div class="punkt fragment zoom" data-fragment-index="1" style="left:1121px;top:461px;--verzug:1.5s"></div>
+        <div class="text fragment" data-fragment-index="1" style="left:530px;top:490px;width:215px;font-size:18px;--verzug:0.3s"><b>2019</b><br>Amazon, Apple, Google und die Zigbee Alliance starten „Project CHIP“</div>
+        <div class="text mitte fragment" data-fragment-index="1" style="left:760px;top:490px;width:200px;font-size:18px;--verzug:0.9s"><b>2021</b><br>Neuer Name: Matter.<br>Die Allianz heißt jetzt CSA.</div>
+        <div class="text rechts fragment" data-fragment-index="1" style="left:982px;top:490px;width:210px;font-size:18px;--verzug:1.5s"><b>2022</b><br>Matter 1.0 erscheint</div>
         <aside class="notes">
-          <p>Start: vier Systeme, jedes mit eigenem Logo. Ein Hersteller musste jede Schnittstelle einzeln einbauen und zertifizieren.</p>
-          <p>Klick 1, Dez. 2019: Amazon, Apple, Google und die Zigbee Alliance gründen „Project Connected Home over IP“. Samsung SmartThings ist über die Zigbee Alliance von Anfang an dabei.</p>
-          <p>Klick 2, Mai 2021: Die Zigbee Alliance heißt jetzt Connectivity Standards Alliance (CSA), das Projekt heißt Matter.</p>
-          <p>Klick 3, Okt. 2022: Matter 1.0. Ein Logo statt vier.</p>
+          <p>Start: Eine smarte Steckdose im Laden. Auf der Packung steht „works with Alexa“ und „works with Google“.</p>
+          <p>Klick 1: Wer Apple Home oder SmartThings nutzt, hat Pech. Jeder Hersteller musste jedes System einzeln einbauen und zertifizieren lassen.</p>
+          <p>Klick 2: 2019 setzen sich die Konkurrenten an einen Tisch. Samsung SmartThings ist über die Zigbee Alliance von Anfang an dabei. 2021 bekommt das Projekt den Namen Matter, die Zigbee Alliance heißt jetzt Connectivity Standards Alliance. Ende 2022 erscheint Version 1.0.</p>
+          <p>Klick 3: Ein Logo statt vieler. Die Steckdose funktioniert in allen vier Systemen.</p>
         </aside>
       </section>
 
       <section id="schichten" class="office">
         <h2>Wo sitzen Matter und Thread?</h2>
         <!-- heute: jedes Gerät mit eigenem Stapel -->
-        <div class="form orange" style="left:88px;top:232px;width:160px;height:60px">Lampe</div>
+        <div class="form orange mitbild klein" style="left:88px;top:232px;width:160px;height:60px"><svg class="mini"><use href="#i-stehlampe"/></svg>Lampe</div>
         <div class="form orange" style="left:88px;top:298px;width:160px;height:60px">Hue-App</div>
         <div class="form orange" style="left:88px;top:364px;width:160px;height:60px">Hue Bridge</div>
         <div class="form orange" style="left:88px;top:430px;width:160px;height:60px">Zigbee</div>
-        <div class="form grau" style="left:260px;top:232px;width:160px;height:60px">Luftreiniger</div>
+        <div class="form grau mitbild klein" style="left:260px;top:232px;width:160px;height:60px"><svg class="mini"><use href="#i-luftreiniger"/></svg>Luftreiniger</div>
         <div class="form grau" style="left:260px;top:298px;width:160px;height:60px">VeSync-App</div>
         <div class="form grau" style="left:260px;top:364px;width:160px;height:60px">VeSync-Cloud</div>
         <div class="form grau" style="left:260px;top:430px;width:160px;height:60px">WLAN</div>
-        <div class="form gold" style="left:432px;top:232px;width:160px;height:60px">Steckdose</div>
+        <div class="form gold mitbild klein" style="left:432px;top:232px;width:160px;height:60px"><svg class="mini"><use href="#i-steckdose"/></svg>Steckdose</div>
         <div class="form gold" style="left:432px;top:298px;width:160px;height:60px">Tapo-App</div>
         <div class="form gold" style="left:432px;top:364px;width:160px;height:60px">Tapo-Cloud</div>
         <div class="form gold" style="left:432px;top:430px;width:160px;height:60px">WLAN</div>
@@ -108,16 +192,57 @@
         <div class="form fragment" data-fragment-index="0" style="left:1024px;top:430px;width:160px;height:60px">Ethernet</div>
         <div class="form fragment" data-fragment-index="1" style="left:680px;top:364px;width:504px;height:60px">IPv6</div>
         <div class="form fragment" data-fragment-index="2" style="left:680px;top:298px;width:504px;height:60px">Matter</div>
-        <div class="form fragment" data-fragment-index="3" style="left:680px;top:232px;width:160px;height:60px">Lampe</div>
-        <div class="form fragment" data-fragment-index="3" style="left:852px;top:232px;width:160px;height:60px">Luftreiniger</div>
-        <div class="form fragment" data-fragment-index="3" style="left:1024px;top:232px;width:160px;height:60px">Steckdose</div>
+        <div class="form mitbild klein fragment" data-fragment-index="3" style="left:680px;top:232px;width:160px;height:60px"><svg class="mini"><use href="#i-stehlampe"/></svg>Lampe</div>
+        <div class="form mitbild klein fragment" data-fragment-index="3" style="left:852px;top:232px;width:160px;height:60px"><svg class="mini"><use href="#i-luftreiniger"/></svg>Luftreiniger</div>
+        <div class="form mitbild klein fragment" data-fragment-index="3" style="left:1024px;top:232px;width:160px;height:60px"><svg class="mini"><use href="#i-steckdose"/></svg>Steckdose</div>
         <div class="text gross mitte fragment" data-fragment-index="3" style="left:680px;top:512px;width:504px">mit Matter</div>
         <aside class="notes">
           <p>Links die Geräte aus Szene 1. Jedes hat seinen eigenen Stapel: eigene App, eigene Bridge oder Cloud, eigener Funk.</p>
           <p>Klick 1: Unten der Funk. Thread ist neu, WLAN und Ethernet gibt es schon.</p>
           <p>Klick 2: Darüber für alle IPv6. Jedes Gerät ist ein normaler Teilnehmer im Netz.</p>
-          <p>Klick 3: Darüber Matter. Matter ist die Sprache, Thread ist eine der Straßen. Matter läuft auch über WLAN und Ethernet. Die Nachrichten gehen über UDP.</p>
-          <p>Klick 4: Alle Geräte stehen auf demselben Stapel.</p>
+          <p>Klick 3: Darüber Matter.</p>
+          <p>Klick 4: Alle Geräte stehen auf demselben Stapel und haben dieselbe Farbe.</p>
+        </aside>
+      </section>
+
+      <section id="reise" class="office">
+        <h2>Wie reist eine Nachricht?</h2>
+        <svg class="icon" style="left:178px;top:182px;width:60px;height:60px"><use href="#i-handy"/></svg>
+        <svg class="icon" style="left:1042px;top:182px;width:60px;height:60px"><use href="#i-gluehbirne"/></svg>
+        <div class="fragment fade-out" data-fragment-index="1" style="--verzug:7.6s">
+          <svg class="icon an fragment" data-fragment-index="0" style="left:1042px;top:182px;width:60px;height:60px;--verzug:7.6s"><use href="#i-gluehbirne"/></svg>
+        </div>
+
+        <div class="form" style="left:108px;top:255px;width:200px;height:60px">Matter</div>
+        <div class="form grau" style="left:108px;top:321px;width:200px;height:60px">IPv6 + UDP</div>
+        <div class="form gruen" style="left:108px;top:387px;width:200px;height:60px">Thread</div>
+        <div class="form" style="left:972px;top:255px;width:200px;height:60px">Matter</div>
+        <div class="form grau" style="left:972px;top:321px;width:200px;height:60px">IPv6 + UDP</div>
+        <div class="form gruen" style="left:972px;top:387px;width:200px;height:60px">Thread</div>
+        <div class="form gold fragment" data-fragment-index="1" style="left:108px;top:387px;width:200px;height:60px">WLAN</div>
+        <div class="form gold fragment" data-fragment-index="1" style="left:972px;top:387px;width:200px;height:60px">WLAN</div>
+
+        <i class="linie grau" data-von="208,447" data-nach="208,520"></i>
+        <i class="linie grau" data-von="1072,447" data-nach="1072,520"></i>
+        <i class="linie gruen strasse" style="height:6px;margin-top:-3px" data-von="208,520" data-nach="1072,520"></i>
+        <i class="linie strasse fragment" data-fragment-index="1" style="height:6px;margin-top:-3px;color:#BF9000" data-von="208,520" data-nach="1072,520"></i>
+        <div class="text mitte" style="left:490px;top:536px;width:300px;font-size:22px;color:#548235"><b>Funk: Thread</b></div>
+        <div class="text mitte hinterlegt fragment" data-fragment-index="1" style="left:490px;top:536px;width:300px;font-size:22px;color:#BF9000"><b>Funk: WLAN</b></div>
+
+        <div class="reise fragment" data-fragment-index="0"><span class="b-funk">Thread</span><span class="b-ip">an fd00::12</span><span class="b-matter">Toggle</span></div>
+        <div class="reise fragment" data-fragment-index="1"><span class="b-funk wlan">WLAN</span><span class="b-ip">an fd00::12</span><span class="b-matter">Toggle</span></div>
+
+        <i class="linie grau gestrichelt fragment" data-fragment-index="2" data-von="312,285" data-nach="968,285"></i>
+        <i class="linie grau gestrichelt fragment" data-fragment-index="2" data-von="312,351" data-nach="968,351"></i>
+        <i class="linie grau gestrichelt fragment" data-fragment-index="2" data-von="312,417" data-nach="968,417"></i>
+        <div class="text mitte hinterlegt fragment" data-fragment-index="2" style="left:500px;top:270px;width:280px;font-size:24px;color:#2F528F;--verzug:0.7s"><b>dieselbe Sprache</b></div>
+        <div class="text mitte hinterlegt fragment" data-fragment-index="2" style="left:500px;top:336px;width:280px;font-size:24px;color:#595959;--verzug:1.1s"><b>dieselbe Adresse</b></div>
+        <div class="text mitte hinterlegt fragment" data-fragment-index="2" style="left:470px;top:402px;width:340px;font-size:24px;color:#548235;--verzug:1.5s"><b>nur die Straße wechselt</b></div>
+        <aside class="notes">
+          <p>Links ein Handy, rechts eine Lampe. Beide haben denselben Stapel.</p>
+          <p>Klick 1: Das Handy schickt „Toggle“. Auf dem Weg nach unten bekommt die Nachricht eine IPv6-Adresse und dann einen Thread-Funkrahmen. Rechts wird ausgepackt, die Lampe geht an.</p>
+          <p>Klick 2: Dieselbe Nachricht über WLAN. Nur die äußerste Hülle ist anders. Matter-Teil und Adresse bleiben gleich.</p>
+          <p>Klick 3: Matter ist die Sprache, IPv6 die Adresse, Thread oder WLAN die Straße. Thread ist also kein Konkurrent von Matter, sondern eine mögliche Straße darunter.</p>
         </aside>
       </section>
 
@@ -125,345 +250,466 @@
 
       <section id="datenmodell" class="office">
         <h2>Wie beschreibt Matter ein Gerät?</h2>
-        <i class="linie grau" data-von="110,251" data-nach="110,537"></i>
-        <i class="linie grau" data-von="110,297" data-nach="140,297"></i>
-        <i class="linie grau" data-von="110,377" data-nach="140,377"></i>
-        <i class="linie grau" data-von="110,457" data-nach="140,457"></i>
-        <i class="linie grau" data-von="110,537" data-nach="140,537"></i>
-        <i class="linie grau" data-von="400,297" data-nach="440,297"></i>
-        <i class="linie grau" data-von="400,377" data-nach="440,377"></i>
-        <i class="linie grau" data-von="400,457" data-nach="440,457"></i>
-        <i class="linie grau" data-von="400,537" data-nach="440,537"></i>
-        <div class="form" style="left:88px;top:195px;width:312px;height:56px">Node: Steckdosenleiste</div>
-        <div class="form klein" style="left:140px;top:272px;width:260px;height:50px">Endpoint 0 · Verwaltung</div>
-        <div class="form klein" style="left:140px;top:352px;width:260px;height:50px">Endpoint 1 · Dose 1</div>
-        <div class="form klein" style="left:140px;top:432px;width:260px;height:50px">Endpoint 2 · Dose 2</div>
-        <div class="form klein" style="left:140px;top:512px;width:260px;height:50px">Endpoint 3 · Dose 3</div>
-        <div class="form hell klein" style="left:440px;top:272px;width:180px;height:50px">Descriptor, …</div>
-        <div class="form hell klein" style="left:440px;top:352px;width:180px;height:50px">On/Off</div>
-        <div class="form hell klein" style="left:440px;top:432px;width:180px;height:50px">On/Off</div>
-        <div class="form hell klein" style="left:440px;top:512px;width:180px;height:50px">On/Off</div>
+        <div class="adresse" style="left:88px;top:186px;width:1104px;height:58px">
+          <span class="fragment tippen" data-fragment-index="2" style="--b:16ch;--n:16;color:#2F528F">steckdosenleiste</span><span class="fragment tippen" data-fragment-index="2" style="--b:4ch;--n:4;--verzug:1s"> / <b style="color:#C55A11">2</b></span><span class="fragment tippen" data-fragment-index="2" style="--b:8ch;--n:8;--verzug:2s"> / <b style="color:#548235">OnOff</b></span><span class="fragment tippen" data-fragment-index="2" style="--b:9ch;--n:9;--verzug:3s"> / <b style="color:#BF9000">Toggle</b></span><span class="cursor"></span>
+        </div>
+        <div class="taste fragment zoom" data-fragment-index="3" style="left:1120px;top:195px">⏎</div>
 
-        <!-- Klick 1: der Cluster von innen -->
-        <i class="linie grau fragment" data-fragment-index="0" data-von="620,457" data-nach="660,457"></i>
-        <div class="form leer links klein fragment" data-fragment-index="0" style="left:660px;top:405px;width:250px;height:104px">
-          <div>Attribut: OnOff = <span class="wert"><span>aus</span><b class="fragment" data-fragment-index="1" style="--verzug:2s">an</b></span></div>
-          <div>Befehle: On, Off, Toggle</div>
+        <!-- Geräte, die in der Leiste stecken -->
+        <svg class="icon" style="left:277px;top:282px;width:76px;height:76px"><use href="#i-laptop"/></svg>
+        <svg class="icon" style="left:427px;top:282px;width:76px;height:76px"><use href="#i-stehlampe"/></svg>
+        <svg class="icon an fragment" data-fragment-index="3" style="left:427px;top:282px;width:76px;height:76px;--verzug:1.5s"><use href="#i-stehlampe"/></svg>
+        <svg class="icon" style="left:577px;top:282px;width:76px;height:76px"><use href="#i-tv"/></svg>
+        <i class="linie grau" data-von="315,358" data-nach="315,397"></i>
+        <i class="linie grau" data-von="465,358" data-nach="465,397"></i>
+        <i class="linie grau" data-von="615,358" data-nach="615,397"></i>
+
+        <!-- die Steckdosenleiste -->
+        <div class="form grau" style="left:120px;top:380px;width:640px;height:130px;border-radius:22px"></div>
+        <div class="form dunkel klein" style="left:146px;top:420px;width:76px;height:50px">Chip</div>
+        <svg class="icon" style="left:265px;top:395px;width:100px;height:100px"><use href="#i-steckdose"/></svg>
+        <svg class="icon" style="left:415px;top:395px;width:100px;height:100px"><use href="#i-steckdose"/></svg>
+        <svg class="icon" style="left:565px;top:395px;width:100px;height:100px"><use href="#i-steckdose"/></svg>
+
+        <!-- Klick 1: Endpoints -->
+        <div class="nummer fragment zoom" data-fragment-index="0" style="left:204px;top:402px">0</div>
+        <div class="nummer fragment zoom" data-fragment-index="0" style="left:340px;top:384px;--verzug:0.2s">1</div>
+        <div class="nummer fragment zoom" data-fragment-index="0" style="left:490px;top:384px;--verzug:0.4s">2</div>
+        <div class="nummer fragment zoom" data-fragment-index="0" style="left:640px;top:384px;--verzug:0.6s">3</div>
+        <div class="text mitte fragment" data-fragment-index="0" style="left:124px;top:522px;width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 0<br>Verwaltung</div>
+        <div class="text mitte fragment" data-fragment-index="0" style="left:255px;top:522px;width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 1</div>
+        <div class="text mitte fragment" data-fragment-index="0" style="left:405px;top:522px;width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 2</div>
+        <div class="text mitte fragment" data-fragment-index="0" style="left:555px;top:522px;width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 3</div>
+        <div class="text fragment" data-fragment-index="0" style="left:120px;top:590px;font-size:21px;--verzug:1.2s"><b style="color:#2F528F">Node</b> = das ganze Gerät · <b style="color:#C55A11">Endpoint</b> = eine Funktion darin</div>
+
+        <!-- Klick 2: der Cluster von Dose 2 -->
+        <div class="ring rund fragment" data-fragment-index="1" style="left:407px;top:387px;width:116px;height:116px;--c:#70AD47"></div>
+        <div class="clusterkarte fragment" data-fragment-index="1" style="left:830px;top:282px;width:362px">
+          <div class="ck-kopf">Dose 2 · Cluster OnOff<i class="ring innen fragment" data-fragment-index="2" style="--c:#548235;--verzug:2.6s"></i></div>
+          <div class="ck-zeile"><span class="ck-art">Attribut</span>OnOff =&nbsp;<span class="wert"><span>aus</span><b class="fragment" data-fragment-index="3" style="color:#548235;--verzug:1.5s">an</b></span></div>
+          <div class="ck-zeile"><span class="ck-art">Befehle</span><span class="knopf">On</span><span class="knopf">Off</span><span class="knopf">Toggle<i class="ring innen fragment" data-fragment-index="2" style="--c:#BF9000;--verzug:3.6s"></i></span></div>
+          <div class="ck-zeile"><span class="ck-art">Events</span><span style="color:#7F7F7F">keine</span></div>
         </div>
 
-        <!-- Klick 2: ein Befehl kommt an -->
-        <table class="tabelle fragment" data-fragment-index="1" style="left:940px;top:195px;width:252px">
-          <tr><th>InvokeRequest</th></tr>
-          <tr><td>Endpoint 2</td></tr>
-          <tr><td>Cluster 0x0006 · On/Off</td></tr>
-          <tr><td>Befehl 0x02 · Toggle</td></tr>
-        </table>
-        <div class="paket fragment" data-fragment-index="1" style="--verzug:0.5s" data-von="1066,370" data-nach="880,430">Toggle</div>
+        <!-- Klick 3: die Adresse wird getippt, jedes Stück leuchtet am Gerät auf -->
+        <div class="ring fragment" data-fragment-index="2" style="left:110px;top:372px;width:660px;height:146px;--c:#2F528F;--verzug:0.6s"></div>
+        <div class="nummer fragment puls" data-fragment-index="2" style="left:490px;top:384px;--verzug:1.6s">2</div>
 
-        <div class="form grau" style="left:940px;top:560px;width:252px;height:70px;border-radius:10px"></div>
-        <div class="form leer rund" style="left:968px;top:573px;width:44px;height:44px"></div>
-        <div class="form leer rund" style="left:1044px;top:573px;width:44px;height:44px"></div>
-        <div class="form leer rund" style="left:1120px;top:573px;width:44px;height:44px"></div>
-        <div class="form gold rund fragment" data-fragment-index="1" style="left:1044px;top:573px;width:44px;height:44px;--verzug:2.3s"></div>
+        <!-- Klick 4: Enter -->
+        <div class="paket gold fragment" data-fragment-index="3" style="--dauer:1.4s" data-von="730,214" data-nach="465,440">Toggle</div>
         <aside class="notes">
-          <p>Jedes Matter-Gerät ist gleich aufgebaut: Node, Endpoints, Cluster. Jede Dose ist ein eigener Endpoint mit demselben Cluster On/Off. Endpoint 0 hat jedes Gerät, dort liegt die Verwaltung.</p>
-          <p>Klick 1: Ein Cluster hat Attribute (Zustand), Befehle und Events.</p>
-          <p>Klick 2: Ein Befehl ist eine Adresse wie eine URL: Endpoint 2, Cluster On/Off, Befehl Toggle. Dose 2 geht an. Die Nummern stehen im Standard, nicht beim Hersteller.</p>
+          <p>Eine Steckdosenleiste mit drei Dosen. Daran hängen Laptop, Lampe und Fernseher.</p>
+          <p>Klick 1: Für Matter ist die Leiste ein Node. Jede Dose ist ein Endpoint mit einer Nummer. Endpoint 0 hat jedes Gerät, dort liegt die Verwaltung.</p>
+          <p>Klick 2: Was eine Dose kann, steht in Clustern. Der Cluster OnOff hat ein Attribut (den Zustand), Befehle und Events.</p>
+          <p>Klick 3: Daraus ergibt sich eine Adresse, ähnlich wie eine URL: Gerät, Endpoint, Cluster, Befehl.</p>
+          <p>Klick 4: Enter. Dose 2 geht an. Die Nummern und Namen stehen im Standard, nicht beim Hersteller. Darum versteht jedes System jede Steckdosenleiste.</p>
         </aside>
       </section>
 
-      <section id="selbstbeschreibung" class="office">
+      <section id="selbst" class="office">
         <h2>Was kann dieses Gerät?</h2>
-        <div class="form" style="left:88px;top:230px;width:200px;height:230px">Controller</div>
+        <div class="telefon" style="left:100px;top:186px;width:236px;height:460px">
+          <div class="bildschirm">
+            <div class="kopf">Zuhause</div>
+            <div class="kachel fragment zoom" data-fragment-index="0" style="top:62px;height:86px;--verzug:2.7s">
+              <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-gluehbirne"/></svg>Lampe<span class="schalter ein"></span></div>
+              <div class="regler"><b></b></div>
+            </div>
+            <div class="kachel fragment zoom" data-fragment-index="1" style="top:160px;height:86px;--verzug:2.7s">
+              <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-taster"/></svg>Taster</div>
+              <div class="k-info">zuletzt: kurz gedrückt</div>
+            </div>
+            <div class="kachel fragment zoom" data-fragment-index="2" style="top:258px;height:86px;--verzug:2.7s">
+              <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-thermometer"/></svg>Temperatur</div>
+              <div class="k-gross">21,5 °C</div>
+            </div>
+          </div>
+        </div>
 
-        <div class="form" style="left:800px;top:196px;width:392px;height:50px">Unbekanntes Gerät</div>
-        <i class="linie grau" data-von="812,246" data-nach="812,287"></i>
-        <i class="linie grau" data-von="812,287" data-nach="830,287"></i>
-        <i class="linie grau" data-von="990,287" data-nach="1010,287"></i>
-        <div class="form klein" style="left:830px;top:262px;width:160px;height:50px">Endpoint 0</div>
-        <div class="form hell klein" style="left:1010px;top:262px;width:182px;height:50px">Descriptor</div>
+        <!-- drei unbekannte Geräte -->
+        <div class="form grau" style="left:1040px;top:196px;width:150px;height:110px;font-size:64px;border-radius:14px">?</div>
+        <div class="form grau" style="left:1040px;top:336px;width:150px;height:110px;font-size:64px;border-radius:14px">?</div>
+        <div class="form grau" style="left:1040px;top:476px;width:150px;height:110px;font-size:64px;border-radius:14px">?</div>
+        <div class="form leer fragment zoom" data-fragment-index="0" style="left:1040px;top:196px;width:150px;height:110px;border-radius:14px;--verzug:1.3s"><svg class="mini" style="width:84px;height:84px"><use href="#i-gluehbirne"/></svg></div>
+        <div class="form leer fragment zoom" data-fragment-index="1" style="left:1040px;top:336px;width:150px;height:110px;border-radius:14px;--verzug:1.3s"><svg class="mini" style="width:84px;height:84px"><use href="#i-taster"/></svg></div>
+        <div class="form leer fragment zoom" data-fragment-index="2" style="left:1040px;top:476px;width:150px;height:110px;border-radius:14px;--verzug:1.3s"><svg class="mini" style="width:84px;height:84px"><use href="#i-thermometer"/></svg></div>
 
-        <!-- Klick 1: Welche Endpoints gibt es? -->
-        <i class="pfeil fragment" data-fragment-index="0" data-von="290,275" data-nach="826,275"></i>
-        <div class="text fragment" data-fragment-index="0" style="left:310px;top:243px">Read: Endpoint 0 / Descriptor / PartsList</div>
-        <i class="pfeil gestrichelt fragment" data-fragment-index="0" style="--verzug:1s" data-von="826,302" data-nach="292,302"></i>
-        <div class="text fragment" data-fragment-index="0" style="left:310px;top:308px;--verzug:1.3s">PartsList = [1]</div>
-        <i class="linie grau fragment" data-fragment-index="0" style="--verzug:1.8s" data-von="812,287" data-nach="812,407"></i>
-        <i class="linie grau fragment" data-fragment-index="0" style="--verzug:1.8s" data-von="812,407" data-nach="830,407"></i>
-        <div class="form klein fragment" data-fragment-index="0" style="left:830px;top:382px;width:160px;height:50px;--verzug:1.8s">Endpoint 1</div>
+        <!-- Frage und Steckbrief, je Gerät ein Klick -->
+        <div class="paket fragment" data-fragment-index="0" style="--dauer:1.2s" data-von="400,251" data-nach="1000,251">Read: Descriptor</div>
+        <div class="paket weiss bleibt fragment" data-fragment-index="0" style="--verzug:1.3s;--dauer:1.3s" data-von="1000,251" data-nach="690,251"><b>Gerätetyp:</b> Dimmable Light<br><b>Cluster:</b> OnOff, LevelControl</div>
+        <div class="paket fragment" data-fragment-index="1" style="--dauer:1.2s" data-von="400,391" data-nach="1000,391">Read: Descriptor</div>
+        <div class="paket weiss bleibt fragment" data-fragment-index="1" style="--verzug:1.3s;--dauer:1.3s" data-von="1000,391" data-nach="690,391"><b>Gerätetyp:</b> Generic Switch<br><b>Cluster:</b> Switch (Events: Drücken, Loslassen)</div>
+        <div class="paket fragment" data-fragment-index="2" style="--dauer:1.2s" data-von="400,531" data-nach="1000,531">Read: Descriptor</div>
+        <div class="paket weiss bleibt fragment" data-fragment-index="2" style="--verzug:1.3s;--dauer:1.3s" data-von="1000,531" data-nach="690,531"><b>Gerätetyp:</b> Temperature Sensor<br><b>Cluster:</b> TemperatureMeasurement</div>
 
-        <!-- Klick 2: Was ist Endpoint 1? -->
-        <i class="pfeil fragment" data-fragment-index="1" data-von="290,395" data-nach="826,395"></i>
-        <div class="text fragment" data-fragment-index="1" style="left:310px;top:363px">Read: Endpoint 1 / Descriptor</div>
-        <i class="pfeil gestrichelt fragment" data-fragment-index="1" style="--verzug:1s" data-von="826,422" data-nach="292,422"></i>
-        <div class="text fragment" data-fragment-index="1" style="left:310px;top:428px;--verzug:1.3s">DeviceTypeList = [Generic Switch]<br>ServerList = [Identify, Descriptor, Switch]</div>
-        <i class="linie grau fragment" data-fragment-index="1" style="--verzug:1.8s" data-von="990,407" data-nach="1010,407"></i>
-        <i class="linie grau fragment" data-fragment-index="1" style="--verzug:1.8s" data-von="1000,407" data-nach="1000,519"></i>
-        <i class="linie grau fragment" data-fragment-index="1" style="--verzug:1.8s" data-von="1000,463" data-nach="1010,463"></i>
-        <i class="linie grau fragment" data-fragment-index="1" style="--verzug:1.8s" data-von="1000,519" data-nach="1010,519"></i>
-        <div class="form hell klein fragment" data-fragment-index="1" style="left:1010px;top:382px;width:182px;height:50px;--verzug:1.8s">Identify</div>
-        <div class="form hell klein fragment" data-fragment-index="1" style="left:1010px;top:438px;width:182px;height:50px;--verzug:1.8s">Descriptor</div>
-        <div class="form hell klein fragment" data-fragment-index="1" style="left:1010px;top:494px;width:182px;height:50px;--verzug:1.8s">Switch</div>
-        <div class="text mitte fragment" data-fragment-index="1" style="left:830px;top:438px;width:160px;font-size:18px;--verzug:1.8s"><i>Generic Switch</i></div>
-
-        <!-- Klick 3: So sieht das im Code aus -->
-        <div class="text code fragment" data-fragment-index="2" style="left:88px;top:560px">// esp-matter: so entsteht dieses Gerät
-node_t *node = node::create(&amp;node_config, nullptr, nullptr);
+        <div class="text code fragment" data-fragment-index="3" style="left:380px;top:600px;font-size:16px">// esp-matter: so beschreibt sich ein Taster selbst
 endpoint::generic_switch::create(node, &amp;switch_config, ENDPOINT_FLAG_NONE, nullptr);</div>
         <aside class="notes">
-          <p>Der Controller kennt das Gerät nicht. Er braucht keinen Treiber und keine Hersteller-App, er fragt einfach.</p>
-          <p>Klick 1: Der Descriptor auf Endpoint 0 nennt alle weiteren Endpoints.</p>
-          <p>Klick 2: Der Descriptor auf Endpoint 1 nennt Gerätetyp und Cluster. Generic Switch ist ein Taster. Damit weiß jeder Controller, was er damit tun kann.</p>
-          <p>Klick 3: So wenig Code braucht so ein Gerät. (Das ist heimlich der Klicker. Der Code muss später zum echten Code passen.)</p>
+          <p>Die App kennt diese drei Geräte nicht. Sie hat keinen Treiber und keine Hersteller-App.</p>
+          <p>Klick 1 bis 3: Die App liest den Descriptor. Jedes Gerät schickt seinen Steckbrief: Gerätetyp und Cluster. Daraus baut die App die Bedienung selbst: Schalter und Regler für die Lampe, eine Anzeige für den Taster, eine Zahl für den Sensor.</p>
+          <p>Klick 4: So wenig Code braucht ein Gerät, um sich zu beschreiben. (Heimlich der Klicker. Muss später zum echten Code passen.)</p>
         </aside>
       </section>
 
       <section id="einrichtung" class="office">
         <h2>Wie kommt ein Gerät ins Netz?</h2>
-        <div class="flaeche blau fragment" data-fragment-index="1" style="left:150px;top:294px;width:1042px;height:258px"></div>
-        <div class="text rechts grau fragment" data-fragment-index="1" style="left:1012px;top:298px;width:180px;font-size:18px">Bluetooth</div>
-        <div class="flaeche gruen fragment" data-fragment-index="6" style="left:150px;top:554px;width:1042px;height:54px"></div>
-        <div class="text rechts grau fragment" data-fragment-index="6" style="left:1012px;top:558px;width:180px;font-size:18px">Thread</div>
+        <!-- Schrittleiste -->
+        <div class="schritt" style="left:88px;top:188px">1 QR-Code</div>
+        <div class="schritt" style="left:247px;top:188px">2 Bluetooth</div>
+        <div class="schritt" style="left:406px;top:188px">3 Geheimcode</div>
+        <div class="schritt" style="left:565px;top:188px">4 Ausweis</div>
+        <div class="schritt" style="left:724px;top:188px">5 Hausausweis</div>
+        <div class="schritt" style="left:883px;top:188px">6 Schlüssel</div>
+        <div class="schritt" style="left:1042px;top:188px">7 Fertig</div>
+        <div class="schritt aktiv fragment" data-fragment-index="0" style="left:88px;top:188px">1 QR-Code</div>
+        <div class="schritt aktiv fragment" data-fragment-index="1" style="left:247px;top:188px">2 Bluetooth</div>
+        <div class="schritt aktiv fragment" data-fragment-index="2" style="left:406px;top:188px">3 Geheimcode</div>
+        <div class="schritt aktiv fragment" data-fragment-index="3" style="left:565px;top:188px">4 Ausweis</div>
+        <div class="schritt aktiv fragment" data-fragment-index="4" style="left:724px;top:188px">5 Hausausweis</div>
+        <div class="schritt aktiv fragment" data-fragment-index="5" style="left:883px;top:188px">6 Schlüssel</div>
+        <div class="schritt aktiv fragment" data-fragment-index="6" style="left:1042px;top:188px">7 Fertig</div>
 
-        <div class="form" style="left:120px;top:190px;width:200px;height:50px">Handy</div>
-        <div class="form" style="left:900px;top:190px;width:200px;height:50px">Neues Gerät</div>
-        <i class="linie grau gestrichelt" data-von="220,240" data-nach="220,630"></i>
-        <i class="linie grau gestrichelt" data-von="1000,240" data-nach="1000,630"></i>
+        <!-- Bluetooth funkt, bis das Gerät im Thread-Netz ist -->
+        <div class="fragment fade-out" data-fragment-index="6">
+          <div class="welle fragment" data-fragment-index="1" style="left:1040px;top:420px;--d:560px;--c:#5B9BD5;--dauer:2.4s;--mal:infinite"></div>
+          <div class="welle fragment" data-fragment-index="1" style="left:1040px;top:420px;--d:560px;--c:#5B9BD5;--dauer:2.4s;--mal:infinite;--verzug:0.8s"></div>
+          <div class="welle fragment" data-fragment-index="1" style="left:1040px;top:420px;--d:560px;--c:#5B9BD5;--dauer:2.4s;--mal:infinite;--verzug:1.6s"></div>
+          <div class="roehre fragment wisch" data-fragment-index="2" style="left:300px;top:420px;width:640px"></div>
+          <svg class="icon fragment zoom" data-fragment-index="2" style="left:594px;top:350px;width:52px;height:52px;--verzug:0.8s"><use href="#i-schloss"/></svg>
+        </div>
 
-        <div class="qr fragment" data-fragment-index="0" style="left:1012px;top:246px;width:40px;height:40px"></div>
-        <i class="pfeil gepunktet fragment" data-fragment-index="0" data-von="1000,270" data-nach="222,270"></i>
-        <div class="text mitte fragment" data-fragment-index="0" style="left:240px;top:240px;width:740px">QR-Code scannen: Setup-Code, Hersteller, Produkt</div>
+        <!-- Handy -->
+        <div class="telefon" style="left:110px;top:262px;width:180px;height:370px">
+          <div class="bildschirm">
+            <div class="panel"><b>Gerät hinzufügen</b><div class="sucher"></div><span>QR-Code scannen</span></div>
+            <div class="panel fragment" data-fragment-index="0" style="--verzug:1.4s"><b>Code erkannt</b><span class="gross" style="color:#548235">✓</span><span>3497-011-2332</span></div>
+            <div class="panel fragment" data-fragment-index="1" style="--verzug:1.2s"><b>Gerät gefunden</b><span>„Steckdose“<br>über Bluetooth</span></div>
+            <div class="panel fragment" data-fragment-index="2" style="--verzug:1.2s"><svg class="mini" style="width:54px;height:54px"><use href="#i-schloss"/></svg><b>Verbindung verschlüsselt</b></div>
+            <div class="panel fragment" data-fragment-index="3" style="--verzug:2.6s"><span class="gross" style="color:#548235">✓</span><b>Gerät ist echt</b><span>von der CSA zertifiziert</span></div>
+            <div class="panel fragment" data-fragment-index="4" style="--verzug:1.4s"><b>Hausausweis ausgestellt</b></div>
+            <div class="panel fragment" data-fragment-index="5" style="--verzug:1.4s"><b>Thread-Zugang übertragen</b></div>
+            <div class="panel fragment" data-fragment-index="6" style="--verzug:1.8s"><span class="gross" style="color:#548235">✓</span><b>Steckdose ist bereit</b></div>
+          </div>
+        </div>
 
-        <i class="pfeil fragment" data-fragment-index="1" data-von="1000,322" data-nach="222,322"></i>
-        <div class="text mitte fragment" data-fragment-index="1" style="left:240px;top:292px;width:740px">„Ich bin neu und warte auf Einrichtung“</div>
+        <!-- neues Gerät mit QR-Aufkleber -->
+        <div class="form leer" style="left:950px;top:330px;width:180px;height:180px;border-radius:26px"><svg class="mini" style="width:120px;height:120px"><use href="#i-steckdose"/></svg></div>
+        <div class="qr" style="left:1098px;top:470px;width:48px;height:48px"></div>
+        <div class="text mitte" style="left:930px;top:524px;width:180px;font-size:18px">neue Steckdose</div>
 
-        <i class="pfeil beide fragment" data-fragment-index="2" data-von="222,374" data-nach="998,374"></i>
-        <div class="text mitte fragment" data-fragment-index="2" style="left:240px;top:344px;width:740px">PASE: Sitzung mit dem Setup-Code, ab jetzt verschlüsselt</div>
+        <!-- Klick 1: QR-Code scannen -->
+        <div class="fragment fade-out" data-fragment-index="1">
+          <i class="linie grau gestrichelt fragment" data-fragment-index="0" data-von="272,290" data-nach="1096,470"></i>
+          <i class="linie grau gestrichelt fragment" data-fragment-index="0" data-von="272,290" data-nach="1096,518"></i>
+        </div>
+        <div class="scan fragment" data-fragment-index="0" style="left:1095px;top:472px;width:54px;--weg:42px;--verzug:0.4s"></div>
 
-        <i class="pfeil fragment" data-fragment-index="3" data-von="1000,426" data-nach="222,426"></i>
-        <div class="text mitte fragment" data-fragment-index="3" style="left:240px;top:396px;width:740px">Geräte-Zertifikat (DAC): „Ich bin echt und zertifiziert“</div>
-        <div class="text fragment" data-fragment-index="3" style="left:96px;top:412px;color:#548235;font-weight:700;--verzug:0.8s">geprüft ✓</div>
+        <!-- Klick 3: beide kennen den Code -->
+        <div class="fragment fade-out" data-fragment-index="3">
+          <div class="form gold fragment" data-fragment-index="2" style="left:110px;top:234px;width:180px;height:26px;font-size:15px">3497-011-2332</div>
+          <div class="form gold fragment" data-fragment-index="2" style="left:950px;top:296px;width:180px;height:26px;font-size:15px">3497-011-2332</div>
+        </div>
 
-        <i class="pfeil fragment" data-fragment-index="4" data-von="220,478" data-nach="998,478"></i>
-        <div class="text mitte fragment" data-fragment-index="4" style="left:240px;top:448px;width:740px">Netz-Zertifikat (NOC): „Du gehörst jetzt zu meinem Netz“</div>
+        <!-- Klick 4: das Gerät zeigt seinen Ausweis -->
+        <div class="fragment fade-out" data-fragment-index="4">
+          <div class="paket ausweis bleibt fragment" data-fragment-index="3" style="--dauer:1.4s" data-von="940,420" data-nach="470,520"><b>Geräte-Zertifikat</b><span>ACME Steckdose S1</span><span>signiert: ACME</span></div>
+          <i class="pfeil grau fragment" data-fragment-index="3" style="--verzug:1.5s" data-von="558,518" data-nach="606,518"></i>
+          <div class="form leer klein fragment zoom" data-fragment-index="3" style="left:610px;top:498px;width:130px;height:40px;color:#548235;border-color:#548235;--verzug:1.8s"><b>ACME ✓</b></div>
+          <i class="pfeil grau fragment" data-fragment-index="3" style="--verzug:2.1s" data-von="742,518" data-nach="788,518"></i>
+          <div class="form leer klein fragment zoom" data-fragment-index="3" style="left:790px;top:498px;width:130px;height:40px;color:#548235;border-color:#548235;--verzug:2.4s"><b>CSA ✓</b></div>
+        </div>
 
-        <i class="pfeil fragment" data-fragment-index="5" data-von="220,530" data-nach="998,530"></i>
-        <div class="text mitte fragment" data-fragment-index="5" style="left:240px;top:500px;width:740px">Thread-Zugangsdaten</div>
+        <!-- Klick 5 und 6: Hausausweis und Schlüssel -->
+        <div class="paket ausweis bleibt fragment" data-fragment-index="4" style="--c:#ED7D31;--dauer:1.4s" data-von="300,420" data-nach="1040,286"><b>Hausausweis</b><span>Mein Zuhause</span><span>Gerät 8FC7</span></div>
+        <div class="paket nackt bleibt fragment" data-fragment-index="5" style="--dauer:1.4s" data-von="300,420" data-nach="896,436"><svg class="mini" style="--f:#BF9000"><use href="#i-schluessel"/></svg></div>
+        <div class="text mitte fragment" data-fragment-index="5" style="left:836px;top:470px;width:120px;font-size:15px;--verzug:1.4s">Thread-Zugang</div>
 
-        <i class="pfeil beide fragment" data-fragment-index="6" data-von="222,584" data-nach="998,584"></i>
-        <div class="text mitte fragment" data-fragment-index="6" style="left:240px;top:554px;width:740px">CASE: neue Sitzung mit den Zertifikaten</div>
+        <!-- Klick 7: Bluetooth aus, ab jetzt Thread und WLAN -->
+        <svg class="icon fragment zoom" data-fragment-index="6" style="left:570px;top:524px;width:90px;height:90px"><use href="#i-router"/></svg>
+        <div class="text mitte fragment" data-fragment-index="6" style="left:535px;top:606px;width:160px;font-size:15px">Border Router</div>
+        <i class="linie gruen fragment" data-fragment-index="6" style="height:4px;--verzug:0.4s" data-von="1000,512" data-nach="660,572"></i>
+        <i class="linie fragment" data-fragment-index="6" style="height:4px;--verzug:0.9s" data-von="570,572" data-nach="292,540"></i>
+        <div class="text fragment" data-fragment-index="6" style="left:880px;top:552px;font-size:16px;color:#548235;--verzug:0.4s">Thread</div>
+        <div class="text fragment" data-fragment-index="6" style="left:400px;top:562px;font-size:16px;color:#2F528F;--verzug:0.9s">WLAN</div>
+        <svg class="icon fragment zoom" data-fragment-index="6" style="left:780px;top:500px;width:46px;height:46px;--f:#ED7D31;--verzug:1.3s"><use href="#i-schloss"/></svg>
         <aside class="notes">
-          <p>Klick 1: Der QR-Code klebt auf dem Gerät. Er enthält den Setup-Code, die Hersteller-ID und die Produkt-ID.</p>
-          <p>Klick 2: Das Gerät meldet sich per Bluetooth. Es ist noch in keinem Netz.</p>
-          <p>Klick 3: PASE. Beide beweisen, dass sie den Setup-Code kennen, ohne ihn zu senden. Danach ist die Verbindung verschlüsselt.</p>
-          <p>Klick 4: Das Gerät zeigt sein Geräte-Zertifikat. Der Hersteller hat es bei der Produktion aufgespielt, die Kette führt zur CSA. Fälschungen und nicht zertifizierte Geräte fallen hier auf.</p>
-          <p>Klick 5: Das Gerät erzeugt ein Schlüsselpaar und bekommt ein Zertifikat für dieses Netz (Fabric). Damit weist es sich ab jetzt aus.</p>
-          <p>Klick 6: Erst jetzt bekommt es die Zugangsdaten für Thread (oder WLAN).</p>
-          <p>Klick 7: Das Gerät ist im Thread-Netz. Bluetooth ist fertig. Ab jetzt läuft jede Sitzung über CASE mit den Netz-Zertifikaten.</p>
+          <p>Klick 1: Das Handy scannt den QR-Code. Er enthält einen Einrichtungscode, Hersteller und Produkt.</p>
+          <p>Klick 2: Das neue Gerät ruft per Bluetooth: „Ich bin neu.“ Es ist noch in keinem Netz.</p>
+          <p>Klick 3: Beide kennen den Code. Mit ihm bauen sie eine verschlüsselte Verbindung, ohne den Code selbst zu senden (PASE).</p>
+          <p>Klick 4: Das Gerät zeigt seinen Ausweis. Den hat der Hersteller in der Fabrik aufgespielt. Das Handy prüft die Kette bis zur CSA. Fälschungen fallen hier auf.</p>
+          <p>Klick 5: Das Handy stellt einen Hausausweis aus: ein Zertifikat für dieses Zuhause (die Fabric).</p>
+          <p>Klick 6: Erst jetzt bekommt das Gerät die Zugangsdaten für Thread.</p>
+          <p>Klick 7: Bluetooth ist fertig. Das Gerät ist im Thread-Netz. Ab jetzt weisen sich beide mit ihrem Hausausweis aus (CASE).</p>
         </aside>
       </section>
 
       <section id="multi-admin" class="office">
         <h2>Ein Gerät, mehrere Systeme</h2>
-        <div class="form" style="left:88px;top:200px;width:260px;height:70px">Apple Home</div>
-        <div class="form" style="left:932px;top:200px;width:260px;height:70px">Google Home</div>
-        <div class="form" style="left:540px;top:470px;width:200px;height:80px">Lampe</div>
-        <div class="fragment fade-out" data-fragment-index="4" style="--verzug:1.6s">
-          <div class="form gold fragment" data-fragment-index="3" style="left:540px;top:470px;width:200px;height:80px;--verzug:1.6s">Lampe</div>
+        <!-- zwei Apps -->
+        <div class="telefon" style="left:100px;top:196px;width:210px;height:430px">
+          <div class="bildschirm">
+            <div class="kopf" style="color:#C55A11">Apple Home</div>
+            <div class="kachel fragment zoom" data-fragment-index="0" style="top:66px;--verzug:1.6s"><div class="k-zeile"><svg class="mini" style="width:26px;height:26px"><use href="#i-stehlampe"/></svg>Stehlampe<span class="schalter"></span></div></div>
+            <div class="fragment fade-out" data-fragment-index="5" style="--verzug:3s">
+              <div class="kachel fragment" data-fragment-index="3" style="top:66px"><div class="k-zeile"><svg class="mini an" style="width:26px;height:26px"><use href="#i-stehlampe"/></svg>Stehlampe<span class="schalter ein"></span></div></div>
+            </div>
+            <div class="fragment fade-out" data-fragment-index="2">
+              <div class="dialog fragment" data-fragment-index="1"><b>Mit anderer App koppeln</b><br><span style="font-size:13px;color:#7F7F7F">Code für das nächste System:</span><br><b style="font-size:19px">2741-883-0196</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="telefon" style="left:970px;top:196px;width:210px;height:430px">
+          <div class="bildschirm">
+            <div class="kopf" style="color:#548235">Google Home</div>
+            <div class="kachel fragment zoom" data-fragment-index="2" style="top:66px;--verzug:1.8s"><div class="k-zeile"><svg class="mini" style="width:26px;height:26px"><use href="#i-stehlampe"/></svg>Stehlampe<span class="schalter"></span></div></div>
+            <div class="fragment fade-out" data-fragment-index="5">
+              <div class="kachel fragment" data-fragment-index="3" style="top:66px;--verzug:3s"><div class="k-zeile"><svg class="mini an" style="width:26px;height:26px"><use href="#i-stehlampe"/></svg>Stehlampe<span class="schalter ein"></span></div></div>
+            </div>
+          </div>
         </div>
 
+        <!-- die Lampe -->
+        <svg class="icon" style="left:540px;top:196px;width:200px;height:200px"><use href="#i-stehlampe"/></svg>
+        <div class="fragment fade-out" data-fragment-index="5" style="--verzug:1.3s">
+          <svg class="icon an fragment" data-fragment-index="3" style="left:540px;top:196px;width:200px;height:200px;--verzug:1.3s"><use href="#i-stehlampe"/></svg>
+        </div>
+
+        <!-- Internet -->
+        <svg class="icon" style="left:590px;top:530px;width:100px;height:100px"><use href="#i-wolke"/></svg>
+        <div class="text mitte" style="left:580px;top:576px;width:120px;font-size:17px;color:#7F7F7F">Internet</div>
+        <div class="kreuz fragment zoom" data-fragment-index="4" style="left:600px;top:516px">✕</div>
+
         <!-- Klick 1: Apple richtet ein -->
-        <i class="pfeil fragment" data-fragment-index="0" data-von="218,318" data-nach="568,466"></i>
-        <div class="text fragment" data-fragment-index="0" style="left:88px;top:360px;width:260px">1. einrichten</div>
-        <div class="form orange klein fragment" data-fragment-index="0" style="left:88px;top:276px;width:260px;height:38px;--verzug:1s">Fabric A</div>
-        <div class="form orange klein fragment" data-fragment-index="0" style="left:430px;top:566px;width:200px;height:40px;--verzug:1s">Fabric A</div>
-
-        <!-- Klick 2: Apple öffnet ein Fenster für ein weiteres System -->
-        <div class="paket fragment" data-fragment-index="1" data-von="218,318" data-nach="568,466">Fenster öffnen</div>
-        <div class="text fragment" data-fragment-index="1" style="left:88px;top:400px;width:280px">2. Einrichtung für ein weiteres System öffnen</div>
-        <div class="form leer klein fragment" data-fragment-index="1" style="left:575px;top:406px;width:130px;height:44px;--verzug:1.4s">neuer Code</div>
-
-        <!-- Klick 3: Google richtet mit dem neuen Code ein -->
-        <i class="pfeil fragment" data-fragment-index="2" data-von="1062,318" data-nach="712,466"></i>
-        <div class="text rechts fragment" data-fragment-index="2" style="left:952px;top:400px;width:240px">3. einrichten mit dem neuen Code</div>
-        <div class="form gruen klein fragment" data-fragment-index="2" style="left:932px;top:276px;width:260px;height:38px;--verzug:1s">Fabric B</div>
-        <div class="form gruen klein fragment" data-fragment-index="2" style="left:650px;top:566px;width:200px;height:40px;--verzug:1s">Fabric B</div>
-
-        <!-- Klick 4 und 5: beide schalten -->
-        <div class="paket orange fragment" data-fragment-index="3" data-von="218,318" data-nach="568,466">On</div>
-        <div class="paket gruen fragment" data-fragment-index="4" data-von="1062,318" data-nach="712,466">Off</div>
+        <div class="paket ausweis bleibt fragment" data-fragment-index="0" style="--c:#ED7D31;--dauer:1.4s" data-von="320,330" data-nach="548,452"><b>Apple Home</b><span>Fabric A</span></div>
+        <!-- Klick 2: Apple öffnet die Einrichtung für ein weiteres System -->
+        <div class="fragment fade-out" data-fragment-index="2" style="--verzug:0.2s">
+          <div class="paket zettel bleibt fragment" data-fragment-index="1" style="--verzug:0.9s;--dauer:1.5s" data-von="300,560" data-nach="860,560">Code<br><b>2741-883-0196</b></div>
+        </div>
+        <!-- Klick 3: Google richtet mit dem Code ein -->
+        <div class="paket ausweis bleibt fragment" data-fragment-index="2" style="--c:#70AD47;--verzug:0.3s;--dauer:1.4s" data-von="960,330" data-nach="732,452"><b>Google Home</b><span>Fabric B</span></div>
+        <!-- Klick 4: Apple schaltet ein, Google sieht es -->
+        <div class="paket orange fragment" data-fragment-index="3" style="--dauer:1.3s" data-von="320,300" data-nach="600,300">On</div>
+        <div class="paket gruen fragment" data-fragment-index="3" style="--verzug:1.5s;--dauer:1.3s" data-von="680,300" data-nach="960,300">Bericht: an</div>
+        <!-- Klick 6: ohne Internet schaltet Google aus, Apple sieht es -->
+        <div class="paket gruen fragment" data-fragment-index="5" style="--dauer:1.3s" data-von="960,300" data-nach="680,300">Off</div>
+        <div class="paket orange fragment" data-fragment-index="5" style="--verzug:1.5s;--dauer:1.3s" data-von="600,300" data-nach="320,300">Bericht: aus</div>
         <aside class="notes">
-          <p>Klick 1: Apple Home richtet die Lampe ein. Die Lampe bekommt ein Zertifikat von Apple. Das ist Fabric A, ein eigener Vertrauensbereich mit eigenem Wurzel-Zertifikat.</p>
-          <p>Klick 2: Apple öffnet ein Einrichtungsfenster. Die Lampe erzeugt dafür einen neuen Setup-Code.</p>
-          <p>Klick 3: Google Home richtet die Lampe mit diesem Code ein. Die Lampe hat jetzt ein zweites Zertifikat, Fabric B. Jedes Gerät muss mindestens fünf Fabrics können.</p>
-          <p>Klick 4 und 5: Beide Systeme schalten dieselbe Lampe, lokal und ohne den anderen zu fragen. Keins sieht die Schlüssel des anderen.</p>
+          <p>Klick 1: Apple Home richtet die Lampe ein. Die Lampe bekommt einen Hausausweis von Apple. Das ist Fabric A.</p>
+          <p>Klick 2: In Apple Home tippt man auf „Mit anderer App koppeln“. Die Lampe öffnet ein Einrichtungsfenster mit einem neuen Code.</p>
+          <p>Klick 3: Google Home richtet die Lampe mit diesem Code ein. Die Lampe hat jetzt einen zweiten Ausweis, Fabric B. Keins der Systeme sieht die Schlüssel des anderen.</p>
+          <p>Klick 4: Apple schaltet ein. Google bekommt das sofort mit, weil es den Zustand abonniert hat.</p>
+          <p>Klick 5: Das Internet fällt aus. Erinnert euch an die erste Szene.</p>
+          <p>Klick 6: Google schaltet aus, Apple sieht es. Alles läuft lokal im Heimnetz.</p>
         </aside>
       </section>
 
       <section id="interaktion" class="office">
         <h2>Wie reden Geräte miteinander?</h2>
-        <div class="form" style="left:88px;top:190px;width:270px;height:56px">Read</div>
-        <div class="form" style="left:366px;top:190px;width:270px;height:56px">Write</div>
-        <div class="form" style="left:644px;top:190px;width:270px;height:56px">Invoke</div>
-        <div class="form" style="left:922px;top:190px;width:270px;height:56px">Subscribe</div>
-        <div class="text mitte" style="left:88px;top:252px;width:270px">Zustand lesen</div>
-        <div class="text mitte" style="left:366px;top:252px;width:270px">Zustand ändern</div>
-        <div class="text mitte" style="left:644px;top:252px;width:270px">Befehl ausführen</div>
-        <div class="text mitte" style="left:922px;top:252px;width:270px">Änderungen abonnieren</div>
-        <div class="form dunkel fragment" data-fragment-index="0" style="left:922px;top:190px;width:270px;height:56px">Subscribe</div>
-
-        <div class="fragment fade-out" data-fragment-index="3">
-          <div class="form" style="left:88px;top:300px;width:200px;height:310px">Controller</div>
-          <div class="form" style="left:992px;top:300px;width:200px;height:310px">Taster</div>
-
-          <i class="pfeil fragment" data-fragment-index="0" data-von="290,348" data-nach="988,348"></i>
-          <div class="text mitte fragment" data-fragment-index="0" style="left:290px;top:316px;width:700px">SubscribeRequest: Endpoint 1 / Switch / alle Events</div>
-          <i class="pfeil gestrichelt fragment" data-fragment-index="0" style="--verzug:1s" data-von="990,400" data-nach="292,400"></i>
-          <div class="text mitte fragment" data-fragment-index="0" style="left:290px;top:368px;width:700px;--verzug:1s">SubscribeResponse: Abo-ID 7</div>
-
-          <div class="form gold klein fragment fade-in-then-out" data-fragment-index="1" style="left:1010px;top:440px;width:164px;height:40px">gedrückt</div>
-          <i class="pfeil fragment" data-fragment-index="1" style="--verzug:0.5s" data-von="990,470" data-nach="292,470"></i>
-          <div class="text mitte fragment" data-fragment-index="1" style="left:290px;top:438px;width:700px;--verzug:0.5s">ReportData: InitialPress</div>
-          <i class="pfeil fragment" data-fragment-index="1" style="--verzug:1.4s" data-von="990,522" data-nach="292,522"></i>
-          <div class="text mitte fragment" data-fragment-index="1" style="left:290px;top:490px;width:700px;--verzug:1.4s">ReportData: ShortRelease</div>
-
-          <i class="pfeil fragment" data-fragment-index="2" data-von="990,584" data-nach="292,584"></i>
-          <div class="text mitte fragment" data-fragment-index="2" style="left:290px;top:552px;width:700px">ReportData, leer: „Ich bin noch da“ (spätestens nach dem Höchstintervall)</div>
+        <div class="fragment fade-out" data-fragment-index="0">
+          <div class="verb" style="left:88px;top:210px"><b>Read</b><code>≈ GET</code><span>„Ist die Lampe an?“</span></div>
+          <div class="verb" style="left:369px;top:210px"><b>Write</b><code>≈ PUT</code><span>„Dein Name ist jetzt Flur.“</span></div>
+          <div class="verb" style="left:650px;top:210px"><b>Invoke</b><code>≈ POST</code><span>„Schalte um!“</span></div>
+          <div class="verb" style="left:931px;top:210px"><b>Subscribe</b><code>≈ WebSocket</code><span>„Sag Bescheid, wenn sich etwas ändert.“</span></div>
         </div>
 
-        <!-- Klick 4: ein ReportData-Paket von innen -->
-        <div class="fragment" data-fragment-index="3">
-          <div class="form grau klein" style="left:140px;top:312px;width:900px;height:48px">IPv6 · UDP · Port 5540</div>
-          <div class="form hell klein" style="left:140px;top:360px;width:160px;height:48px">Flags</div>
-          <div class="form hell klein" style="left:300px;top:360px;width:340px;height:48px">Session-ID 0x3A1F</div>
-          <div class="form hell klein" style="left:640px;top:360px;width:400px;height:48px">Nachrichtenzähler 107 044</div>
-          <div class="form klein" style="left:140px;top:408px;width:900px;height:48px">Interaction Model · ReportData (0x05)</div>
-          <div class="form klein" style="left:140px;top:456px;width:900px;height:48px">Endpoint 1 · Switch (0x003B) · InitialPress (0x01) · NewPosition = 1</div>
-          <div class="form hell klein" style="left:140px;top:504px;width:900px;height:48px">Prüfsumme (MIC, 16 Byte)</div>
-          <i class="linie grau" data-von="1052,360" data-nach="1052,406"></i>
-          <div class="text" style="left:1064px;top:370px">lesbar</div>
-          <i class="linie grau" data-von="1052,410" data-nach="1052,502"></i>
-          <div class="text" style="left:1064px;top:442px">verschlüsselt</div>
-          <div class="text grau" style="left:140px;top:566px;font-size:16px">Beispielwerte</div>
+        <svg class="icon fragment" data-fragment-index="0" style="left:1040px;top:214px;width:120px;height:120px;--verzug:0.4s"><use href="#i-taster"/></svg>
+        <svg class="icon fragment druck" data-fragment-index="1" style="left:1040px;top:214px;width:120px;height:120px"><use href="#i-taster"/></svg>
+        <div class="blase fragment fade-in-then-out" data-fragment-index="1" style="left:1124px;top:196px;width:64px">klick</div>
+        <div class="text mitte fragment" data-fragment-index="0" style="left:1020px;top:338px;width:160px;--verzug:0.4s">Taster</div>
+        <svg class="icon fragment" data-fragment-index="0" style="left:1040px;top:430px;width:120px;height:120px;--verzug:0.4s"><use href="#i-laptop"/></svg>
+        <div class="text mitte fragment" data-fragment-index="0" style="left:1020px;top:552px;width:160px;--verzug:0.4s">Controller</div>
+
+        <div class="fenster fragment" data-fragment-index="0" style="left:88px;top:186px;width:910px;height:462px;--verzug:0.4s">
+          <div class="leiste"><i></i><i></i><i></i><span>Paket-Inspektor · Mitschnitt aus dem Funknetz</span></div>
+          <div class="zeile kopf" style="top:28px"><span style="width:40px">Nr</span><span style="width:76px">Zeit</span><span style="width:104px">Von</span><span style="width:104px">An</span><span>Inhalt</span></div>
+          <div class="zeile fragment" data-fragment-index="0" style="top:54px;--verzug:1s"><span style="width:40px">1</span><span style="width:76px">0.000</span><span style="width:104px">Controller</span><span style="width:104px">Taster</span><span>SubscribeRequest · Endpoint 1 / Switch / alle Events</span></div>
+          <div class="zeile fragment" data-fragment-index="0" style="top:80px;--verzug:1.6s"><span style="width:40px">2</span><span style="width:76px">0.014</span><span style="width:104px">Taster</span><span style="width:104px">Controller</span><span>SubscribeResponse · Abo-ID 7</span></div>
+          <div class="zeile fragment" data-fragment-index="1" style="top:106px;--verzug:0.4s"><span style="width:40px">3</span><span style="width:76px">4.180</span><span style="width:104px">Taster</span><span style="width:104px">Controller</span><span>ReportData · InitialPress</span></div>
+          <div class="zeile fragment" data-fragment-index="1" style="top:132px;--verzug:1s"><span style="width:40px">4</span><span style="width:76px">4.391</span><span style="width:104px">Taster</span><span style="width:104px">Controller</span><span>ReportData · ShortRelease</span></div>
+          <div class="zeile fragment" data-fragment-index="2" style="top:158px;--verzug:0.3s"><span style="width:40px">5</span><span style="width:76px">64.390</span><span style="width:104px">Taster</span><span style="width:104px">Controller</span><span>ReportData · leer („ich bin noch da“)</span></div>
+          <div class="zeile markiert fragment" data-fragment-index="3" style="top:106px"><span style="width:40px">3</span><span style="width:76px">4.180</span><span style="width:104px">Taster</span><span style="width:104px">Controller</span><span>ReportData · InitialPress</span></div>
+          <div class="details fragment" data-fragment-index="3" style="top:190px">
+            <div class="baum">
+              <div>▸ IPv6: fd00::a1 → fd00::12</div>
+              <div>▸ UDP: Port 5540 → 5540</div>
+              <div>▾ Matter-Kopf <span style="color:#7F7F7F">(lesbar)</span></div>
+              <div class="ein">Session-ID 0x3A1F</div>
+              <div class="ein">Nachrichtenzähler 107 044</div>
+              <div>▾ Inhalt <span style="color:#7F7F7F">(verschlüsselt, AES-CCM)</span></div>
+              <div class="ein"><span class="wert"><span class="hx-geheim">? ? ?</span><span class="fragment" data-fragment-index="4" style="--verzug:1.2s"><b>ReportData</b> · Abo-ID 7</span></span></div>
+              <div class="ein"><span class="wert"><span class="hx-geheim">? ? ?</span><span class="fragment" data-fragment-index="4" style="--verzug:1.2s">Endpoint 1 / Switch / <b>InitialPress</b></span></span></div>
+              <div>▸ Prüfsumme (MIC, 16 Byte) ✓</div>
+            </div>
+            <div class="hex" style="left:500px"><span class="hx-adr">0000</span>  <span class="hx-lesbar">00 1F 3A 00 24 A2 01 00</span>
+<span class="hx-adr">0008</span>  <span class="hx-geheim">9C E1 4B 07 D2 5A 88 F3</span>
+<span class="hx-adr">0010</span>  <span class="hx-geheim">1C 6E A0 37 5B C4 19 E2</span>
+<span class="hx-adr">0018</span>  <span class="hx-geheim">77 0A D9 3F 61 B8 2E 94</span>
+<span class="hx-adr">0020</span>  <span class="hx-geheim">C5 03 8E 5D 2A F0</span>
+<span class="hx-adr">0026</span>  <span class="hx-mic">4F 11 E8 92 … (MIC)</span>
+<span style="font-size:13px;color:#A6A6A6">Beispielwerte</span></div>
+            <div class="hex fragment" data-fragment-index="4" style="left:500px;top:33px;background:#fff;--verzug:1.2s"><span class="hx-adr">0008</span>  <span class="hx-klar">05 <b>05</b> 3B 9C 01 00 15 26</span>
+<span class="hx-adr">0010</span>  <span class="hx-klar">00 <b>07</b> 00 00 00 36 02 15</span>
+<span class="hx-adr">0018</span>  <span class="hx-klar">35 01 37 00 24 01 <b>01</b> 24</span>
+<span class="hx-adr">0020</span>  <span class="hx-klar">02 <b>3B</b> 24 03 <b>01</b> 18</span></div>
+          </div>
         </div>
+        <div class="paket nackt fragment" data-fragment-index="4" style="--dauer:1.1s" data-von="1100,280" data-nach="760,450"><svg class="mini" style="--f:#BF9000"><use href="#i-schluessel"/></svg></div>
         <aside class="notes">
-          <p>Matter kennt im Kern vier Arten von Anfragen.</p>
-          <p>Klick 1: Subscribe. Der Controller abonniert einmal die Events des Tasters.</p>
-          <p>Klick 2: Ein Druck. Der Taster meldet sich von selbst, ohne Anfrage: InitialPress beim Drücken, ShortRelease beim Loslassen.</p>
-          <p>Klick 3: Passiert lange nichts, schickt der Taster einen leeren Bericht. So weiß der Controller, dass das Abo noch lebt.</p>
-          <p>Klick 4: So sieht so ein Bericht aus. UDP auf Port 5540. Der Kopf mit Session-ID und Zähler ist lesbar, alles andere ist mit dem Sitzungsschlüssel verschlüsselt (AES-CCM). Der Zähler verhindert, dass jemand ein altes Paket noch einmal abspielt. Alles läuft lokal, keine Cloud.</p>
+          <p>Matter kennt im Kern vier Arten von Anfragen. Wer REST kennt, kennt sie schon.</p>
+          <p>Klick 1: Ein Mitschnitt. Der Controller abonniert einmal alle Events des Tasters.</p>
+          <p>Klick 2: Ein Druck. Der Taster meldet sich von selbst: InitialPress beim Drücken, ShortRelease beim Loslassen. Niemand muss fragen.</p>
+          <p>Klick 3: Passiert eine Minute nichts, schickt der Taster einen leeren Bericht. So weiß der Controller, dass das Abo noch lebt.</p>
+          <p>Klick 4: Ein Paket im Detail. Port 5540. Lesbar sind nur die Session-ID und der Zähler. Der Zähler verhindert, dass jemand ein altes Paket noch einmal abspielt. Der Rest ist verschlüsselt.</p>
+          <p>Klick 5: Mit dem Sitzungsschlüssel wird der Inhalt lesbar: 05 heißt ReportData, 07 ist das Abo, dann Endpoint 1, Cluster 0x3B (Switch), Event 1 (InitialPress).</p>
         </aside>
       </section>
 
       <section id="finden" class="office">
         <h2>Wie finden sich Geräte?</h2>
         <!-- WLAN: Multicast an alle -->
-        <div class="form" style="left:244px;top:196px;width:200px;height:56px">Controller</div>
-        <div class="form klein" style="left:88px;top:470px;width:116px;height:56px">Lampe</div>
-        <div class="form klein" style="left:220px;top:470px;width:116px;height:56px">TV</div>
-        <div class="form klein" style="left:352px;top:470px;width:116px;height:56px">Drucker</div>
-        <div class="form klein" style="left:484px;top:470px;width:116px;height:56px">Laptop</div>
-        <div class="text gross mitte" style="left:88px;top:560px;width:512px">WLAN</div>
+        <svg class="icon" style="left:300px;top:186px;width:90px;height:90px"><use href="#i-laptop"/></svg>
+        <div class="text mitte" style="left:270px;top:272px;width:150px;font-size:17px">Controller</div>
+        <svg class="icon" style="left:100px;top:450px;width:80px;height:80px"><use href="#i-tv"/></svg>
+        <svg class="icon" style="left:220px;top:450px;width:80px;height:80px"><use href="#i-drucker"/></svg>
+        <svg class="icon" style="left:340px;top:450px;width:80px;height:80px"><use href="#i-luftreiniger"/></svg>
+        <svg class="icon" style="left:460px;top:450px;width:80px;height:80px"><use href="#i-gluehbirne"/></svg>
+        <div class="text gross mitte" style="left:88px;top:584px;width:500px">WLAN</div>
 
-        <i class="pfeil fragment" data-fragment-index="0" data-von="344,252" data-nach="146,466"></i>
-        <i class="pfeil fragment" data-fragment-index="0" data-von="344,252" data-nach="278,466"></i>
-        <i class="pfeil fragment" data-fragment-index="0" data-von="344,252" data-nach="410,466"></i>
-        <i class="pfeil fragment" data-fragment-index="0" data-von="344,252" data-nach="542,466"></i>
-        <div class="text mitte hinterlegt fragment" data-fragment-index="0" style="left:200px;top:330px;width:300px;font-size:18px">mDNS an alle (ff02::fb):<br>Wo ist 8FC7…?</div>
-        <div class="form gold klein fragment" data-fragment-index="0" style="left:88px;top:470px;width:116px;height:56px;--verzug:0.6s">Lampe</div>
-        <div class="form gold klein fragment" data-fragment-index="0" style="left:220px;top:470px;width:116px;height:56px;--verzug:0.6s">TV</div>
-        <div class="form gold klein fragment" data-fragment-index="0" style="left:352px;top:470px;width:116px;height:56px;--verzug:0.6s">Drucker</div>
-        <div class="form gold klein fragment" data-fragment-index="0" style="left:484px;top:470px;width:116px;height:56px;--verzug:0.6s">Laptop</div>
+        <div class="welle fragment" data-fragment-index="0" style="left:345px;top:231px;--d:760px"></div>
+        <div class="welle fragment" data-fragment-index="0" style="left:345px;top:231px;--d:760px;--verzug:0.35s"></div>
+        <div class="welle fragment" data-fragment-index="0" style="left:345px;top:231px;--d:760px;--verzug:0.7s"></div>
+        <div class="text mitte hinterlegt fragment" data-fragment-index="0" style="left:215px;top:318px;width:260px;font-size:18px">an alle: Wo ist 8FC7…?</div>
+        <div class="blase fragment zoom" data-fragment-index="0" style="left:116px;top:404px;width:48px;--verzug:0.9s">?</div>
+        <div class="blase fragment zoom" data-fragment-index="0" style="left:236px;top:404px;width:48px;--verzug:1s">?</div>
+        <div class="blase fragment zoom" data-fragment-index="0" style="left:356px;top:404px;width:48px;--verzug:1.1s">?</div>
+        <div class="blase fragment zoom" data-fragment-index="0" style="left:476px;top:404px;width:48px;--verzug:1.2s">?</div>
+        <div class="blase gruen fragment zoom" data-fragment-index="0" style="left:430px;top:404px;width:140px;--verzug:1.9s">Ich! fd00::12</div>
 
-        <!-- Thread: dasselbe im Mesh -->
-        <i class="linie grau" data-von="936,224" data-nach="760,340"></i>
-        <i class="linie grau" data-von="936,224" data-nach="936,340"></i>
-        <i class="linie grau" data-von="936,224" data-nach="1112,340"></i>
-        <i class="linie grau" data-von="760,340" data-nach="1112,340"></i>
-        <i class="linie grau" data-von="760,340" data-nach="700,470"></i>
-        <i class="linie grau" data-von="760,340" data-nach="840,470"></i>
-        <i class="linie grau" data-von="936,340" data-nach="1000,470"></i>
-        <i class="linie grau" data-von="1112,340" data-nach="1150,470"></i>
-        <div class="form" style="left:836px;top:196px;width:200px;height:56px">Border Router</div>
-        <div class="form rund" style="left:732px;top:312px;width:56px;height:56px"></div>
-        <div class="form rund" style="left:908px;top:312px;width:56px;height:56px"></div>
-        <div class="form rund" style="left:1084px;top:312px;width:56px;height:56px"></div>
-        <div class="form rund" style="left:672px;top:442px;width:56px;height:56px"></div>
-        <div class="form hell rund klein" style="left:812px;top:442px;width:56px;height:56px">zZ</div>
-        <div class="form hell rund klein" style="left:972px;top:442px;width:56px;height:56px">zZ</div>
-        <div class="form rund" style="left:1122px;top:442px;width:56px;height:56px"></div>
-        <div class="text gross mitte" style="left:680px;top:560px;width:512px">Thread</div>
+        <!-- Thread: Border Router und Mesh -->
+        <i class="linie grau" data-von="785,240" data-nach="730,370"></i>
+        <i class="linie grau" data-von="785,240" data-nach="890,370"></i>
+        <i class="linie grau" data-von="730,370" data-nach="1050,370"></i>
+        <i class="linie grau" data-von="730,370" data-nach="690,500"></i>
+        <i class="linie grau" data-von="730,370" data-nach="810,500"></i>
+        <i class="linie grau" data-von="890,370" data-nach="970,500"></i>
+        <i class="linie grau" data-von="1050,370" data-nach="1130,500"></i>
+        <svg class="icon" style="left:740px;top:186px;width:90px;height:90px"><use href="#i-router"/></svg>
+        <div class="text mitte" style="left:705px;top:272px;width:160px;font-size:17px">Border Router</div>
+        <div class="form rund" style="left:702px;top:342px;width:56px;height:56px"></div>
+        <div class="form rund" style="left:862px;top:342px;width:56px;height:56px"></div>
+        <div class="form rund" style="left:1022px;top:342px;width:56px;height:56px"></div>
+        <div class="form hell rund" style="left:662px;top:472px;width:56px;height:56px"></div>
+        <div class="form hell rund" style="left:782px;top:472px;width:56px;height:56px"></div>
+        <div class="form hell rund" style="left:942px;top:472px;width:56px;height:56px"></div>
+        <div class="form hell rund" style="left:1102px;top:472px;width:56px;height:56px"></div>
+        <div class="batterie" style="left:670px;top:536px"><b></b></div>
+        <div class="batterie" style="left:790px;top:536px"><b></b></div>
+        <div class="batterie" style="left:950px;top:536px"><b></b></div>
+        <div class="batterie" style="left:1110px;top:536px"><b></b></div>
+        <div class="fragment fade-out" data-fragment-index="1">
+          <span class="schlaf" style="left:712px;top:458px">zZ</span>
+          <span class="schlaf" style="left:832px;top:458px;animation-delay:0.6s">zZ</span>
+          <span class="schlaf" style="left:992px;top:458px;animation-delay:1.2s">zZ</span>
+          <span class="schlaf" style="left:1152px;top:458px;animation-delay:1.8s">zZ</span>
+        </div>
+        <div class="fragment" data-fragment-index="2">
+          <span class="schlaf" style="left:712px;top:458px">zZ</span>
+          <span class="schlaf" style="left:832px;top:458px;animation-delay:0.6s">zZ</span>
+          <span class="schlaf" style="left:992px;top:458px;animation-delay:1.2s">zZ</span>
+          <span class="schlaf" style="left:1152px;top:458px;animation-delay:1.8s">zZ</span>
+        </div>
+        <div class="text gross mitte" style="left:680px;top:584px;width:512px">Thread</div>
 
-        <!-- Klick 2: Multicast weckt alle -->
+        <!-- Klick 2: Multicast im Mesh weckt alle -->
         <div class="fragment fade-out" data-fragment-index="2">
-          <i class="linie orange fragment" data-fragment-index="1" data-von="894,252" data-nach="760,340"></i>
-          <i class="linie orange fragment" data-fragment-index="1" data-von="936,252" data-nach="936,340"></i>
-          <i class="linie orange fragment" data-fragment-index="1" data-von="978,252" data-nach="1112,340"></i>
-          <i class="linie orange fragment" data-fragment-index="1" style="--verzug:0.5s" data-von="760,340" data-nach="700,470"></i>
-          <i class="linie orange fragment" data-fragment-index="1" style="--verzug:0.5s" data-von="760,340" data-nach="840,470"></i>
-          <i class="linie orange fragment" data-fragment-index="1" style="--verzug:0.5s" data-von="936,340" data-nach="1000,470"></i>
-          <i class="linie orange fragment" data-fragment-index="1" style="--verzug:0.5s" data-von="1112,340" data-nach="1150,470"></i>
-          <div class="form orange rund fragment" data-fragment-index="1" style="left:732px;top:312px;width:56px;height:56px;--verzug:0.5s"></div>
-          <div class="form orange rund fragment" data-fragment-index="1" style="left:908px;top:312px;width:56px;height:56px;--verzug:0.5s"></div>
-          <div class="form orange rund fragment" data-fragment-index="1" style="left:1084px;top:312px;width:56px;height:56px;--verzug:0.5s"></div>
-          <div class="form orange rund fragment" data-fragment-index="1" style="left:672px;top:442px;width:56px;height:56px;--verzug:1s"></div>
-          <div class="form orange rund fragment" data-fragment-index="1" style="left:812px;top:442px;width:56px;height:56px;--verzug:1s">!</div>
-          <div class="form orange rund fragment" data-fragment-index="1" style="left:972px;top:442px;width:56px;height:56px;--verzug:1s">!</div>
-          <div class="form orange rund fragment" data-fragment-index="1" style="left:1122px;top:442px;width:56px;height:56px;--verzug:1s"></div>
+          <div class="welle fragment" data-fragment-index="1" style="left:785px;top:231px;--d:340px;--c:#ED7D31"></div>
+          <div class="welle fragment" data-fragment-index="1" style="left:730px;top:370px;--d:300px;--c:#ED7D31;--verzug:0.6s"></div>
+          <div class="welle fragment" data-fragment-index="1" style="left:890px;top:370px;--d:300px;--c:#ED7D31;--verzug:0.6s"></div>
+          <div class="welle fragment" data-fragment-index="1" style="left:1050px;top:370px;--d:300px;--c:#ED7D31;--verzug:0.9s"></div>
+          <div class="form orange rund fragment" data-fragment-index="1" style="left:702px;top:342px;width:56px;height:56px;--verzug:0.4s"></div>
+          <div class="form orange rund fragment" data-fragment-index="1" style="left:862px;top:342px;width:56px;height:56px;--verzug:0.4s"></div>
+          <div class="form orange rund fragment" data-fragment-index="1" style="left:1022px;top:342px;width:56px;height:56px;--verzug:0.7s"></div>
+          <div class="form orange rund fragment" data-fragment-index="1" style="left:662px;top:472px;width:56px;height:56px;font-size:30px;--verzug:1s">!</div>
+          <div class="form orange rund fragment" data-fragment-index="1" style="left:782px;top:472px;width:56px;height:56px;font-size:30px;--verzug:1s">!</div>
+          <div class="form orange rund fragment" data-fragment-index="1" style="left:942px;top:472px;width:56px;height:56px;font-size:30px;--verzug:1.1s">!</div>
+          <div class="form orange rund fragment" data-fragment-index="1" style="left:1102px;top:472px;width:56px;height:56px;font-size:30px;--verzug:1.3s">!</div>
+          <div class="batterie fragment" data-fragment-index="1" style="left:670px;top:536px;--stand:0.55;--c:#FFC000;--verzug:1.5s"><b></b></div>
+          <div class="batterie fragment" data-fragment-index="1" style="left:790px;top:536px;--stand:0.55;--c:#FFC000;--verzug:1.5s"><b></b></div>
+          <div class="batterie fragment" data-fragment-index="1" style="left:950px;top:536px;--stand:0.55;--c:#FFC000;--verzug:1.6s"><b></b></div>
+          <div class="batterie fragment" data-fragment-index="1" style="left:1110px;top:536px;--stand:0.55;--c:#FFC000;--verzug:1.7s"><b></b></div>
         </div>
 
-        <!-- Klick 3: SRP, das Gerät meldet sich einmal an -->
-        <i class="pfeil gruen fragment" data-fragment-index="2" data-von="996,446" data-nach="944,366"></i>
-        <i class="pfeil gruen fragment" data-fragment-index="2" style="--verzug:0.5s" data-von="936,312" data-nach="936,256"></i>
-        <div class="text mitte fragment" data-fragment-index="2" style="left:900px;top:506px;width:200px;font-size:18px">SRP: einmal anmelden</div>
+        <!-- Klick 3: jedes Gerät meldet sich einmal an (SRP) -->
+        <table class="buch fragment" data-fragment-index="2" style="left:866px;top:186px;width:326px">
+          <tr><th colspan="2">Telefonbuch im Border Router</th></tr>
+          <tr class="fragment" data-fragment-index="2" style="--verzug:1.3s"><td>8FC7…</td><td>fd00::a1</td></tr>
+          <tr class="fragment" data-fragment-index="2" style="--verzug:1.6s"><td>21B4…</td><td>fd00::b7</td></tr>
+          <tr class="fragment" data-fragment-index="2" style="--verzug:1.9s"><td>C03E…</td><td>fd00::c2</td></tr>
+          <tr class="fragment" data-fragment-index="2" style="--verzug:2.2s"><td>5D90…</td><td>fd00::d4</td></tr>
+        </table>
+        <div class="paket gruen fragment" data-fragment-index="2" style="--dauer:1.2s" data-von="690,500" data-nach="785,250">SRP</div>
+        <div class="paket gruen fragment" data-fragment-index="2" style="--dauer:1.2s;--verzug:0.3s" data-von="810,500" data-nach="785,250">SRP</div>
+        <div class="paket gruen fragment" data-fragment-index="2" style="--dauer:1.2s;--verzug:0.6s" data-von="970,500" data-nach="785,250">SRP</div>
+        <div class="paket gruen fragment" data-fragment-index="2" style="--dauer:1.2s;--verzug:0.9s" data-von="1130,500" data-nach="785,250">SRP</div>
 
         <!-- Klick 4: der Border Router antwortet für das Gerät -->
-        <i class="pfeil gruen gestrichelt fragment" data-fragment-index="3" data-von="834,224" data-nach="448,224"></i>
-        <div class="text mitte fragment" data-fragment-index="3" style="left:448px;top:182px;width:386px;font-size:18px">Antwort für 8FC7…</div>
+        <div class="paket fragment" data-fragment-index="3" style="--dauer:1.2s" data-von="400,212" data-nach="735,212">Wo ist 8FC7…?</div>
+        <div class="ring fragment" data-fragment-index="3" style="left:862px;top:208px;width:334px;height:30px;--c:#ED7D31;--verzug:1.2s"></div>
+        <div class="paket gruen bleibt fragment" data-fragment-index="3" style="--dauer:1.2s;--verzug:1.6s" data-von="735,250" data-nach="470,250">8FC7… = fd00::a1</div>
         <aside class="notes">
-          <p>Matter-Geräte finden sich über DNS-SD, also über Namen wie bei einem Drucker im Netz.</p>
-          <p>Klick 1: Im WLAN fragt der Controller per Multicast. Jedes Gerät bekommt die Frage, nur das gesuchte antwortet. Im WLAN ist das billig.</p>
-          <p>Klick 2: Im Thread-Mesh müsste jeder Router die Frage weiterleiten. Auch die schlafenden Geräte müssten aufwachen. Das kostet Funkzeit und Batterie.</p>
-          <p>Klick 3: Deshalb meldet sich jedes Thread-Gerät einmal beim Border Router an (SRP, Unicast).</p>
-          <p>Klick 4: Fragt jemand im WLAN nach dem Gerät, antwortet der Border Router stellvertretend. Das Mesh bleibt ruhig.</p>
+          <p>Geräte finden sich über Namen, wie ein Drucker im Netz (DNS-SD).</p>
+          <p>Klick 1: Im WLAN ruft der Controller per Multicast in den Raum. Alle hören zu, nur das gesuchte Gerät antwortet. Im WLAN ist das billig.</p>
+          <p>Klick 2: Im Thread-Mesh müsste jeder Router den Ruf weitergeben. Auch die schlafenden Sensoren müssten aufwachen. Das kostet Funkzeit und Batterie.</p>
+          <p>Klick 3: Deshalb meldet sich jedes Thread-Gerät einmal beim Border Router an (SRP). Der führt ein Telefonbuch.</p>
+          <p>Klick 4: Fragt jemand nach dem Gerät, antwortet der Border Router aus seinem Telefonbuch. Die Sensoren schlafen weiter.</p>
         </aside>
       </section>
 
       <section id="bridges" class="office">
         <h2>Und die alten Geräte?</h2>
-        <div class="form" style="left:88px;top:200px;width:220px;height:60px">Controller</div>
-
-        <div class="form orange" style="left:88px;top:560px;width:200px;height:60px">Stehlampe</div>
-        <div class="form gold fragment" data-fragment-index="1" style="left:88px;top:560px;width:200px;height:60px;--verzug:3.2s">Stehlampe</div>
-        <i class="linie orange" data-von="288,590" data-nach="440,590"></i>
-        <div class="text mitte" style="left:300px;top:556px;width:128px;font-size:18px">Zigbee</div>
-        <div class="form orange" style="left:440px;top:560px;width:220px;height:60px">Hue Bridge</div>
-
-        <!-- Klick 1: Die Bridge zeigt sich als Matter-Gerät -->
-        <div class="fragment" data-fragment-index="0">
-          <i class="linie grau gestrichelt" data-von="620,560" data-nach="720,232"></i>
-          <i class="linie grau" data-von="740,246" data-nach="740,347"></i>
-          <i class="linie grau" data-von="740,287" data-nach="760,287"></i>
-          <i class="linie grau" data-von="740,347" data-nach="760,347"></i>
-          <i class="linie grau" data-von="780,372" data-nach="780,527"></i>
-          <i class="linie grau" data-von="780,407" data-nach="800,407"></i>
-          <i class="linie grau" data-von="780,467" data-nach="800,467"></i>
-          <i class="linie grau" data-von="780,527" data-nach="800,527"></i>
-          <div class="form" style="left:720px;top:196px;width:472px;height:50px">Node: Hue Bridge</div>
-          <div class="form klein" style="left:760px;top:262px;width:340px;height:50px">Endpoint 0 · Verwaltung</div>
-          <div class="form klein" style="left:760px;top:322px;width:340px;height:50px">Endpoint 1 · Aggregator</div>
-          <div class="form klein" style="left:800px;top:382px;width:340px;height:50px">Endpoint 2 · Stehlampe</div>
-          <div class="form klein" style="left:800px;top:442px;width:340px;height:50px">Endpoint 3 · Deckenlampe</div>
-          <div class="form klein" style="left:800px;top:502px;width:340px;height:50px">Endpoint 4 · Bewegungsmelder</div>
+        <div class="telefon" style="left:100px;top:196px;width:210px;height:430px">
+          <div class="bildschirm">
+            <div class="kopf">Zuhause</div>
+            <div class="fragment fade-out" data-fragment-index="0" style="--verzug:1.4s">
+              <div style="position:absolute;left:0;right:0;top:180px;text-align:center;color:#7F7F7F">Keine Geräte</div>
+            </div>
+            <div class="kachel fragment zoom" data-fragment-index="0" style="top:66px;--verzug:1.6s"><div class="k-zeile"><svg class="mini" style="width:26px;height:26px"><use href="#i-stehlampe"/></svg>Stehlampe<span class="schalter"></span></div></div>
+            <div class="kachel fragment zoom" data-fragment-index="0" style="top:126px;--verzug:1.8s"><div class="k-zeile"><svg class="mini" style="width:26px;height:26px"><use href="#i-gluehbirne"/></svg>Decke<span class="schalter"></span></div></div>
+            <div class="kachel fragment" data-fragment-index="1" style="top:66px"><div class="k-zeile"><svg class="mini an" style="width:26px;height:26px"><use href="#i-stehlampe"/></svg>Stehlampe<span class="schalter ein"></span></div></div>
+          </div>
         </div>
 
-        <!-- Klick 2: Ein Matter-Befehl wird zu einem Zigbee-Befehl -->
-        <div class="paket fragment" data-fragment-index="1" data-von="200,262" data-nach="800,407">Toggle an Endpoint 2</div>
-        <div class="paket orange fragment" data-fragment-index="1" style="--verzug:1.6s" data-von="550,590" data-nach="188,590">Zigbee: an</div>
+        <!-- Hue Bridge und Zigbee-Lampen -->
+        <i class="linie fragment" data-fragment-index="0" style="height:4px" data-von="312,415" data-nach="560,415"></i>
+        <div class="text mitte fragment" data-fragment-index="0" style="left:360px;top:420px;width:160px;font-size:18px;color:#2F528F">Matter</div>
+        <i class="linie orange strasse" style="height:4px" data-von="690,415" data-nach="962,312"></i>
+        <i class="linie orange strasse" style="height:4px" data-von="690,415" data-nach="978,486"></i>
+        <div class="text mitte" style="left:760px;top:420px;width:120px;font-size:18px;color:#C55A11">Zigbee</div>
+        <svg class="icon" style="left:560px;top:350px;width:130px;height:130px"><use href="#i-bridge"/></svg>
+        <div class="text mitte" style="left:545px;top:494px;width:160px;font-size:18px">Hue Bridge</div>
+        <svg class="icon orange" style="left:960px;top:230px;width:140px;height:140px"><use href="#i-stehlampe"/></svg>
+        <svg class="icon orange an fragment" data-fragment-index="1" style="left:960px;top:230px;width:140px;height:140px;--verzug:2.9s"><use href="#i-stehlampe"/></svg>
+        <div class="text mitte" style="left:950px;top:372px;width:160px;font-size:18px">Stehlampe</div>
+        <svg class="icon orange" style="left:975px;top:430px;width:110px;height:110px"><use href="#i-gluehbirne"/></svg>
+        <div class="text mitte" style="left:950px;top:542px;width:160px;font-size:18px">Deckenlampe</div>
+
+        <!-- Klick 1: Die Bridge zeigt sich als Matter-Gerät -->
+        <div class="clusterkarte fragment zoom" data-fragment-index="0" style="left:440px;top:186px;width:370px">
+          <div class="ck-kopf" style="background:#4472C4">Hue Bridge als Matter-Gerät</div>
+          <div class="ck-zeile" style="padding:7px 14px"><span class="ck-art">Endpoint 1</span>Aggregator</div>
+          <div class="ck-zeile" style="padding:7px 14px"><span class="ck-art">Endpoint 2</span>Stehlampe</div>
+          <div class="ck-zeile" style="padding:7px 14px"><span class="ck-art">Endpoint 3</span>Deckenlampe</div>
+        </div>
+        <div class="paket weiss fragment" data-fragment-index="0" style="--verzug:0.5s;--dauer:1.1s" data-von="560,440" data-nach="320,440">Steckbrief</div>
+
+        <!-- Klick 2: Matter rein, Zigbee raus -->
+        <div class="paket fragment" data-fragment-index="1" style="--dauer:1.3s" data-von="320,390" data-nach="560,390">Endpoint 2 · OnOff · Toggle</div>
+        <div class="ring rund fragment puls" data-fragment-index="1" style="left:552px;top:342px;width:146px;height:146px;--c:#ED7D31;--verzug:1.3s"></div>
+        <div class="paket orange fragment" data-fragment-index="1" style="--verzug:1.6s;--dauer:1.3s" data-von="700,400" data-nach="960,310">Zigbee: an/aus</div>
         <aside class="notes">
-          <p>Viele Geräte sprechen kein Matter, zum Beispiel die Zigbee-Lampen aus Szene 1.</p>
-          <p>Klick 1: Die Hue Bridge zeigt sich selbst als Matter-Gerät. Jede Lampe dahinter wird ein eigener Endpoint unter einem Aggregator.</p>
-          <p>Klick 2: Der Controller schickt einen normalen Matter-Befehl an Endpoint 2. Die Bridge übersetzt ihn in Zigbee. Übersetzt wird weiterhin, aber nur noch an einer Stelle, und jedes System kann die Lampe nutzen.</p>
+          <p>Viele Geräte sprechen kein Matter, zum Beispiel die Zigbee-Lampen aus der ersten Szene.</p>
+          <p>Klick 1: Die Hue Bridge zeigt sich selbst als Matter-Gerät. Jede Lampe dahinter wird ein eigener Endpoint. Die App sieht ganz normale Lampen.</p>
+          <p>Klick 2: Die App schickt einen normalen Matter-Befehl an Endpoint 2. Die Bridge übersetzt ihn in Zigbee. Übersetzt wird weiterhin, aber nur noch an einer Stelle, und jedes System kann die Lampe nutzen.</p>
         </aside>
       </section>
     </div>
