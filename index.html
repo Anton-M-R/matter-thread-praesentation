@@ -255,35 +255,28 @@
         </div>
         <div class="taste fragment zoom" data-fragment-index="3" style="left:1120px;top:195px">⏎</div>
 
-        <!-- Geräte, die in der Leiste stecken -->
-        <svg class="icon" style="left:277px;top:282px;width:76px;height:76px"><use href="#i-laptop"/></svg>
-        <svg class="icon" style="left:427px;top:282px;width:76px;height:76px"><use href="#i-stehlampe"/></svg>
-        <svg class="icon an fragment" data-fragment-index="3" style="left:427px;top:282px;width:76px;height:76px;--verzug:1.5s"><use href="#i-stehlampe"/></svg>
-        <svg class="icon" style="left:577px;top:282px;width:76px;height:76px"><use href="#i-tv"/></svg>
-        <i class="linie grau" data-von="315,358" data-nach="315,397"></i>
-        <i class="linie grau" data-von="465,358" data-nach="465,397"></i>
-        <i class="linie grau" data-von="615,358" data-nach="615,397"></i>
-
-        <!-- die Steckdosenleiste -->
-        <div class="form grau" style="left:120px;top:380px;width:640px;height:130px;border-radius:22px"></div>
-        <div class="form dunkel klein" style="left:146px;top:420px;width:76px;height:50px">Chip</div>
-        <svg class="icon" style="left:265px;top:395px;width:100px;height:100px"><use href="#i-steckdose"/></svg>
-        <svg class="icon" style="left:415px;top:395px;width:100px;height:100px"><use href="#i-steckdose"/></svg>
-        <svg class="icon" style="left:565px;top:395px;width:100px;height:100px"><use href="#i-steckdose"/></svg>
+        <!-- Die Leiste ist ein 3D-Modell (js/modelle/leiste.js). Alles hier hängt an ihren Ankerpunkten. -->
+        <i class="linie grau" data-von-anker="dose1hinten" data-von-versatz="0,-52" data-nach-anker="dose1hinten"></i>
+        <i class="linie grau" data-von-anker="dose2hinten" data-von-versatz="0,-52" data-nach-anker="dose2hinten"></i>
+        <i class="linie grau" data-von-anker="dose3hinten" data-von-versatz="0,-52" data-nach-anker="dose3hinten"></i>
+        <svg class="icon" data-anker="dose1hinten" data-versatz="0,-82" style="width:62px;height:62px"><use href="#i-laptop"/></svg>
+        <svg class="icon" data-anker="dose2hinten" data-versatz="0,-82" style="width:62px;height:62px"><use href="#i-stehlampe"/></svg>
+        <svg class="icon an fragment" data-fragment-index="3" data-anker="dose2hinten" data-versatz="0,-82" style="width:62px;height:62px;--verzug:1.5s"><use href="#i-stehlampe"/></svg>
+        <svg class="icon" data-anker="dose3hinten" data-versatz="0,-82" style="width:62px;height:62px"><use href="#i-tv"/></svg>
 
         <!-- Klick 1: Endpoints -->
-        <div class="nummer fragment zoom" data-fragment-index="0" style="left:204px;top:402px">0</div>
-        <div class="nummer fragment zoom" data-fragment-index="0" style="left:340px;top:384px;--verzug:0.2s">1</div>
-        <div class="nummer fragment zoom" data-fragment-index="0" style="left:490px;top:384px;--verzug:0.4s">2</div>
-        <div class="nummer fragment zoom" data-fragment-index="0" style="left:640px;top:384px;--verzug:0.6s">3</div>
-        <div class="text mitte fragment" data-fragment-index="0" style="left:124px;top:522px;width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 0<br>Verwaltung</div>
-        <div class="text mitte fragment" data-fragment-index="0" style="left:255px;top:522px;width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 1</div>
-        <div class="text mitte fragment" data-fragment-index="0" style="left:405px;top:522px;width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 2</div>
-        <div class="text mitte fragment" data-fragment-index="0" style="left:555px;top:522px;width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 3</div>
-        <div class="text fragment" data-fragment-index="0" style="left:120px;top:590px;font-size:21px;--verzug:1.2s"><b style="color:#2F528F">Node</b> = das ganze Gerät · <b style="color:#C55A11">Endpoint</b> = eine Funktion darin</div>
+        <div class="nummer fragment zoom" data-fragment-index="0" data-anker="knopf" data-versatz="34,-30">0</div>
+        <div class="nummer fragment zoom" data-fragment-index="0" data-anker="dose1hinten" data-versatz="52,-4" style="--verzug:0.2s">1</div>
+        <div class="nummer fragment zoom" data-fragment-index="0" data-anker="dose2hinten" data-versatz="52,-4" style="--verzug:0.4s">2</div>
+        <div class="nummer fragment zoom" data-fragment-index="0" data-anker="dose3hinten" data-versatz="52,-4" style="--verzug:0.6s">3</div>
+        <div class="text mitte fragment" data-fragment-index="0" data-anker="knopfvorne" data-versatz="0,56" style="width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 0<br>Verwaltung</div>
+        <div class="text mitte fragment" data-fragment-index="0" data-anker="dose1vorne" data-versatz="0,46" style="width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 1</div>
+        <div class="text mitte fragment" data-fragment-index="0" data-anker="dose2vorne" data-versatz="0,46" style="width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 2</div>
+        <div class="text mitte fragment" data-fragment-index="0" data-anker="dose3vorne" data-versatz="0,46" style="width:120px;font-size:17px;color:#C55A11;--verzug:0.8s">Endpoint 3</div>
+        <div class="text fragment" data-fragment-index="0" style="left:88px;top:612px;font-size:21px;--verzug:1.2s"><b style="color:#2F528F">Node</b> = das ganze Gerät · <b style="color:#C55A11">Endpoint</b> = eine Funktion darin</div>
 
         <!-- Klick 2: der Cluster von Dose 2 -->
-        <div class="ring rund fragment" data-fragment-index="1" style="left:407px;top:387px;width:116px;height:116px;--c:#70AD47"></div>
+        <div class="ring rund fragment" data-fragment-index="1" data-anker="dose2" style="width:136px;height:84px;--c:#70AD47"></div>
         <div class="clusterkarte fragment" data-fragment-index="1" style="left:830px;top:282px;width:362px">
           <div class="ck-kopf">Dose 2 · Cluster OnOff<i class="ring innen fragment" data-fragment-index="2" style="--c:#548235;--verzug:2.6s"></i></div>
           <div class="ck-zeile"><span class="ck-art">Attribut</span>OnOff =&nbsp;<span class="wert"><span>aus</span><b class="fragment" data-fragment-index="3" style="color:#548235;--verzug:1.5s">an</b></span></div>
@@ -292,62 +285,61 @@
         </div>
 
         <!-- Klick 3: die Adresse wird getippt, jedes Stück leuchtet am Gerät auf -->
-        <div class="ring fragment" data-fragment-index="2" style="left:110px;top:372px;width:660px;height:146px;--c:#2F528F;--verzug:0.6s"></div>
-        <div class="nummer fragment puls" data-fragment-index="2" style="left:490px;top:384px;--verzug:1.6s">2</div>
+        <div class="ring fragment" data-fragment-index="2" data-anker-box="leiste" data-rand="8" style="--c:#2F528F;--verzug:0.6s"></div>
+        <div class="nummer fragment puls" data-fragment-index="2" data-anker="dose2hinten" data-versatz="52,-4" style="--verzug:1.6s">2</div>
 
         <!-- Klick 4: Enter -->
-        <div class="paket gold fragment" data-fragment-index="3" style="--dauer:1.4s" data-von="730,214" data-nach="465,440">Toggle</div>
+        <div class="paket gold fragment" data-fragment-index="3" style="--dauer:1.4s" data-von="730,214" data-nach-anker="dose2">Toggle</div>
         <aside class="notes">
-          <p>Eine Steckdosenleiste mit drei Dosen. Daran hängen Laptop, Lampe und Fernseher.</p>
+          <p>Eine smarte Steckdosenleiste mit drei Dosen. Daran hängen Laptop, Lampe und Fernseher. Der Leuchtring zeigt, welche Dose Strom gibt.</p>
           <p>Klick 1: Für Matter ist die Leiste ein Node. Jede Dose ist ein Endpoint mit einer Nummer. Endpoint 0 hat jedes Gerät, dort liegt die Verwaltung.</p>
           <p>Klick 2: Was eine Dose kann, steht in Clustern. Der Cluster OnOff hat ein Attribut (den Zustand), Befehle und Events.</p>
           <p>Klick 3: Daraus ergibt sich eine Adresse, ähnlich wie eine URL: Gerät, Endpoint, Cluster, Befehl.</p>
-          <p>Klick 4: Enter. Dose 2 geht an. Die Nummern und Namen stehen im Standard, nicht beim Hersteller. Darum versteht jedes System jede Steckdosenleiste.</p>
+          <p>Klick 4: Enter. Der Ring von Dose 2 leuchtet, die Lampe geht an. Die Nummern und Namen stehen im Standard, nicht beim Hersteller. Darum versteht jedes System jede Steckdosenleiste.</p>
         </aside>
       </section>
 
       <section id="selbst" class="office">
-        <h2>Was kann dieses Gerät?</h2>
-        <div class="telefon" style="left:100px;top:186px;width:236px;height:460px">
-          <div class="bildschirm">
-            <div class="kopf">Zuhause</div>
-            <div class="kachel fragment zoom" data-fragment-index="0" style="top:62px;height:86px;--verzug:2.7s">
-              <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-gluehbirne"/></svg>Lampe<span class="schalter ein"></span></div>
-              <div class="regler"><b></b></div>
-            </div>
-            <div class="kachel fragment zoom" data-fragment-index="1" style="top:160px;height:86px;--verzug:2.7s">
-              <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-taster"/></svg>Taster</div>
-              <div class="k-info">zuletzt: kurz gedrückt</div>
-            </div>
-            <div class="kachel fragment zoom" data-fragment-index="2" style="top:258px;height:86px;--verzug:2.7s">
-              <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-thermometer"/></svg>Temperatur</div>
-              <div class="k-gross">21,5 °C</div>
-            </div>
+        <h2>Was kann dieses Gerät?<sup>1</sup></h2>
+        <!-- Handy und Geräte sind 3D-Modelle (js/modelle/geraete.js). Die App wird auf das Display gelegt. -->
+        <div class="bildschirm b3d" data-bildschirm="display" style="width:220px;height:485px">
+          <div class="kopf">Zuhause</div>
+          <div class="kachel fragment zoom" data-fragment-index="0" style="top:84px;height:86px;--verzug:2.7s">
+            <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-gluehbirne"/></svg>Lampe<span class="schalter ein"></span></div>
+            <div class="regler"><b></b></div>
+          </div>
+          <div class="kachel fragment zoom" data-fragment-index="1" style="top:182px;height:86px;--verzug:2.7s">
+            <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-taster"/></svg>Taster</div>
+            <div class="k-info">zuletzt: kurz gedrückt</div>
+          </div>
+          <div class="kachel fragment zoom" data-fragment-index="2" style="top:280px;height:86px;--verzug:2.7s">
+            <div class="k-zeile"><svg class="mini" style="width:28px;height:28px"><use href="#i-thermometer"/></svg>Temperatur</div>
+            <div class="k-gross">21,5 °C</div>
           </div>
         </div>
 
-        <!-- drei unbekannte Geräte -->
-        <div class="form grau" style="left:1040px;top:196px;width:150px;height:110px;font-size:64px;border-radius:14px">?</div>
-        <div class="form grau" style="left:1040px;top:336px;width:150px;height:110px;font-size:64px;border-radius:14px">?</div>
-        <div class="form grau" style="left:1040px;top:476px;width:150px;height:110px;font-size:64px;border-radius:14px">?</div>
-        <div class="form leer fragment zoom" data-fragment-index="0" style="left:1040px;top:196px;width:150px;height:110px;border-radius:14px;--verzug:1.3s"><svg class="mini" style="width:84px;height:84px"><use href="#i-gluehbirne"/></svg></div>
-        <div class="form leer fragment zoom" data-fragment-index="1" style="left:1040px;top:336px;width:150px;height:110px;border-radius:14px;--verzug:1.3s"><svg class="mini" style="width:84px;height:84px"><use href="#i-taster"/></svg></div>
-        <div class="form leer fragment zoom" data-fragment-index="2" style="left:1040px;top:476px;width:150px;height:110px;border-radius:14px;--verzug:1.3s"><svg class="mini" style="width:84px;height:84px"><use href="#i-thermometer"/></svg></div>
+        <!-- Solange die App ein Gerät nicht kennt, ist es eine Silhouette mit Fragezeichen -->
+        <div class="fragment fade-out" data-fragment-index="0" style="--verzug:1s"><div class="fragezeichen" style="left:1004px;top:186px;width:188px;height:130px">?</div></div>
+        <div class="fragment fade-out" data-fragment-index="1" style="--verzug:1s"><div class="fragezeichen" style="left:1004px;top:326px;width:188px;height:130px">?</div></div>
+        <div class="fragment fade-out" data-fragment-index="2" style="--verzug:1s"><div class="fragezeichen" style="left:1004px;top:466px;width:188px;height:130px">?</div></div>
 
         <!-- Frage und Steckbrief, je Gerät ein Klick -->
-        <div class="paket fragment" data-fragment-index="0" style="--dauer:1.2s" data-von="400,251" data-nach="1000,251">Read: Descriptor</div>
-        <div class="paket weiss bleibt fragment" data-fragment-index="0" style="--verzug:1.3s;--dauer:1.3s" data-von="1000,251" data-nach="690,251"><b>Gerätetyp:</b> Dimmable Light<br><b>Cluster:</b> OnOff, LevelControl</div>
-        <div class="paket fragment" data-fragment-index="1" style="--dauer:1.2s" data-von="400,391" data-nach="1000,391">Read: Descriptor</div>
-        <div class="paket weiss bleibt fragment" data-fragment-index="1" style="--verzug:1.3s;--dauer:1.3s" data-von="1000,391" data-nach="690,391"><b>Gerätetyp:</b> Generic Switch<br><b>Cluster:</b> Switch (Events: Drücken, Loslassen)</div>
-        <div class="paket fragment" data-fragment-index="2" style="--dauer:1.2s" data-von="400,531" data-nach="1000,531">Read: Descriptor</div>
-        <div class="paket weiss bleibt fragment" data-fragment-index="2" style="--verzug:1.3s;--dauer:1.3s" data-von="1000,531" data-nach="690,531"><b>Gerätetyp:</b> Temperature Sensor<br><b>Cluster:</b> TemperatureMeasurement</div>
+        <div class="paket fragment" data-fragment-index="0" style="--dauer:1.2s" data-von="420,251" data-nach="1020,251">Read: Descriptor</div>
+        <div class="paket weiss bleibt fragment" data-fragment-index="0" style="--verzug:1.3s;--dauer:1.3s" data-von="1040,251" data-nach="700,251"><b>Gerätetyp:</b> Dimmable Light<br><b>Cluster:</b> OnOff, LevelControl</div>
+        <div class="paket fragment" data-fragment-index="1" style="--dauer:1.2s" data-von="420,391" data-nach="1020,391">Read: Descriptor</div>
+        <div class="paket weiss bleibt fragment" data-fragment-index="1" style="--verzug:1.3s;--dauer:1.3s" data-von="1040,391" data-nach="700,391"><b>Gerätetyp:</b> Generic Switch<br><b>Cluster:</b> Switch (Events: Drücken, Loslassen)</div>
+        <div class="paket fragment" data-fragment-index="2" style="--dauer:1.2s" data-von="420,531" data-nach="1020,531">Read: Descriptor</div>
+        <div class="paket weiss bleibt fragment" data-fragment-index="2" style="--verzug:1.3s;--dauer:1.3s" data-von="1040,531" data-nach="700,531"><b>Gerätetyp:</b> Temperature Sensor<br><b>Cluster:</b> TemperatureMeasurement</div>
 
-        <div class="text code fragment" data-fragment-index="3" style="left:380px;top:600px;font-size:16px">// esp-matter: so beschreibt sich ein Taster selbst
+        <div class="text code fragment" data-fragment-index="3" style="left:420px;top:594px;font-size:14.5px">// esp-matter: so beschreibt sich ein Taster selbst
 endpoint::generic_switch::create(node, &amp;switch_config, ENDPOINT_FLAG_NONE, nullptr);</div>
+
+        <div class="fussnote" style="left:88px;top:644px;width:800px"><sup>1</sup> Alle Gerätetypen, Cluster, Attribute, Befehle und Events legt die CSA in der Matter-Spezifikation fest: <i>Device Type Library</i> (Gerätetypen) und <i>Application Cluster Specification</i> (Cluster). Kostenlos nach Anmeldung: csa-iot.org/developer-resource/specifications-download-request · maschinenlesbar: github.com/project-chip/connectedhomeip/tree/master/data_model</div>
         <aside class="notes">
-          <p>Die App kennt diese drei Geräte nicht. Sie hat keinen Treiber und keine Hersteller-App.</p>
-          <p>Klick 1 bis 3: Die App liest den Descriptor. Jedes Gerät schickt seinen Steckbrief: Gerätetyp und Cluster. Daraus baut die App die Bedienung selbst: Schalter und Regler für die Lampe, eine Anzeige für den Taster, eine Zahl für den Sensor.</p>
+          <p>Die App kennt diese drei Geräte nicht. Sie hat keinen Treiber und keine Hersteller-App. Für sie sind es nur Umrisse.</p>
+          <p>Klick 1 bis 3: Die App liest den Descriptor. Jedes Gerät schickt seinen Steckbrief: Gerätetyp und Cluster. Jetzt weiß die App, was sie vor sich hat, und baut die Bedienung selbst: Schalter und Regler für die Lampe, eine Anzeige für den Taster, eine Zahl für den Sensor.</p>
           <p>Klick 4: So wenig Code braucht ein Gerät, um sich zu beschreiben. (Heimlich der Klicker. Muss später zum echten Code passen.)</p>
+          <p>Fußnote: Was ein „Dimmable Light“ können muss, steht nicht beim Hersteller, sondern in der Spezifikation der CSA. Die gibt es kostenlos, und das Datenmodell liegt auch als XML im Open-Source-Projekt connectedhomeip.</p>
         </aside>
       </section>
 

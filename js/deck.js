@@ -1,5 +1,6 @@
 import { createSzene1 } from './szene1/szene.js';
 import { setupOffice } from './office.js';
+import { setupModelle } from './modelle/folien.js';
 
 const { Reveal, RevealNotes } = window;
 
@@ -15,6 +16,8 @@ await Reveal.initialize({
   transition: 'none',
   plugins: [RevealNotes],
 });
+
+setupModelle(Reveal);
 
 // Die Referentenansicht lädt das Deck noch zweimal in iframes. Dort bleibt die 3D-Szene aus.
 const isReceiver = new URLSearchParams(location.search).has('receiver');

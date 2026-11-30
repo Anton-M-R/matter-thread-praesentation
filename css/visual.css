@@ -345,5 +345,23 @@
   71.5%, 100% { max-width: 0; padding-left: 0; padding-right: 0; }
 }
 
+/* ---------- 3D-Modelle ---------- */
+/* Die WebGL-Fläche liegt hinter allen anderen Elementen der Folie */
+.reveal section.office canvas.modelle { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
+/* Sonst verzerrt reveal.js die perspektivisch gelegte App */
+.reveal .slides > section.office { perspective: none; }
+.reveal section.office .bildschirm.b3d { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 26px; background: #F2F2F2; }
+.reveal section.office .bildschirm.b3d::before {
+  content: ""; position: absolute; left: 50%; top: 10px; width: 64px; height: 18px; margin-left: -32px; border-radius: 9px; background: #000; z-index: 2;
+}
+.reveal section.office .bildschirm.b3d .kopf { top: 40px; }
+.reveal section.office .fragezeichen {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 56px; font-weight: 700; text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}
+.reveal section.office .fussnote { position: absolute; font-size: 13px; line-height: 1.3; color: #595959; }
+/* Hochzahl: im Titel ist h2 ein Flex-Container, dort wirkt vertical-align nicht */
+.reveal section.office sup { position: relative; top: -0.6em; margin-left: 0.05em; font-size: 0.55em; line-height: 0; }
+
 /* Verzögerung pro Element über style="--verzug: 1s". Steht am Ende, weil die Regeln oben "transition" neu setzen. */
 .reveal .slides section.office .fragment.visible { transition-delay: var(--verzug, 0s); }
