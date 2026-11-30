@@ -1,0 +1,9 @@
+.DS_Store
+
+# Poly Haven assets: blender/fetch_assets.py lädt sie neu.
+blender/polyhaven/
+
+# Erzeugt von blender/szene1_build.py. Die .blend-Dateien sind größer als das GitHub-Limit von 100 MB.
+blender/gen/
+*.blend
+*.blend1

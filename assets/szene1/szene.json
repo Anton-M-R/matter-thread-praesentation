@@ -1,0 +1,57 @@
+{
+ "lightmaps": {
+  "himmel": {
+   "file": "lm_himmel.jpg",
+   "scale": 0.59595
+  },
+  "sonne": {
+   "file": "lm_sonne.jpg",
+   "scale": 0.07669
+  },
+  "hue": {
+   "file": "lm_hue.jpg",
+   "scale": 4.82663
+  },
+  "zelt": {
+   "file": "lm_zelt.jpg",
+   "scale": 8.96686
+  }
+ },
+ "sonne": [
+  0.5503,
+  -0.58032,
+  0.60033
+ ],
+ "garten": {
+  "center": [
+   -2.0,
+   4.1,
+   -4.5
+  ],
+  "width": 18.0,
+  "height": 9.0,
+  "files": [
+   "garten_sonnig.png",
+   "garten_bedeckt.png"
+  ]
+ },
+ "schatten": {
+  "center": [
+   -4.30121,
+   3.92128,
+   -1.10132
+  ],
+  "right": [
+   -0.73715,
+   0.0,
+   0.67572
+  ],
+  "up": [
+   0.39214,
+   0.81439,
+   0.42778
+  ],
+  "size": 11.0,
+  "file": "baum_schatten.png"
+ }
+}

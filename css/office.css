@@ -1,0 +1,93 @@
+/* Office-Look der Folien: weiß, Calibri, schwarze Schrift. Carlito ersetzt Calibri, wenn es fehlt. */
+@font-face {
+  font-family: "Carlito";
+  src: url("../vendor/carlito/Carlito-Regular.ttf");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Carlito";
+  src: url("../vendor/carlito/Carlito-Bold.ttf");
+  font-weight: 700;
+}
+
+html, body {
+  background: #fff;
+}
+
+.reveal {
+  font-family: "Calibri", "Carlito", sans-serif;
+  font-size: 37px; /* 28 pt */
+  color: #000;
+}
+
+.reveal h1 {
+  font-family: "Calibri Light", "Calibri", "Carlito", sans-serif;
+  font-size: 59px; /* 44 pt */
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0 80px;
+}
+
+/* 3D-Szenen liegen über den Folien und füllen das ganze Fenster. */
+canvas.szene {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 50;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+canvas.szene {
+  transform-origin: 0 0; /* für das eingefrorene Bild, das auf die Folie wandert */
+}
+
+/* Bild im Office-Stil "Einfacher Rahmen, weiß". Unsichtbar, bis das eingefrorene Bild der Szene angekommen ist. */
+.reveal img.bild {
+  display: block;
+  height: 430px;
+  margin: 40px auto 0;
+  visibility: hidden;
+  box-shadow: 0 0 0 7px #fff, 0 3px 14px 7px rgba(0, 0, 0, 0.4);
+}
+.reveal img.bild.da {
+  visibility: visible;
+}
+
+/* Das Handy am Bildrand der Szene */
+.handy {
+  position: fixed;
+  z-index: 60;
+  top: var(--y, 50%);
+  height: 56vh;
+  aspect-ratio: 9 / 19.3;
+  box-sizing: border-box;
+  padding: 1vh;
+  border-radius: 5.4vh;
+  background: #0b0b0d;
+  box-shadow: inset 0 0 0 0.3vh #48484c, 0 0 0 0.12vh #1c1c1e, 0 2.5vh 6vh rgba(0, 0, 0, 0.4);
+  transition: transform 0.48s cubic-bezier(0.3, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.handy img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4.4vh;
+}
+.handy.rechts {
+  right: 3.5vw;
+  transform: perspective(160vh) translateY(-50%) rotateY(-11deg);
+}
+.handy.links {
+  left: 3.5vw;
+  transform: perspective(160vh) translateY(-50%) rotateY(11deg);
+}
+.handy.rechts.weg {
+  transform: perspective(160vh) translate(45vw, -50%) rotateY(-11deg);
+}
+.handy.links.weg {
+  transform: perspective(160vh) translate(-45vw, -50%) rotateY(11deg);
+}

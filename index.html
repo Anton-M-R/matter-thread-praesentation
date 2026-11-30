@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matter &amp; Thread</title>
+  <link rel="stylesheet" href="vendor/reveal/reset.css">
+  <link rel="stylesheet" href="vendor/reveal/reveal.css">
+  <link rel="stylesheet" href="css/office.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+      <!-- Szene 1: Mein Smart Home. Jedes Fragment ist ein Klick aus szene-1-smart-home.md, Klick 9 ist die Folie danach. -->
+      <section id="szene-1">
+        <h1>Wer von euch hat Smart-Home-Geräte zuhause?</h1>
+        <span class="fragment"></span>
+        <span class="fragment"></span>
+        <span class="fragment"></span>
+        <span class="fragment"></span>
+        <span class="fragment"></span>
+        <span class="fragment"></span>
+        <span class="fragment"></span>
+        <span class="fragment"></span>
+        <aside class="notes">
+          <p>Klick 0: „Wer von euch hat Smart-Home-Geräte oder nutzt Smart-Home-ähnliche Dinge zuhause?“</p>
+          <p>Klick 1: „Ich habe zuhause auch so etwas.“</p>
+          <p>Klick 2: „Zum einen habe ich Hue für mein Licht, mit seiner eigenen Bridge.“</p>
+          <p>Klick 3: „Einen Levoit-Luftreiniger, der über VeSync läuft.“</p>
+          <p>Klick 4: „WLAN-Steckdosen, um andere Dinge zu steuern und den Stromverbrauch zu sehen.“</p>
+          <p>Klick 5: „Mein Pilz-Zelt, das über MQTT seine Daten preisgibt.“</p>
+          <p>Klick 6: „Und natürlich auch eine Alexa, um damit alles ‚smart‘ steuern zu können ...“</p>
+          <p>Klick 7: „Nur leider ist das alles weniger smart, als ich es gerne hätte ... Zig Apps. Alle eigene Schnittstellen. Alle mit ihrer eigenen Cloud.“</p>
+          <p>Klick 8: „Und dann fällt das Internet mal aus ... da kann man sich bei den ganzen Cloud-Teilen schon denken, was passiert ...“</p>
+        </aside>
+      </section>
+      <section id="szene-1-ende">
+        <h1>Kommt jetzt Ordnung ins Smart Home?</h1>
+        <img id="szene-1-standbild" class="bild" alt="">
+        <aside class="notes">
+          <p>Klick 9: Übergang zu Matter und Thread</p>
+        </aside>
+      </section>
+    </div>
+  </div>
+  <canvas id="szene-1-canvas" class="szene"></canvas>
+  <script src="vendor/reveal/reveal.js"></script>
+  <script src="vendor/reveal/notes.js"></script>
+  <script type="module" src="js/deck.js"></script>
+</body>
+</html>
