@@ -1,6 +1,9 @@
 import { createSzene1 } from './szene1/szene.js';
+import { setupOffice } from './office.js';
 
 const { Reveal, RevealNotes } = window;
+
+setupOffice(document.querySelector('.reveal .slides'));
 
 await Reveal.initialize({
   width: 1280,

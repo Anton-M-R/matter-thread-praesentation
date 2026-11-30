@@ -91,3 +91,196 @@ canvas.szene {
 .handy.links.weg {
   transform: perspective(160vh) translate(-45vw, -50%) rotateY(11deg);
 }
+
+/* ---------- Inhaltsfolien im Layout "Titel und Inhalt" ---------- */
+/* Maße aus der Office-Vorlage 16:9 (13,33 × 7,5 Zoll bei 96 px pro Zoll). Alles darunter ist absolut positioniert. */
+.reveal .slides section.office {
+  height: 720px;
+  padding: 0;
+  box-sizing: border-box;
+  text-align: left;
+  font-size: 24px; /* 18 pt, Standard für Textfelder und Formen */
+  line-height: 1.15;
+}
+.reveal section.office > h2 {
+  position: absolute;
+  left: 88px;
+  top: 38px;
+  width: 1104px;
+  height: 139px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  font-family: "Calibri Light", "Calibri", "Carlito", sans-serif;
+  font-size: 59px; /* 44 pt */
+  font-weight: 400;
+  line-height: 1.1;
+}
+.reveal section.office .nr {
+  position: absolute;
+  left: 904px;
+  top: 667px;
+  width: 288px;
+  text-align: right;
+  font-size: 16px; /* 12 pt */
+  color: #898989;
+}
+
+/* Textfeld */
+.reveal section.office .text {
+  position: absolute;
+  font-size: 20px;
+}
+.reveal section.office .text.mitte { text-align: center; }
+.reveal section.office .text.rechts { text-align: right; }
+.reveal section.office .text.gross { font-size: 28px; }
+.reveal section.office .text.grau { color: #7F7F7F; }
+.reveal section.office .text.hinterlegt { background: #fff; }
+.reveal section.office code,
+.reveal section.office .code {
+  font-family: "Consolas", "Menlo", monospace;
+  font-size: 19px;
+  white-space: pre;
+}
+
+/* Form "Rechteck" mit den Standardfarben des Office-Designs */
+.reveal section.office .form {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2px 8px;
+  background: #4472C4;
+  border: 1.33px solid #2F528F;
+  color: #fff;
+}
+.reveal section.office .form.klein { font-size: 20px; }
+.reveal section.office .form.hell { background: #DAE3F3; color: #000; }
+.reveal section.office .form.leer { background: #fff; color: #000; }
+.reveal section.office .form.dunkel { background: #2F528F; border-color: #203864; }
+.reveal section.office .form.orange { background: #ED7D31; border-color: #AE5A21; }
+.reveal section.office .form.gruen { background: #70AD47; border-color: #507E32; }
+.reveal section.office .form.gold { background: #FFC000; border-color: #BC8C00; color: #000; }
+.reveal section.office .form.grau { background: #D9D9D9; border-color: #7F7F7F; color: #000; }
+.reveal section.office .form.links { align-items: flex-start; text-align: left; padding-left: 14px; }
+.reveal section.office .form.rund { border-radius: 50%; padding: 0; }
+.reveal section.office .flaeche { position: absolute; }
+.reveal section.office .flaeche.blau { background: #DEEBF7; }
+.reveal section.office .flaeche.gruen { background: #E2F0D9; }
+
+/* Tabelle "Mittlere Formatvorlage 2 – Akzent 1" */
+.reveal section.office table.tabelle {
+  position: absolute;
+  border-collapse: collapse;
+  font-size: 20px;
+}
+.reveal section.office table.tabelle td,
+.reveal section.office table.tabelle th {
+  padding: 5px 12px;
+  border: 1.33px solid #fff;
+  text-align: left;
+}
+.reveal section.office table.tabelle th { background: #4472C4; color: #fff; }
+.reveal section.office table.tabelle tr:nth-child(odd) td { background: #CFD5EA; }
+.reveal section.office table.tabelle tr:nth-child(even) td { background: #E9EBF5; }
+
+/* QR-Code-Symbol */
+.reveal section.office .qr {
+  position: absolute;
+  box-sizing: border-box;
+  border: 4px solid #000;
+  background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 10px 10px;
+}
+
+/* Pfeile und Linien. office.js setzt Lage, Länge und Winkel. */
+.reveal section.office .pfeil,
+.reveal section.office .linie {
+  position: absolute;
+  height: 3px;
+  margin-top: -1.5px;
+  color: #4472C4;
+  background: currentColor;
+  transform-origin: 0 50%;
+}
+.reveal section.office .linie { height: 2px; margin-top: -1px; }
+.reveal section.office .pfeil::after,
+.reveal section.office .pfeil.beide::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+}
+.reveal section.office .pfeil::after { right: -2px; border-left: 18px solid currentColor; }
+.reveal section.office .pfeil.beide::before { left: -2px; border-right: 18px solid currentColor; }
+.reveal section.office .grau:is(.pfeil, .linie) { color: #7F7F7F; }
+.reveal section.office .orange:is(.pfeil, .linie) { color: #ED7D31; }
+.reveal section.office .gruen:is(.pfeil, .linie) { color: #70AD47; }
+.reveal section.office .gestrichelt { background: repeating-linear-gradient(90deg, currentColor 0 12px, transparent 12px 20px); }
+.reveal section.office .gepunktet { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 9px); }
+
+/* Ein Paket, das an einem Pfeil entlang fliegt */
+.reveal section.office .paket {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  padding: 3px 10px;
+  white-space: nowrap;
+  font-size: 18px;
+  background: #4472C4;
+  border: 1.33px solid #2F528F;
+  color: #fff;
+}
+.reveal section.office .paket.orange { background: #ED7D31; border-color: #AE5A21; }
+.reveal section.office .paket.gruen { background: #70AD47; border-color: #507E32; }
+
+/* ---------- Animationen ---------- */
+/* "Einblenden", 0,5 s */
+.reveal .slides section.office .fragment {
+  transition: opacity 0.5s, visibility 0.5s;
+}
+/* "Wischen" von links, 0,5 s, für Pfeile und Linien */
+.reveal .slides section.office :is(.pfeil, .linie).fragment {
+  opacity: 1;
+  visibility: inherit;
+  clip-path: inset(-15px 100% -15px -15px);
+  transition: clip-path 0.5s linear;
+}
+.reveal .slides section.office :is(.pfeil, .linie).fragment.visible {
+  clip-path: inset(-15px -15px -15px -15px);
+}
+/* "Pfadanimation": das Paket fliegt und verschwindet am Ziel. Mit .bleibt bleibt es dort liegen. */
+.reveal .slides section.office .paket.fragment {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+.reveal .slides section.office .paket.fragment.visible {
+  visibility: visible;
+  animation: fliegen var(--dauer, 1.6s) ease-in-out var(--verzug, 0s) both;
+}
+.reveal .slides section.office .paket.bleibt.fragment.visible { animation-name: fliegen-bleibt; }
+@keyframes fliegen {
+  0% { opacity: 0; transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)); }
+  10% { opacity: 1; transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)); }
+  90% { opacity: 1; transform: translate(calc(var(--x1) - 50%), calc(var(--y1) - 50%)); }
+  100% { opacity: 0; transform: translate(calc(var(--x1) - 50%), calc(var(--y1) - 50%)); }
+}
+@keyframes fliegen-bleibt {
+  0% { opacity: 0; transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)); }
+  10% { opacity: 1; transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)); }
+  100% { opacity: 1; transform: translate(calc(var(--x1) - 50%), calc(var(--y1) - 50%)); }
+}
+/* Verzögerung pro Element über style="--verzug: 1s". Muss am Ende stehen. */
+.reveal .slides section.office .fragment.visible {
+  transition-delay: var(--verzug, 0s);
+}
+
+/* Ein Wert, der durch einen neuen ersetzt wird: beide liegen übereinander, der neue deckt ab. */
+.reveal section.office .wert { display: inline-grid; }
+.reveal section.office .wert > * { grid-area: 1 / 1; background: #fff; }
