@@ -17,8 +17,7 @@ export function createLeiste(rect) {
   const scene = new THREE.Scene();
   const wurzel = new THREE.Group();
   scene.add(wurzel);
-  studiolicht(scene, 1.9);
-  scene.environmentIntensity = 0.85;
+  studiolicht(scene);
 
   const weiss = material.kunststoff(0xf5f5f2);
 
@@ -82,10 +81,10 @@ export function createLeiste(rect) {
   wurzel.add(schatten);
 
   const camera = new THREE.PerspectiveCamera(26, 1, 1, 400);
-  camera.position.set(0, 35, 26);
+  camera.position.set(-1, 35, 26); // gerade von vorne, damit die Vorderkante waagerecht bleibt
   camera.lookAt(-1, 1.2, 1.5);
 
-  const an = [1, 0, 1]; // Laptop und Fernseher laufen, Dose 2 ist aus
+  const an = [1, 1, 0]; // Laptop und Fernseher laufen, Dose 3 ist aus
   return {
     rect, scene, camera, wurzel,
     anker: {
@@ -98,12 +97,12 @@ export function createLeiste(rect) {
       knopfvorne: new THREE.Vector3(KNOPF, 0, T / 2),
       leiste: new THREE.Box3(new THREE.Vector3(-L / 2, 0, -T / 2), new THREE.Vector3(L / 2, HOCH, T / 2)),
     },
-    // Klick 4 (Index 3): nach 1,5 s geht Dose 2 an
+    // Klick 4 (Index 3): nach 1,5 s geht Dose 3 an
     update(f, tf, t) {
-      wurzel.rotation.y = -0.035 + 0.035 * Math.sin(t * 0.5);
-      const dose2 = f > 3 ? 1 : f === 3 ? rampe(tf, 1.5, 0.25) : 0;
+      wurzel.rotation.x = 0.03 * Math.sin(t * 0.5); // kippt nur nach vorn und hinten, damit die Beschriftung darunter auf einer Linie bleibt
+      const dose3 = f > 3 ? 1 : f === 3 ? rampe(tf, 1.5, 0.25) : 0;
       leuchtringe.forEach((ring, i) => {
-        const k = i === 1 ? dose2 : an[i];
+        const k = i === 2 ? dose3 : an[i];
         ring.material.emissiveIntensity = 2.6 * k;
       });
     },

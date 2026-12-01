@@ -6,9 +6,13 @@
 //   data-anker="name" [data-versatz="dx,dy"]          Mitte des Elements auf dem Punkt
 //   data-anker-box="name" [data-rand="px"]            Element überdeckt die Umrandung eines Körpers
 //   data-von-anker / data-nach-anker (+ -versatz)     Start oder Ende von .pfeil, .linie und .paket
+//   data-ueber-anker (+ -versatz)                     Zwischenpunkt eines .paket.ueber: es fliegt darüber und bleibt am Ziel
+//   Ein Anker aus vier Ecken (Display) nimmt einen Punkt auf seiner Fläche: "display@u,v", 0,0 = oben links,
+//   1,1 = unten rechts. Werte außerhalb von 0 bis 1 liegen neben der Fläche, zum Beispiel am Rand des Handys.
 //   data-bildschirm="name"                            Element wird perspektivisch auf eine Fläche gelegt
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { lege } from '../office.js';
 
 const W = 1280;
 const H = 720;
@@ -51,8 +55,15 @@ export function createEbene(section, Reveal, modelle) {
     for (const m of modelle) if (m.anker?.[name]) return [m, m.anker[name]];
     throw new Error(`Unbekannter Anker: ${name}`);
   };
+  const oben = new THREE.Vector3();
+  const unten = new THREE.Vector3();
   const punkt = (name, versatz) => {
-    const [m, p] = finde(name);
+    const [basis, uv] = name.split('@');
+    let [m, p] = finde(basis);
+    if (uv) {
+      const [u, w] = zahlen(uv);
+      p = oben.lerpVectors(p[0], p[1], u).lerp(unten.lerpVectors(p[2], p[3], u), w);
+    }
     const [x, y] = projiziere(m, p);
     const [dx, dy] = zahlen(versatz);
     return [x + dx, y + dy];
@@ -85,19 +96,12 @@ export function createEbene(section, Reveal, modelle) {
         Object.assign(el.style, { left: `${x0 - r}px`, top: `${y0 - r}px`, width: `${x1 - x0 + 2 * r}px`, height: `${y1 - y0 + 2 * r}px` });
       }
       if (d.vonAnker || d.nachAnker) {
-        const [x0, y0] = d.vonAnker ? punkt(d.vonAnker, d.vonVersatz) : zahlen(d.von);
-        const [x1, y1] = d.nachAnker ? punkt(d.nachAnker, d.nachVersatz) : zahlen(d.nach);
-        if (el.classList.contains('paket')) {
-          el.style.setProperty('--x0', `${x0}px`);
-          el.style.setProperty('--y0', `${y0}px`);
-          el.style.setProperty('--x1', `${x1}px`);
-          el.style.setProperty('--y1', `${y1}px`);
-        } else {
-          el.style.left = `${x0}px`;
-          el.style.top = `${y0}px`;
-          el.style.width = `${Math.hypot(x1 - x0, y1 - y0)}px`;
-          el.style.transform = `rotate(${Math.atan2(y1 - y0, x1 - x0)}rad)`;
-        }
+        lege(
+          el,
+          d.vonAnker ? punkt(d.vonAnker, d.vonVersatz) : zahlen(d.von),
+          d.nachAnker ? punkt(d.nachAnker, d.nachVersatz) : zahlen(d.nach),
+          d.ueberAnker && punkt(d.ueberAnker, d.ueberVersatz),
+        );
       }
       if (d.bildschirm) {
         const [m, ecken] = finde(d.bildschirm);

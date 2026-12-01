@@ -248,11 +248,11 @@ canvas.szene {
 .reveal .slides section.office :is(.pfeil, .linie).fragment {
   opacity: 1;
   visibility: inherit;
-  clip-path: inset(-15px 100% -15px -15px);
+  clip-path: inset(-30px 100% -30px 0);
   transition: clip-path 0.5s linear;
 }
 .reveal .slides section.office :is(.pfeil, .linie).fragment.visible {
-  clip-path: inset(-15px -15px -15px -15px);
+  clip-path: inset(-30px -15px -30px -15px);
 }
 /* "Pfadanimation": das Paket fliegt und verschwindet am Ziel. Mit .bleibt bleibt es dort liegen. */
 .reveal .slides section.office .paket.fragment {

@@ -90,12 +90,15 @@ export function setzeHelligkeit(root, scene, lichter, k) {
       m.color.copy(m.userData.farbe).multiplyScalar(k);
     }
   });
-  scene.environmentIntensity = k;
+  scene.environmentIntensity = UMGEBUNG * k;
   for (const l of lichter) l.intensity = l.userData.basis * k;
 }
 
-// Ein Studio-Licht von oben links, zusätzlich zur Umgebung
-export function studiolicht(scene, staerke = 1.6) {
+// Licht wie bei einem Produktfoto: wenig Umgebung, ein kräftiges Licht von oben links.
+// So bekommen weiße Geräte auf der weißen Folie eine helle und eine graue Seite.
+const UMGEBUNG = 0.6;
+export function studiolicht(scene, staerke = 2.2) {
+  scene.environmentIntensity = UMGEBUNG;
   const l = new THREE.DirectionalLight(0xffffff, staerke);
   l.position.set(-6, 10, 8);
   l.userData.basis = staerke;

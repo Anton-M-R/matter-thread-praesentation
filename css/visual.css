@@ -160,6 +160,7 @@
 
 /* ---------- Fliegende Inhalte ---------- */
 .reveal section.office .paket.weiss {
+  box-sizing: border-box; white-space: normal;
   background: #fff; color: #000; border: 1.33px solid #A6A6A6; border-left: 8px solid var(--c, #4472C4);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); font-size: 19px; line-height: 1.35; text-align: left; padding: 8px 16px;
 }
@@ -196,6 +197,8 @@
   animation: fliessen 1.2s linear infinite;
 }
 @keyframes fliessen { to { background-position: 28px 50%, 0 0; } }
+/* Das Schloss sitzt mittig auf der Röhre */
+.reveal section.office .roehre > svg.icon { left: 50%; top: -58px; width: 52px; height: 52px; margin-left: -26px; }
 .reveal section.office .strasse {
   background: repeating-linear-gradient(90deg, currentColor 0 18px, transparent 18px 30px);
   background-size: 30px 100%;
@@ -259,9 +262,9 @@
 .reveal .slides section.office .fragment.zoom.visible { transform: none; }
 /* "Wischen" für beliebige Formen */
 .reveal .slides section.office .fragment.wisch {
-  opacity: 1; visibility: inherit; clip-path: inset(-20px 100% -20px -20px); transition: clip-path 0.7s linear;
+  opacity: 1; visibility: inherit; clip-path: inset(-70px 100% -70px -20px); transition: clip-path 0.7s linear;
 }
-.reveal .slides section.office .fragment.wisch.visible { clip-path: inset(-20px -20px -20px -20px); }
+.reveal .slides section.office .fragment.wisch.visible { clip-path: inset(-70px -20px -70px -20px); }
 /* "Schreibmaschine": --b ist die Breite in ch, --n die Zahl der Zeichen. Der Cursor wandert mit. */
 .reveal .slides section.office .fragment.tippen {
   opacity: 1; visibility: inherit; display: inline-block; vertical-align: top; overflow: hidden; white-space: pre;
@@ -350,11 +353,22 @@
 .reveal section.office canvas.modelle { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
 /* Sonst verzerrt reveal.js die perspektivisch gelegte App */
 .reveal .slides > section.office { perspective: none; }
-.reveal section.office .bildschirm.b3d { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 26px; background: #F2F2F2; }
+.reveal section.office .bildschirm.b3d { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 26px; background: #F2F2F2; font-size: 20px; }
 .reveal section.office .bildschirm.b3d::before {
   content: ""; position: absolute; left: 50%; top: 10px; width: 64px; height: 18px; margin-left: -32px; border-radius: 9px; background: #000; z-index: 2;
 }
-.reveal section.office .bildschirm.b3d .kopf { top: 40px; }
+/* Die App liegt verkleinert auf dem Display (etwa 0,8). Die Schrift ist deshalb größer als auf der Folie. */
+.reveal section.office .bildschirm.b3d .kopf { left: 12px; top: 36px; font-size: 27px; }
+.reveal section.office .bildschirm.b3d .kachel { left: 8px; right: 8px; padding: 9px 10px; display: flex; flex-direction: column; justify-content: center; }
+.reveal section.office .bildschirm.b3d .k-zeile { gap: 6px; }
+.reveal section.office .bildschirm.b3d .k-zeile svg.mini { width: 30px; height: 30px; }
+.reveal section.office .bildschirm.b3d .k-info { font-size: 17px; }
+.reveal section.office .bildschirm.b3d .k-gross { font-size: 30px; }
+.reveal section.office .bildschirm.b3d .panel b { font-size: 28px; }
+.reveal section.office .bildschirm.b3d .panel span { font-size: 22px; }
+.reveal section.office .bildschirm.b3d .panel .gross { font-size: 54px; line-height: 1; }
+.reveal section.office .bildschirm.b3d .panel svg.mini { width: 72px; height: 72px; }
+.reveal section.office .bildschirm.b3d .dialog { left: 8px; right: 8px; padding: 10px 6px; font-size: 17px; }
 .reveal section.office .fragezeichen {
   position: absolute; display: flex; align-items: center; justify-content: center;
   color: #fff; font-size: 56px; font-weight: 700; text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
@@ -371,6 +385,25 @@
   background: linear-gradient(118deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.22) 47%, rgba(255, 255, 255, 0) 58%),
               linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 30%);
 }
+
+/* ---------- Verbindungen zwischen Modellen ---------- */
+/* Schild auf einer Linie: bleibt waagerecht und unterbricht die Linie, wie die Beschriftung eines Verbinders */
+.reveal section.office :is(.linie, .pfeil) > .schild {
+  position: absolute; left: var(--bei, 50%); top: 50%; padding: 1px 7px; background: #fff;
+  font-size: 17px; font-style: normal; white-space: nowrap; line-height: 1.2;
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--winkel, 0rad)));
+}
+.reveal section.office :is(.linie, .pfeil) > svg.schild { padding: 0; width: 40px; height: 40px; background: none; }
+/* Paket mit Zwischenpunkt (--xm, --ym): erst die Verbindung entlang, dann an seinen Platz */
+.reveal .slides section.office .paket.ueber.fragment.visible { animation-name: fliegen-ueber; }
+@keyframes fliegen-ueber {
+  0% { opacity: 0; transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)); animation-timing-function: ease-in; }
+  8% { opacity: 1; transform: translate(calc(var(--x0) - 50%), calc(var(--y0) - 50%)); animation-timing-function: ease-in; }
+  64% { opacity: 1; transform: translate(calc(var(--xm) - 50%), calc(var(--ym) - 50%)); animation-timing-function: ease-out; }
+  100% { opacity: 1; transform: translate(calc(var(--x1) - 50%), calc(var(--y1) - 50%)); }
+}
+/* Kleines rundes Paket für kurze Wege */
+.reveal section.office .paket.kugel { width: 16px; height: 16px; padding: 0; border-radius: 50%; box-sizing: border-box; }
 
 /* Verzögerung pro Element über style="--verzug: 1s". Steht am Ende, weil die Regeln oben "transition" neu setzen. */
 .reveal .slides section.office .fragment.visible { transition-delay: var(--verzug, 0s); }

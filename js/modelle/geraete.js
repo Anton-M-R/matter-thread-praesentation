@@ -3,6 +3,7 @@
 //   silhouette: n     bis Klick n schwarzer Umriss, dann wird das Gerät hell (Folie "Was kann dieses Gerät?")
 //   ab: n             erscheint erst mit Klick n
 //   yaw, pitch        Grundhaltung in Radiant
+//   anker: 'name'     Name, unter dem die Folie die Mitte des Modells findet (beim Handy: die vier Ecken des Displays)
 // Zustände (Licht an, Knopf gedrückt, LED) kommen als Funktionen (f, tf) => Wert aus folien.js.
 import * as THREE from 'three';
 import { rundesRechteck, kreis, platte, material, merkeFarben, setzeHelligkeit, rampe, studiolicht, kontaktschatten } from './formen.js';
@@ -27,7 +28,7 @@ function rahmen(rect, fov, abstand, hoehe = 0, ziel = 0) {
   const scene = new THREE.Scene();
   const wurzel = new THREE.Group();
   scene.add(wurzel);
-  const licht = studiolicht(scene, 1.5);
+  const licht = studiolicht(scene);
   const camera = new THREE.PerspectiveCamera(fov, 1, 0.5, 300);
   camera.position.set(0, hoehe, abstand);
   camera.lookAt(0, ziel, 0);
@@ -36,7 +37,8 @@ function rahmen(rect, fov, abstand, hoehe = 0, ziel = 0) {
 
 // Gemeinsames Verhalten: Silhouette, spätes Erscheinen, leichtes Wiegen
 function verhalten(m, opts, eigenes) {
-  const { silhouette, ab, yaw = 0, pitch = 0, wiegen = 0.06 } = opts;
+  const { silhouette, ab, yaw = 0, pitch = 0, wiegen = 0.06, anker } = opts;
+  if (anker) m.anker = { [anker]: new THREE.Vector3(), ...m.anker };
   if (silhouette !== undefined) merkeFarben(m.wurzel);
   m.update = (f, tf, t) => {
     m.wurzel.rotation.set(pitch, yaw + wiegen * Math.sin(t * 0.45), 0);
@@ -60,7 +62,7 @@ const HW = 7.2, HH = 14.8, HD = 0.82, HR = 1.15;
 const DW = 6.3, DH = 13.9; // sichtbare Displayfläche, Verhältnis wie das HTML (220 × 485 px)
 
 export function createHandy(rect, opts = {}) {
-  const m = rahmen(rect, 28, 37);
+  const m = rahmen(rect, 28, 33);
   const f = 0.3;
   const rahmenMat = material.metall(opts.farbe ?? 0x3a3a3e, 0.32);
   const koerper = new THREE.Mesh(platte(rundesRechteck(HW - 2 * f, HH - 2 * f, HR - f), HD, f, 6), rahmenMat);
@@ -145,7 +147,6 @@ export function createBirne(rect, opts = {}) {
   const innen = new THREE.PointLight(opts.lichtfarbe ?? 0xffd7a0, 0, 12, 2);
   innen.position.set(0, 2.5, 0);
   halter.add(innen);
-  if (opts.anker) m.anker = { [opts.anker]: new THREE.Vector3(0, 0, 0) };
   return verhalten(m, { yaw: 0, wiegen: 0.5, ...opts }, (f, tf, t, k) => {
     const an = licht(f, tf) * k;
     glas.emissiveIntensity = 1.5 * an;
@@ -242,6 +243,8 @@ export function createStecker(rect, opts = {}) {
     qrunten: new THREE.Vector3(B / 2, -1.8, 1.25),
     steckerOben: new THREE.Vector3(0, B / 2, 0),
     steckerLinks: new THREE.Vector3(-B / 2, 0, T / 2),
+    steckerUnten: new THREE.Vector3(0, -B / 2, T / 2),
+    steckerEcke: new THREE.Vector3(-B / 2 + 1, -B / 2 + 1, T / 2),
   };
   const blau = new THREE.Color(0x2f8fff);
   const gruen = new THREE.Color(0x35d07f);
