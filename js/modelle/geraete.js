@@ -96,61 +96,117 @@ export function createHandy(rect, opts = {}) {
   return verhalten(m, { yaw: 0.36, pitch: -0.07, wiegen: 0.035, ...opts });
 }
 
-// ---------- Philips Hue E27 (A60, ca. 6,2 × 11 cm) ----------
-// Opalweißer Diffusor, weißer Kunststoffhals mit Fuge, E27-Gewinde als echte Schraube, schwarzer Isolator, Fußkontakt.
+// ---------- Philips Hue White and Color Ambiance, E27 (A60, ca. 6 × 10,9 cm) ----------
+// Umriss aus dem Produktfoto gemessen (136 px pro cm). Höhen in cm ab dem Fußkontakt, Punkte von unten nach oben.
+// Kopf: flacher, breiter Diffusor aus milchigem Kunststoff.
+const DIFFUSOR = [[2.45, 7.75], [2.63, 8.16], [2.82, 8.66], [2.95, 9.11], [3.0, 9.51], [2.94, 9.96], [2.76, 10.26], [2.4, 10.51], [1.9, 10.68], [1.25, 10.79], [0.6, 10.85], [0, 10.86]];
+// Körper: unten stark gerundet, dann fast gerade, oben trompetenförmig ausgestellt, ganz oben eine kurze senkrechte Lippe.
+const KOERPER = [
+  [1.39, 2.715], [1.47, 2.79], [1.55, 2.885], [1.61, 2.98], [1.645, 3.07], [1.665, 3.18], [1.68, 3.3], [1.695, 3.48],
+  [1.709, 3.74], [1.731, 4.01], [1.768, 4.36], [1.801, 4.71], [1.842, 5.06], [1.878, 5.415], [1.93, 5.77], [1.988, 6.12],
+  [2.054, 6.47], [2.142, 6.82], [2.238, 7.175], [2.333, 7.44], [2.39, 7.6], [2.4, 7.75],
+];
+const BIRNE_HOCH = 10.86;
+const DIFFUSOR_MITTE = 9.3;
+
+// Glatte Kurve durch Stützpunkte [Radius, Höhe]
+const kurve = (punkte, n) => new THREE.SplineCurve(punkte.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(n);
+
+// Gerolltes Gewinde: ein Zylinder, dessen Radius als Welle um die Achse läuft. An beiden Enden läuft die Welle aus.
+function gewinde(y0, y1, radius, hub, steigung) {
+  const ringe = 140;
+  const seg = 96;
+  const orte = [];
+  const index = [];
+  for (let i = 0; i <= ringe; i++) {
+    const y = y0 + ((y1 - y0) * i) / ringe;
+    const auslauf = rampe(y, y0, 0.14) * (1 - rampe(y, y1 - 0.14, 0.14));
+    for (let j = 0; j <= seg; j++) {
+      const phi = (j / seg) * Math.PI * 2 + Math.PI; // die Naht liegt hinten
+      const r = radius + hub * auslauf * Math.cos(((y - y0) / steigung) * Math.PI * 2 - phi);
+      orte.push(r * Math.sin(phi), y, r * Math.cos(phi));
+    }
+  }
+  for (let i = 0; i < ringe; i++) for (let j = 0; j < seg; j++) {
+    const a = i * (seg + 1) + j;
+    const c = a + seg + 1;
+    index.push(a, a + 1, c, a + 1, c + 1, c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(orte, 3));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
 export function createBirne(rect, opts = {}) {
-  const m = rahmen(rect, 30, opts.abstand ?? 22, 0, 0, 7);
+  // Der Lichthof ragt über den Diffusor hinaus. Damit er nicht an der Oberkante des Ausschnitts endet,
+  // wird der Ausschnitt nach oben verlängert. Maßstab und Lage der Birne auf der Folie bleiben gleich.
+  const abstand = opts.abstand ?? 23;
+  const groesse = opts.hof ?? 9.5;
+  const mitte = DIFFUSOR_MITTE - BIRNE_HOCH / 2;
+  const halb = abstand * Math.tan(THREE.MathUtils.degToRad(15)); // halbe Bildhöhe in cm bei 30° Blickwinkel
+  const proCm = rect[3] / 2 / halb;
+  const mehr = Math.max(0, Math.ceil((mitte + groesse / 2 - halb) * proCm) + 4);
+  const hoch = rect[3] + mehr;
+  const versatz = mehr / 2 / proCm;
+  const m = rahmen([rect[0], rect[1] - mehr, rect[2], hoch], 30, (abstand * hoch) / rect[3], versatz, versatz, 7);
   const licht = opts.licht ?? null0;
   const birne = new THREE.Group();
-  const lathe = (punkte, mat, seg = 72) => {
-    const mesh = new THREE.Mesh(new THREE.LatheGeometry(punkte.map(([r, y]) => new THREE.Vector2(r, y)), seg), mat);
+  const lathe = (punkte, mat, seg = 96) => {
+    const mesh = new THREE.Mesh(new THREE.LatheGeometry(punkte.map((p) => (p.isVector2 ? p : new THREE.Vector2(...p))), seg), mat);
     birne.add(mesh);
     return mesh;
   };
-  // Diffusor: von der Fuge bis zur Spitze, Punkte von unten nach oben
-  // Kugelkappe mit Radius 3,1 cm, Mitte bei y = 7,97: Sie trifft die Fuge genau bei Radius 2,6 cm und y = 6,28 cm.
-  const diffusor = [];
-  const a0 = Math.asin((6.28 - 7.97) / 3.1);
-  for (let i = 0; i <= 32; i++) {
-    const a = a0 + (i / 32) * (Math.PI / 2 - a0);
-    diffusor.push([i === 32 ? 0 : 3.1 * Math.cos(a), 7.97 + 3.1 * Math.sin(a)]);
-  }
+
+  // Diffusor aus mattem, milchigem Kunststoff. Die Helligkeit beim Leuchten nimmt nach unten ab.
   const glas = new THREE.MeshPhysicalMaterial({
-    color: 0xf7f7f4, roughness: 0.5, sheen: 0.4, sheenRoughness: 0.6, sheenColor: 0xffffff,
-    emissive: opts.lichtfarbe ?? 0xffd7a0, emissiveIntensity: 0, emissiveMap: verlaufTextur('#7a7a7a', '#ffffff'),
+    color: 0xf3f2ee, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.4, sheenRoughness: 0.6, sheenColor: 0xffffff,
+    emissive: opts.lichtfarbe ?? 0xffd7a0, emissiveIntensity: 0, emissiveMap: verlaufTextur('#8a8a8a', '#ffffff'),
   });
-  lathe(diffusor, glas, 96);
-  // Hals aus weißem Kunststoff, oben eine feine Fuge zum Diffusor
-  lathe([[1.42, 3.05], [1.5, 3.4], [1.68, 4.15], [1.98, 4.95], [2.32, 5.65], [2.55, 6.1], [2.62, 6.24]], material.kunststoff(0xedede9), 96);
-  const fuge = new THREE.Mesh(new THREE.TorusGeometry(2.61, 0.035, 8, 96), material.matt(0x9c9c98));
+  lathe(kurve(DIFFUSOR, 64), glas);
+
+  // Körper aus seidenmattem Weiß, darunter ein schmaler weißer Kragen bis zum Metall
+  const weiss = new THREE.MeshPhysicalMaterial({ color: 0xf5f5f2, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.4 });
+  lathe(kurve(KOERPER, 140), weiss);
+  lathe([[1.31, 2.6], [1.36, 2.6], [1.375, 2.615], [1.375, 2.7], [1.39, 2.715]], weiss);
+  // Feine Fuge zwischen Körper und Diffusor
+  const fuge = new THREE.Mesh(new THREE.TorusGeometry(2.42, 0.02, 8, 96), material.matt(0xc9c9c5));
   fuge.rotation.x = Math.PI / 2;
-  fuge.position.y = 6.26;
+  fuge.position.y = 7.75;
   birne.add(fuge);
-  // E27: Kern, schraubenförmiger Wulst, Bördelrand oben
-  const metall = material.metall(0xd6d6d6, 0.22);
-  lathe([[1.2, 0.72], [1.2, 2.95]], metall, 48);
-  const windungen = 5.6;
-  const helix = new THREE.Curve();
-  helix.getPoint = (t) => new THREE.Vector3(1.24 * Math.cos(t * windungen * Math.PI * 2), 0.85 + t * 1.95, 1.24 * Math.sin(t * windungen * Math.PI * 2));
-  birne.add(new THREE.Mesh(new THREE.TubeGeometry(helix, 420, 0.13, 10), metall));
-  lathe([[1.22, 2.9], [1.38, 2.95], [1.44, 3.05], [1.36, 3.12]], metall, 48);
-  lathe([[0.55, 0.42], [0.95, 0.55], [1.1, 0.68], [1.2, 0.74]], material.glas(0x111111), 48);
-  lathe([[0, 0.3], [0.38, 0.33], [0.5, 0.43]], material.metall(0xb89a62, 0.3), 32);
-  birne.position.y = -5.6;
+
+  // Sockel E27: glattes Band mit Körnerpunkten, gut vier Gänge Gewinde, unten eingezogen
+  const nickel = material.metall(0xd4d2ce, 0.3);
+  lathe([[1.255, 2.26], [1.3, 2.275], [1.31, 2.3], [1.31, 2.6]], nickel);
+  birne.add(new THREE.Mesh(gewinde(0.66, 2.26, 1.255, 0.06, 0.363), nickel));
+  lathe([[0.84, 0.42], [1.0, 0.44], [1.12, 0.5], [1.2, 0.58], [1.255, 0.66]], nickel);
+  const korn = material.metall(0x9d9b97, 0.4);
+  for (let i = 0; i < 12; i++) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), korn);
+    const phi = (i / 12) * Math.PI * 2 + 0.3;
+    p.position.set(1.3 * Math.sin(phi), 2.52, 1.3 * Math.cos(phi));
+    birne.add(p);
+  }
+  // Isolator aus hellem Glas und dunkler Fußkontakt
+  lathe([[0.36, 0.04], [0.55, 0.05], [0.62, 0.12], [0.76, 0.31], [0.84, 0.42]], new THREE.MeshPhysicalMaterial({ color: 0xc4c7c8, roughness: 0.3, clearcoat: 0.6 }), 64);
+  lathe([[0, 0], [0.2, 0.005], [0.33, 0.02], [0.36, 0.04]], material.metall(0x5e5e5e, 0.35), 48);
+
+  birne.position.y = -BIRNE_HOCH / 2;
   const halter = new THREE.Group();
   halter.add(birne);
   halter.rotation.z = opts.neigung ?? -0.3;
   m.wurzel.add(halter);
-  // Ein schwaches Licht im Inneren, damit der Hals beim Leuchten etwas Schein abbekommt
+  // Lichthof um den Diffusor, dazu ein schwaches Licht im Inneren
   const hof = new THREE.Sprite(new THREE.SpriteMaterial({ map: lichthofTextur(), color: 0xffc000, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-  hof.scale.setScalar(opts.hof ?? 9.5);
-  hof.position.y = 2.4;
+  hof.scale.setScalar(groesse);
+  hof.position.y = mitte;
   hof.renderOrder = -1;
   halter.add(hof);
   const innen = new THREE.PointLight(opts.lichtfarbe ?? 0xffd7a0, 0, 12, 2);
-  innen.position.set(0, 2.5, 0);
+  innen.position.set(0, mitte, 0);
   halter.add(innen);
-  return verhalten(m, { yaw: 0, wiegen: 0.5, ...opts }, (f, tf, t, k) => {
+  return verhalten(m, { yaw: 0, wiegen: 0.3, ...opts }, (f, tf, t, k) => {
     const an = licht(f, tf) * k;
     glas.emissiveIntensity = 1.5 * an;
     hof.material.opacity = 0.75 * an;
