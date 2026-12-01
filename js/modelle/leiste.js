@@ -1,8 +1,8 @@
 // Smarte Steckdosenleiste mit drei Schuko-Dosen. Ein Leuchtring je Dose zeigt, ob sie an ist.
 // Der Knopf links mit Status-LED steht für Endpoint 0 (Verwaltung).
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { rundesRechteck, kreis, platte, material, kontaktschatten, rampe, studiolicht } from './formen.js';
+import { schukoEinsatz, textur } from './teile.js';
 
 const L = 36;      // Länge
 const T = 7.2;     // Tiefe
@@ -30,40 +30,12 @@ export function createLeiste(rect) {
   gehaeuse.position.y = HOCH / 2;
   wurzel.add(gehaeuse);
 
-  // Boden jeder Mulde mit zwei Stiftlöchern, darunter Schwarz, dazu die Schutzkontakte aus Metall
-  const boden = new THREE.Shape();
-  boden.absarc(0, 0, R + 0.05, 0, Math.PI * 2, false);
-  boden.holes.push(kreis(-0.95, 0, 0.29), kreis(0.95, 0, 0.29));
-  const bodenGeo = new THREE.ShapeGeometry(boden, 48);
-  const bodenMat = material.kunststoff(0xcfcfca);
-  const wand = new THREE.CylinderGeometry(R - 0.01, R - 0.01, HOCH - BODEN, 48, 8, true);
-  const farben = [];
-  for (let i = 0; i < wand.attributes.position.count; i++) {
-    const h = (wand.attributes.position.getY(i) + (HOCH - BODEN) / 2) / (HOCH - BODEN);
-    const g = 0.6 + 0.4 * h;
-    farben.push(g, g, g * 0.99);
-  }
-  wand.setAttribute('color', new THREE.Float32BufferAttribute(farben, 3));
-  const wandMat = new THREE.MeshStandardMaterial({ color: 0xf2f2ef, roughness: 0.45, vertexColors: true, side: THREE.BackSide });
-  const schwarz = material.matt(0x0a0a0a);
-  const kontakt = material.metall(0xd8d8d8, 0.25);
+  // Innenleben der Dosen, dazu eine Fuge zwischen Ober- und Unterschale und ein Aufdruck vorne
   const leuchtringe = [];
   for (const x of DOSEN) {
-    const b = new THREE.Mesh(bodenGeo, bodenMat);
-    b.rotation.x = -Math.PI / 2;
-    b.position.set(x, BODEN, 0);
-    const w = new THREE.Mesh(wand, wandMat);
-    w.position.set(x, (HOCH + BODEN) / 2 - 0.02, 0);
-    wurzel.add(w);
-    const loch = new THREE.Mesh(new THREE.CircleGeometry(R, 32), schwarz);
-    loch.rotation.x = -Math.PI / 2;
-    loch.position.set(x, BODEN - 0.25, 0);
-    wurzel.add(b, loch);
-    for (const z of [-1, 1]) {
-      const k = new THREE.Mesh(new RoundedBoxGeometry(1.1, 1.2, 0.24, 2, 0.08), kontakt);
-      k.position.set(x, BODEN + 0.75, z * (R - 0.12));
-      wurzel.add(k);
-    }
+    const einsatz = schukoEinsatz(R, HOCH, BODEN);
+    einsatz.position.x = x;
+    wurzel.add(einsatz);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(R + FASE + 0.28, 0.09, 12, 72), material.led(0x2f8fff));
     ring.material.color.set(0xd4d4d4);
     ring.rotation.x = -Math.PI / 2;
@@ -71,6 +43,19 @@ export function createLeiste(rect) {
     wurzel.add(ring);
     leuchtringe.push(ring);
   }
+
+  const fugeForm = rundesRechteck(L + 0.04, T + 0.04, 2.4 + FASE);
+  fugeForm.holes.push((() => { const h = rundesRechteck(L - 0.3, T - 0.3, 2.4 + FASE - 0.15); return new THREE.Path(h.getPoints(40).reverse()); })());
+  const fuge = new THREE.Mesh(new THREE.ExtrudeGeometry(fugeForm, { depth: 0.07, bevelEnabled: false, curveSegments: 40 }), material.matt(0xb9b9b4));
+  fuge.rotation.x = -Math.PI / 2;
+  fuge.position.y = 1.25;
+  const aufdruck = new THREE.Mesh(new THREE.PlaneGeometry(9, 0.9), new THREE.MeshStandardMaterial({ map: textur(720, 72, (g, w, h) => {
+    g.fillStyle = '#f5f5f2'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#a3a39f'; g.font = '40px Calibri, Carlito, sans-serif'; g.textBaseline = 'middle';
+    g.fillText('max. 3680 W · 16 A · 230 V~', 8, h / 2);
+  }), roughness: 0.5 }));
+  aufdruck.position.set(9, 2.55, T / 2 + 0.005);
+  wurzel.add(fuge, aufdruck);
 
   // Knopf mit Status-LED (Endpoint 0)
   const knopfProfil = [[0, 0.55], [0.9, 0.52], [1.15, 0.42], [1.25, 0.2], [1.25, 0]].map(([r, y]) => new THREE.Vector2(r, y)).reverse();

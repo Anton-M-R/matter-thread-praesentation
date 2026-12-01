@@ -363,5 +363,14 @@
 /* Hochzahl: im Titel ist h2 ein Flex-Container, dort wirkt vertical-align nicht */
 .reveal section.office sup { position: relative; top: -0.6em; margin-left: 0.05em; font-size: 0.55em; line-height: 0; }
 
+/* Nullgroßer Halter, der einem 3D-Anker folgt. Wellen und Scanner darin zentrieren sich selbst. */
+.reveal section.office .punkt-anker { position: absolute; width: 0; height: 0; }
+/* Spiegelung auf dem Handyglas, über der App */
+.reveal section.office .bildschirm.b3d::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(118deg, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.22) 47%, rgba(255, 255, 255, 0) 58%),
+              linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 30%);
+}
+
 /* Verzögerung pro Element über style="--verzug: 1s". Steht am Ende, weil die Regeln oben "transition" neu setzen. */
 .reveal .slides section.office .fragment.visible { transition-delay: var(--verzug, 0s); }
