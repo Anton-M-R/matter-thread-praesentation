@@ -16,9 +16,9 @@ export function setupModelle(Reveal) {
   // Was kann dieses Gerät? Die App kennt die Geräte erst nach dem Auslesen.
   createEbene(folie('selbst'), Reveal, [
     createHandy([70, 160, 330, 456]),
-    createBirne([1004, 231, 188, 130], { anker: 'lampe', silhouette: 0, licht: () => 0.6, hof: 7.5 }),
-    createTaster([1004, 346, 188, 130], { anker: 'taster', silhouette: 1 }),
-    createSensor([1004, 463, 188, 130], { anker: 'sensor', silhouette: 2 }),
+    createBirne([1004, 228, 188, 130], { anker: 'lampe', silhouette: 0, licht: () => 0.6, hof: 7.5 }),
+    createTaster([1004, 347, 188, 130], { anker: 'taster', silhouette: 1 }),
+    createSensor([1004, 467, 188, 130], { anker: 'sensor', silhouette: 2 }),
   ]);
 
   // Wie kommt ein Gerät ins Netz? Der Ring blinkt blau, bis das Gerät eingerichtet ist.
@@ -34,7 +34,7 @@ export function setupModelle(Reveal) {
   createEbene(folie('multi-admin'), Reveal, [
     createHandy([50, 176, 300, 460], { anker: 'displayA', yaw: 0.32 }),
     createHandy([930, 176, 300, 460], { anker: 'displayB', yaw: -0.32 }),
-    createBirne([490, 174, 300, 256], {
+    createBirne([490, 171, 300, 256], {
       anker: 'lampe', neigung: 0, wiegen: 0.4, abstand: 25,
       licht: (f, tf) => (f === 3 ? rampe(tf, 1.3, 0.3) : f === 4 ? 1 : f === 5 ? 1 - rampe(tf, 1.3, 0.3) : 0),
     }),

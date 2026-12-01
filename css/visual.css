@@ -353,7 +353,7 @@
 .reveal section.office canvas.modelle { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
 /* Sonst verzerrt reveal.js die perspektivisch gelegte App */
 .reveal .slides > section.office { perspective: none; }
-.reveal section.office .bildschirm.b3d { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 26px; background: #F2F2F2; font-size: 20px; }
+.reveal section.office .bildschirm.b3d { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 34px; background: #F2F2F2; font-size: 20px; }
 .reveal section.office .bildschirm.b3d::before {
   content: ""; position: absolute; left: 50%; top: 10px; width: 64px; height: 18px; margin-left: -32px; border-radius: 9px; background: #000; z-index: 2;
 }

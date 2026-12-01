@@ -6,7 +6,7 @@
 //   anker: 'name'     Name, unter dem die Folie die Mitte des Modells findet (beim Handy: die vier Ecken des Displays)
 // Zustände (Licht an, Knopf gedrückt, LED) kommen als Funktionen (f, tf) => Wert aus folien.js.
 import * as THREE from 'three';
-import { rundesRechteck, kreis, platte, material, merkeFarben, setzeHelligkeit, rampe, studiolicht, kontaktschatten } from './formen.js';
+import { rundesRechteck, kreis, platte, material, merkeFarben, setzeHelligkeit, rampe, studiolicht, mitSchatten, kontaktschatten } from './formen.js';
 import { schukoEinsatz, textur, qrTextur, verlaufTextur, RoundedBoxGeometry } from './teile.js';
 
 const null0 = () => 0;
@@ -24,11 +24,12 @@ function lichthofTextur() {
   return hofTextur;
 }
 
-function rahmen(rect, fov, abstand, hoehe = 0, ziel = 0) {
+// radius: halbe Größe des Modells, für den Schatten
+function rahmen(rect, fov, abstand, hoehe = 0, ziel = 0, radius = 10) {
   const scene = new THREE.Scene();
   const wurzel = new THREE.Group();
   scene.add(wurzel);
-  const licht = studiolicht(scene);
+  const licht = studiolicht(scene, radius);
   const camera = new THREE.PerspectiveCamera(fov, 1, 0.5, 300);
   camera.position.set(0, hoehe, abstand);
   camera.lookAt(0, ziel, 0);
@@ -39,6 +40,7 @@ function rahmen(rect, fov, abstand, hoehe = 0, ziel = 0) {
 function verhalten(m, opts, eigenes) {
   const { silhouette, ab, yaw = 0, pitch = 0, wiegen = 0.06, anker } = opts;
   if (anker) m.anker = { [anker]: new THREE.Vector3(), ...m.anker };
+  mitSchatten(m.wurzel);
   if (silhouette !== undefined) merkeFarben(m.wurzel);
   m.update = (f, tf, t) => {
     m.wurzel.rotation.set(pitch, yaw + wiegen * Math.sin(t * 0.45), 0);
@@ -58,32 +60,33 @@ function verhalten(m, opts, eigenes) {
 }
 
 // ---------- Handy ----------
-const HW = 7.2, HH = 14.8, HD = 0.82, HR = 1.15;
-const DW = 6.3, DH = 13.9; // sichtbare Displayfläche, Verhältnis wie das HTML (220 × 485 px)
+// Flacher Titanrahmen, vorne schwarzes Glas bis fast an die Kante, das Display mit schmalem Rand darin.
+const HW = 6.95, HH = 14.78, HD = 0.8, HR = 1.25;
+const DW = 6.5, DH = 14.33; // sichtbare Displayfläche, Verhältnis wie das HTML (220 × 485 px)
 
 export function createHandy(rect, opts = {}) {
-  const m = rahmen(rect, 28, 33);
-  const f = 0.3;
-  const rahmenMat = material.metall(opts.farbe ?? 0x3a3a3e, 0.32);
-  const koerper = new THREE.Mesh(platte(rundesRechteck(HW - 2 * f, HH - 2 * f, HR - f), HD, f, 6), rahmenMat);
-  const glasForm = rundesRechteck(HW - 2 * f + 0.1, HH - 2 * f + 0.1, HR - f + 0.05);
-  const glas = new THREE.Mesh(new THREE.ShapeGeometry(glasForm, 32), material.glas());
+  const m = rahmen(rect, 28, 33, 0, 0, 9);
+  const f = 0.16;
+  const titan = material.metall(opts.farbe ?? 0x9d9992, 0.36);
+  const koerper = new THREE.Mesh(platte(rundesRechteck(HW - 2 * f, HH - 2 * f, HR - f), HD, f, 6), titan);
+  const glasForm = rundesRechteck(HW - 0.14, HH - 0.14, HR - 0.07);
+  const glas = new THREE.Mesh(new THREE.ShapeGeometry(glasForm, 40), material.glas(0x050506));
   glas.position.z = HD / 2 + 0.002;
-  const ruecken = new THREE.Mesh(new THREE.ShapeGeometry(glasForm, 32), material.glas(0x2c2d33));
+  const ruecken = new THREE.Mesh(new THREE.ShapeGeometry(glasForm, 40), new THREE.MeshPhysicalMaterial({ color: 0x8e8a84, roughness: 0.55, metalness: 0.3, clearcoat: 0.2 }));
   ruecken.rotation.y = Math.PI;
   ruecken.position.z = -HD / 2 - 0.002;
   m.wurzel.add(koerper, glas, ruecken);
-  // Tasten an der Seite und Antennenfugen im Rahmen
-  const tastenMat = material.metall(0x46464a, 0.3);
-  for (const [x, y, l] of [[HW / 2 + 0.03, 3.3, 2.2], [-HW / 2 - 0.03, 4.4, 1.4], [-HW / 2 - 0.03, 2.4, 1.4], [-HW / 2 - 0.03, 6.0, 0.7]]) {
-    const taste = new THREE.Mesh(new RoundedBoxGeometry(0.16, l, 0.34, 2, 0.07), tastenMat);
+  // Tasten an der Seite: rechts Ein/Aus, links Aktionstaste und Lautstärke. Dazu die Antennenfugen im Rahmen.
+  const tastenMat = material.metall(0xa9a59e, 0.32);
+  for (const [x, y, l] of [[HW / 2 + 0.035, 3.0, 2.3], [-HW / 2 - 0.035, 5.6, 0.75], [-HW / 2 - 0.035, 4.0, 1.35], [-HW / 2 - 0.035, 2.3, 1.35]]) {
+    const taste = new THREE.Mesh(new RoundedBoxGeometry(0.15, l, 0.3, 3, 0.07), tastenMat);
     taste.position.set(x, y, 0);
     m.wurzel.add(taste);
   }
-  const fugeMat = material.matt(0x8c8c90);
-  for (const [x, y] of [[HW / 2, HH / 2 - 1.7], [-HW / 2, HH / 2 - 1.7], [HW / 2, -HH / 2 + 1.7], [-HW / 2, -HH / 2 + 1.7]]) {
-    const fuge = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.1, HD * 0.7), fugeMat);
-    fuge.position.set(x + Math.sign(x) * 0.005, y, 0);
+  const fugeMat = material.matt(0x6f6c66);
+  for (const [x, y] of [[HW / 2, HH / 2 - 1.9], [-HW / 2, HH / 2 - 1.9], [HW / 2, -HH / 2 + 1.9], [-HW / 2, -HH / 2 + 1.9]]) {
+    const fuge = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.09, HD * 0.82), fugeMat);
+    fuge.position.set(x - Math.sign(x) * 0.02, y, 0);
     m.wurzel.add(fuge);
   }
   const z = HD / 2 + 0.003;
@@ -96,7 +99,7 @@ export function createHandy(rect, opts = {}) {
 // ---------- Philips Hue E27 (A60, ca. 6,2 × 11 cm) ----------
 // Opalweißer Diffusor, weißer Kunststoffhals mit Fuge, E27-Gewinde als echte Schraube, schwarzer Isolator, Fußkontakt.
 export function createBirne(rect, opts = {}) {
-  const m = rahmen(rect, 30, opts.abstand ?? 22);
+  const m = rahmen(rect, 30, opts.abstand ?? 22, 0, 0, 7);
   const licht = opts.licht ?? null0;
   const birne = new THREE.Group();
   const lathe = (punkte, mat, seg = 72) => {
@@ -155,59 +158,78 @@ export function createBirne(rect, opts = {}) {
   });
 }
 
-// ---------- Taster (smarter Knopf) ----------
+// ---------- Taster (smarter Knopf, ca. 5,6 × 5,6 × 1,5 cm) ----------
+// Flacher Sockel mit weichen Ecken, darin eine runde Taste aus mattem Silikon mit leichter Mulde.
 export function createTaster(rect, opts = {}) {
-  const m = rahmen(rect, 30, 10.5, 7.5);
+  const m = rahmen(rect, 30, 11.5, 8, 0, 6);
   const druck = opts.druck ?? null0;
-  const sockel = new THREE.Mesh(new RoundedBoxGeometry(5.4, 1.3, 5.4, 5, 0.6), material.kunststoff(0xf5f5f2));
-  const kappe = new THREE.Mesh(
-    new THREE.LatheGeometry([[2.0, 0.55], [2.0, 0.7], [1.85, 0.92], [1.2, 1.06], [0, 1.12]].map(([r, y]) => new THREE.Vector2(r, y)), 64),
-    material.kunststoff(0xdedfdb),
-  );
-  const fuge = new THREE.Mesh(new THREE.TorusGeometry(2.02, 0.05, 8, 64), material.matt(0x8a8a86));
+  const F = 0.38;
+  const sockel = new THREE.Mesh(platte(rundesRechteck(5.6 - 2 * F, 5.6 - 2 * F, 1.5 - F), 1.25, F, 8), material.kunststoff(0xf4f4f1));
+  sockel.rotation.x = -Math.PI / 2;
+  // Fuge um die Taste: ein dunkler Ring knapp über dem Sockel
+  const fuge = new THREE.Mesh(new THREE.RingGeometry(1.98, 2.12, 72), material.matt(0x8d8d88));
   fuge.rotation.x = -Math.PI / 2;
-  fuge.position.y = 0.6;
-  const led = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 16), material.led(0x35d07f));
-  led.position.set(0, 0.66, 2.35);
-  const schatten = kontaktschatten(8, 8, 0.3);
-  schatten.position.y = -0.64;
-  m.wurzel.add(sockel, kappe, fuge, led, schatten);
+  fuge.position.y = 0.628;
+  const profil = [[2.0, 0.5], [2.0, 0.74], [1.94, 0.82], [1.78, 0.86], [1.2, 0.83], [0.6, 0.8], [0, 0.79]];
+  const kappe = new THREE.Mesh(
+    new THREE.LatheGeometry(profil.map(([r, y]) => new THREE.Vector2(r, y)), 72),
+    new THREE.MeshPhysicalMaterial({ color: 0xe6e6e2, roughness: 0.62, sheen: 0.5, sheenRoughness: 0.5 }),
+  );
+  const led = new THREE.Mesh(new THREE.CircleGeometry(0.1, 20), material.led(0x35d07f));
+  led.rotation.x = -Math.PI / 2;
+  led.position.set(0, 0.63, 2.45);
+  const schatten = kontaktschatten(8.5, 8.5, 0.3);
+  schatten.position.y = -0.62;
+  m.wurzel.add(sockel, fuge, kappe, led, schatten);
   return verhalten(m, { yaw: -0.3, wiegen: 0.3, ...opts }, (f, tf, t, k) => {
     const d = druck(f, tf);
-    kappe.position.y = -0.22 * d;
+    kappe.position.y = -0.2 * d;
     led.material.emissiveIntensity = (2 + 4 * d) * k;
   });
 }
 
-// ---------- Temperatursensor mit E-Ink-Anzeige ----------
+// ---------- Temperatursensor mit E-Ink-Anzeige (ca. 6 × 6 × 1,9 cm) ----------
+// Die Anzeige liegt vertieft hinter einem dunklen Rahmen. Unten sitzen die Lüftungsschlitze für den Fühler.
 export function createSensor(rect, opts = {}) {
-  const m = rahmen(rect, 30, 11.5, 1.5);
-  const gehaeuse = new THREE.Mesh(new RoundedBoxGeometry(5.0, 5.0, 1.6, 5, 0.5), material.kunststoff(0xf5f5f2));
-  const anzeige = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.85), new THREE.MeshStandardMaterial({
-    roughness: 0.7,
-    map: textur(512, 384, (g) => {
-      g.fillStyle = '#d9dcd5';
-      g.fillRect(0, 0, 512, 384);
-      g.fillStyle = '#1d1f1c';
-      g.font = 'bold 168px Calibri, Carlito, sans-serif';
-      g.fillText('21,5', 36, 230);
-      g.font = 'bold 72px Calibri, Carlito, sans-serif';
-      g.fillText('°C', 384, 150);
-      g.font = '56px Calibri, Carlito, sans-serif';
-      g.fillText('48 %', 40, 330);
-      g.fillRect(36, 262, 440, 4);
+  const m = rahmen(rect, 30, 13.5, 1.2, 0, 5);
+  const F = 0.42, D = 1.9;
+  const gehaeuse = new THREE.Mesh(platte(rundesRechteck(6 - 2 * F, 6 - 2 * F, 1.1 - F), D, F, 8), material.kunststoff(0xf4f4f1));
+  const vorn = D / 2;
+  const rand = new THREE.Mesh(new THREE.ShapeGeometry(rundesRechteck(4.7, 3.5, 0.28), 16), material.matt(0x3b3d3c));
+  rand.position.set(0, 0.45, vorn + 0.004);
+  const anzeige = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.2), new THREE.MeshStandardMaterial({
+    roughness: 0.75,
+    map: textur(660, 480, (g) => {
+      g.fillStyle = '#cfd3ca';
+      g.fillRect(0, 0, 660, 480);
+      g.fillStyle = '#1b1d1a';
+      g.font = 'bold 216px Calibri, Carlito, sans-serif';
+      g.fillText('21,5', 40, 250);
+      g.font = 'bold 84px Calibri, Carlito, sans-serif';
+      g.fillText('°C', 508, 150);
+      g.fillRect(40, 300, 580, 5);
+      g.font = '74px Calibri, Carlito, sans-serif';
+      g.fillText('48 %', 44, 404);
+      g.textAlign = 'right';
+      g.fillText('Luftfeuchte', 620, 404);
     }),
   }));
-  anzeige.position.z = 0.81;
-  const scheibe = new THREE.Mesh(new THREE.ShapeGeometry(rundesRechteck(4.3, 3.3, 0.3)), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 0.05, clearcoat: 1 }));
-  scheibe.position.z = 0.815;
-  m.wurzel.add(gehaeuse, anzeige, scheibe);
-  return verhalten(m, { yaw: -0.15, pitch: -0.12, wiegen: 0.3, ...opts });
+  anzeige.position.set(0, 0.45, vorn + 0.008);
+  const scheibe = new THREE.Mesh(new THREE.ShapeGeometry(rundesRechteck(4.7, 3.5, 0.28), 16), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, roughness: 0.04, clearcoat: 1 }));
+  scheibe.position.set(0, 0.45, vorn + 0.012);
+  m.wurzel.add(gehaeuse, rand, anzeige, scheibe);
+  const schlitz = material.matt(0x2a2b2a);
+  for (let i = -3; i <= 3; i++) {
+    const s = new THREE.Mesh(new THREE.ShapeGeometry(rundesRechteck(0.34, 0.09, 0.045), 6), schlitz);
+    s.position.set(i * 0.52, -2.12, vorn + 0.004);
+    m.wurzel.add(s);
+  }
+  return verhalten(m, { yaw: -0.42, pitch: -0.1, wiegen: 0.12, ...opts });
 }
 
 // ---------- Smarter Zwischenstecker mit Schuko-Dose und QR-Aufkleber ----------
 export function createStecker(rect, opts = {}) {
-  const m = rahmen(rect, 30, 21, 3);
+  const m = rahmen(rect, 30, 21, 3, 0, 8);
   const led = opts.led ?? (() => [0, 0]); // [Farbe 0 = blau blinkend / 1 = grün, Stärke]
   const B = 7.4, T = 5.0, F = 0.6, R = 1.95; // die Öffnung (R + F) muss kleiner sein als die halbe Front (B / 2 - F)
   const form = rundesRechteck(B - 2 * F, B - 2 * F, 1.9 - F);
@@ -256,38 +278,50 @@ export function createStecker(rect, opts = {}) {
 }
 
 // ---------- Philips Hue Bridge (v2, ca. 8,9 × 8,9 × 2,6 cm) ----------
+// Quadrat mit stark gerundeten Ecken, oben die große Taste mit Leuchtring, davor drei blaue Status-LEDs.
 export function createBridge(rect, opts = {}) {
-  const m = rahmen(rect, 30, 19, 14);
+  const m = rahmen(rect, 30, 19, 14, 0, 9);
   const blitz = opts.blitz ?? null0;
-  const koerper = new THREE.Mesh(new RoundedBoxGeometry(8.9, 2.6, 8.9, 6, 1.1), material.kunststoff(0xf5f5f2));
-  const mulde = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.13, 16, 72), material.matt(0xc9c9c5));
-  mulde.rotation.x = -Math.PI / 2;
-  mulde.position.y = 1.3;
+  const F = 0.6, HOCH = 2.6;
+  const koerper = new THREE.Mesh(platte(rundesRechteck(8.9 - 2 * F, 8.9 - 2 * F, 2.3 - F), HOCH, F, 8), material.kunststoff(0xf4f4f1));
+  koerper.rotation.x = -Math.PI / 2;
+  const oben = HOCH / 2;
+  const fuge = new THREE.Mesh(new THREE.RingGeometry(1.74, 1.9, 72), material.matt(0xb4b4b0));
+  fuge.rotation.x = -Math.PI / 2;
+  fuge.position.y = oben + 0.004;
   const knopf = new THREE.Mesh(
-    new THREE.LatheGeometry([[1.6, 1.2], [1.6, 1.3], [1.45, 1.38], [0, 1.42]].map(([r, y]) => new THREE.Vector2(r, y)), 64),
-    material.kunststoff(0xeeeeea),
+    new THREE.LatheGeometry([[1.74, -0.05], [1.74, 0.06], [1.62, 0.12], [0.9, 0.1], [0, 0.09]].map(([r, y]) => new THREE.Vector2(r, y)), 72),
+    material.kunststoff(0xededea),
   );
-  const ringLicht = new THREE.Mesh(new THREE.TorusGeometry(1.75, 0.05, 8, 72), material.led(0xff9a3c));
+  knopf.position.y = oben;
+  const ringLicht = new THREE.Mesh(new THREE.RingGeometry(1.76, 1.88, 72), material.led(0xff9a3c));
   ringLicht.rotation.x = -Math.PI / 2;
-  ringLicht.position.y = 1.33;
-  const leds = [-0.9, 0, 0.9].map((x) => {
-    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 16), material.led(0x3a8dff));
-    l.material.emissiveIntensity = 2.4;
-    l.position.set(x, 1.31, 3.4);
+  ringLicht.position.y = oben + 0.006;
+  const leds = [-0.95, 0, 0.95].map((x) => {
+    const l = new THREE.Mesh(new THREE.CircleGeometry(0.1, 20), material.led(0x3a8dff));
+    l.material.emissiveIntensity = 2.6;
+    l.rotation.x = -Math.PI / 2;
+    l.position.set(x, oben + 0.004, 3.3);
     return l;
   });
-  const schatten = kontaktschatten(13, 13, 0.32);
-  schatten.position.y = -1.29;
-  m.wurzel.add(koerper, mulde, knopf, ringLicht, schatten, ...leds);
+  // Naht zwischen Ober- und Unterschale
+  const naht = new THREE.Mesh(platte(rundesRechteck(8.9 + 0.02, 8.9 + 0.02, 2.3), 0.05, 0.001, 1), material.matt(0xc2c2be));
+  naht.rotation.x = -Math.PI / 2;
+  naht.position.y = -0.55;
+  const schatten = kontaktschatten(13.5, 13.5, 0.32);
+  schatten.position.y = -oben + 0.01;
+  m.wurzel.add(koerper, fuge, knopf, ringLicht, naht, schatten, ...leds);
   m.anker = { bridge: new THREE.Vector3(0, 0, 0), bridgeRechts: new THREE.Vector3(4.45, 0, 0), bridgeLinks: new THREE.Vector3(-4.45, 0, 0) };
   return verhalten(m, { yaw: 0.6, wiegen: 0.12, ...opts }, (f, tf) => {
-    ringLicht.material.emissiveIntensity = 3 * blitz(f, tf);
+    const an = blitz(f, tf);
+    ringLicht.material.emissiveIntensity = 3 * an;
+    ringLicht.visible = an > 0.01;
   });
 }
 
 // ---------- Laptop als Controller, auf dem Bildschirm läuft chip-tool ----------
 export function createLaptop(rect, opts = {}) {
-  const m = rahmen(rect, 30, 66, 30, 6);
+  const m = rahmen(rect, 30, 66, 30, 6, 26);
   const zeilen = opts.zeilen ?? (() => []);
   const alu = material.metall(0xc7c8cc, 0.34);
   const W = 30.4, D = 21.5;
@@ -295,14 +329,30 @@ export function createLaptop(rect, opts = {}) {
   const tastatur = new THREE.Mesh(new THREE.PlaneGeometry(26.5, 10.5), new THREE.MeshStandardMaterial({
     roughness: 0.6,
     map: textur(1060, 420, (g, w, h) => {
-      g.fillStyle = '#2b2c30';
+      g.fillStyle = '#1c1d20';
       g.fillRect(0, 0, w, h);
-      g.fillStyle = '#101113';
-      const reihen = 6, spalten = 14;
-      for (let r = 0; r < reihen; r++) for (let s = 0; s < spalten; s++) {
-        const kw = w / spalten, kh = h / reihen;
-        g.fillRect(s * kw + 4, r * kh + 4, kw - 8, kh - 8);
-      }
+      g.fillStyle = '#0c0d0f';
+      // Breiten der Tasten je Reihe, in Tasteneinheiten. Jede Reihe ist 14,5 Einheiten breit.
+      const reihen = [
+        Array(14).fill(14.5 / 14),
+        [...Array(13).fill(1), 1.5],
+        [1.5, ...Array(13).fill(1)],
+        [1.75, ...Array(11).fill(1), 1.75],
+        [2.25, ...Array(10).fill(1), 2.25],
+        [1, 1, 1, 1.25, 5, 1.25, 1, 1, 1, 1],
+      ];
+      const e = w / 14.5;
+      reihen.forEach((reihe, r) => {
+        const kh = r === 0 ? 46 : 73;
+        const y = r === 0 ? 6 : 6 + 46 + (r - 1) * 73;
+        let x = 0;
+        for (const b of reihe) {
+          g.beginPath();
+          g.roundRect(x + 4, y + 4, b * e - 8, kh - 8, 7);
+          g.fill();
+          x += b * e;
+        }
+      });
     }),
   }));
   tastatur.rotation.x = -Math.PI / 2;

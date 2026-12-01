@@ -1,7 +1,7 @@
 // Smarte Steckdosenleiste mit drei Schuko-Dosen. Ein Leuchtring je Dose zeigt, ob sie an ist.
 // Der Knopf links mit Status-LED steht für Endpoint 0 (Verwaltung).
 import * as THREE from 'three';
-import { rundesRechteck, kreis, platte, material, kontaktschatten, rampe, studiolicht } from './formen.js';
+import { rundesRechteck, kreis, platte, material, kontaktschatten, rampe, studiolicht, mitSchatten } from './formen.js';
 import { schukoEinsatz, textur } from './teile.js';
 
 const L = 36;      // Länge
@@ -17,7 +17,7 @@ export function createLeiste(rect) {
   const scene = new THREE.Scene();
   const wurzel = new THREE.Group();
   scene.add(wurzel);
-  studiolicht(scene);
+  studiolicht(scene, 24);
 
   const weiss = material.kunststoff(0xf5f5f2);
 
@@ -79,6 +79,7 @@ export function createLeiste(rect) {
   const schatten = kontaktschatten(L + 8, T + 7, 0.38);
   schatten.position.y = 0.01;
   wurzel.add(schatten);
+  mitSchatten(wurzel);
 
   const camera = new THREE.PerspectiveCamera(26, 1, 1, 400);
   camera.position.set(-1, 35, 26); // gerade von vorne, damit die Vorderkante waagerecht bleibt

@@ -11,7 +11,7 @@
 //   1,1 = unten rechts. Werte außerhalb von 0 bis 1 liegen neben der Fläche, zum Beispiel am Rand des Handys.
 //   data-bildschirm="name"                            Element wird perspektivisch auf eine Fläche gelegt
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { studioUmgebung } from './formen.js';
 import { lege } from '../office.js';
 
 const W = 1280;
@@ -29,8 +29,9 @@ export function createEbene(section, Reveal, modelle) {
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.autoClear = false;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const umgebung = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.VSMShadowMap;
+  const umgebung = studioUmgebung(renderer);
   for (const m of modelle) {
     m.scene.environment = umgebung;
     m.camera.aspect = m.rect[2] / m.rect[3];

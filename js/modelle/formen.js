@@ -49,7 +49,8 @@ export const material = {
   led: (farbe) => new THREE.MeshStandardMaterial({ color: 0x202020, roughness: 0.2, emissive: farbe, emissiveIntensity: 0 }),
 };
 
-// Weicher Kontaktschatten auf dem "Tisch", wie bei Produktfotos
+// Schatten auf dem "Tisch", wie bei Produktfotos: ein weicher Fleck direkt unter dem Gerät,
+// dazu eine unsichtbare Fläche, auf die das Studiolicht den echten Schatten wirft.
 let schattenTextur;
 export function kontaktschatten(breite, tiefe, staerke = 0.32) {
   if (!schattenTextur) {
@@ -64,13 +65,19 @@ export function kontaktschatten(breite, tiefe, staerke = 0.32) {
     g.fillRect(0, 0, 128, 128);
     schattenTextur = new THREE.CanvasTexture(c);
   }
-  const m = new THREE.Mesh(
+  const fleck = new THREE.Mesh(
     new THREE.PlaneGeometry(breite, tiefe),
     new THREE.MeshBasicMaterial({ map: schattenTextur, transparent: true, opacity: staerke, depthWrite: false, toneMapped: false }),
   );
-  m.rotation.x = -Math.PI / 2;
-  m.renderOrder = -1;
-  return m;
+  fleck.renderOrder = -1;
+  const boden = new THREE.Mesh(new THREE.PlaneGeometry(breite * 2.5, tiefe * 2.5), new THREE.ShadowMaterial({ opacity: 0.2, depthWrite: false }));
+  boden.receiveShadow = true;
+  boden.renderOrder = -1;
+  const g = new THREE.Group();
+  g.add(fleck, boden);
+  g.rotation.x = -Math.PI / 2;
+  g.userData.ohneSchatten = true;
+  return g;
 }
 
 // Helligkeit eines Modells zwischen 0 (schwarze Silhouette) und 1 (normal beleuchtet)
@@ -94,16 +101,61 @@ export function setzeHelligkeit(root, scene, lichter, k) {
   for (const l of lichter) l.intensity = l.userData.basis * k;
 }
 
-// Licht wie bei einem Produktfoto: wenig Umgebung, ein kräftiges Licht von oben links.
-// So bekommen weiße Geräte auf der weißen Folie eine helle und eine graue Seite.
-const UMGEBUNG = 0.6;
-export function studiolicht(scene, staerke = 2.2) {
+// Studio wie bei einem Produktfoto. Die Umgebung spiegelt sich in Glas und Metall und beleuchtet weich:
+// oben eine helle Decke, links vorn eine große Lichtfläche, rechts hinten ein schmaler Streifen für die Kante.
+// Die rechte Seite bleibt dunkler. So bekommen weiße Geräte auf der weißen Folie eine helle und eine graue Seite.
+export function studioUmgebung(renderer) {
+  const scene = new THREE.Scene();
+  const kuppel = new THREE.SphereGeometry(60, 48, 24);
+  const farben = [];
+  const n = new THREE.Vector3();
+  for (let i = 0; i < kuppel.attributes.position.count; i++) {
+    n.fromBufferAttribute(kuppel.attributes.position, i).normalize();
+    const h = 0.5 + 0.7 * Math.max(n.y, 0) ** 2 - 0.15 * Math.max(-n.y, 0) + 0.22 * Math.max(-n.x, 0) - 0.3 * Math.max(n.x, 0) + 0.12 * Math.max(n.z, 0);
+    farben.push(h, h, h);
+  }
+  kuppel.setAttribute('color', new THREE.Float32BufferAttribute(farben, 3));
+  scene.add(new THREE.Mesh(kuppel, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  const flaeche = (breite, hoehe, ort, helligkeit) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(breite, hoehe), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(helligkeit), side: THREE.DoubleSide }));
+    m.position.set(...ort);
+    m.lookAt(0, 0, 0);
+    scene.add(m);
+  };
+  flaeche(34, 24, [-26, 26, 24], 6);
+  flaeche(7, 44, [36, 10, -14], 4);
+  flaeche(44, 14, [4, 44, -4], 2.5);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const textur = pmrem.fromScene(scene, 0.03).texture;
+  pmrem.dispose();
+  return textur;
+}
+
+// Das Hauptlicht von oben links vorn. Es wirft den Schatten. radius: halbe Größe des Modells in Zentimetern.
+const UMGEBUNG = 0.85;
+export function studiolicht(scene, radius = 10, staerke = 1.7) {
   scene.environmentIntensity = UMGEBUNG;
   const l = new THREE.DirectionalLight(0xffffff, staerke);
-  l.position.set(-6, 10, 8);
+  l.position.set(-0.42, 0.72, 0.55).multiplyScalar(radius * 5);
   l.userData.basis = staerke;
+  l.castShadow = true;
+  l.shadow.mapSize.setScalar(2048);
+  Object.assign(l.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius, near: radius, far: radius * 9 });
+  l.shadow.radius = 5;
+  l.shadow.blurSamples = 16;
+  l.shadow.bias = -0.0004;
+  l.shadow.normalBias = radius * 0.004;
   scene.add(l);
   return l;
+}
+
+// Alle Körper eines Modells werfen und empfangen Schatten. Lichtflecken und Schattenflächen sind ausgenommen.
+export function mitSchatten(wurzel) {
+  wurzel.traverse((o) => {
+    if (!o.isMesh || o.material.transparent) return;
+    for (let p = o; p; p = p.parent) if (p.userData.ohneSchatten) return;
+    o.castShadow = o.receiveShadow = true;
+  });
 }
 
 export const glatt = (x) => x * x * (3 - 2 * x);
