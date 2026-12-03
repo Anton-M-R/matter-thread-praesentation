@@ -1,0 +1,5 @@
+dependencies:
+  espressif/esp_matter: "~1.6.1"
+  espressif/button: "^4"
+  xiao_antenne:
+    path: ../../../xiao_antenne
