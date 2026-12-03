@@ -64,4 +64,13 @@ export function setupModelle(Reveal) {
     createBirne([900, 170, 260, 200], { anker: 'birne1', abstand: 25, licht: (f, tf) => (f === 1 ? rampe(tf, 2.9, 0.3) : f > 1 ? 1 : 0) }),
     createBirne([900, 400, 260, 200], { anker: 'birne2', abstand: 25, neigung: 0.25 }),
   ]);
+
+  for (const id of ['thread-funknetz', 'thread-border-router']) {
+    createEbene(folie(id), Reveal, [
+      createHandy([55, 170, 300, 410], { yaw: 0.32 }),
+      createStecker([925, 226, 300, 265], {
+        led: (f, tf) => [1, id === 'thread-border-router' && f === 1 ? rampe(tf, 2.2, 0.3) : 0],
+      }),
+    ]);
+  }
 }
