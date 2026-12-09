@@ -2,7 +2,7 @@
 // Ausschnitte in Folienpixeln: [links, oben, Breite, Höhe]. f = Klick der Folie (-1 = noch keiner), tf = Sekunden seit dem Klick.
 import { createEbene } from './ebene.js';
 import { createLeiste } from './leiste.js';
-import { createHandy, createBirne, createTaster, createSensor, createStecker, createBridge, createLaptop, createRouter, createFenster } from './geraete.js';
+import { createHandy, createBirne, createTaster, createSensor, createStecker, createBridge, createLaptop, createRouter, createFenster, createXiao } from './geraete.js';
 import { rampe } from './formen.js';
 
 const folie = (id) => document.getElementById(id);
@@ -142,5 +142,28 @@ export function setupModelle(Reveal) {
     createHandy([55, 170, 300, 410], { yaw: 0.32 }),
     createRouter([520, 226, 240, 216], { ab: 0, aktiv: (f, tf) => (f === 1 ? puls(tf, 0.95, 1.5) : 0) }),
     createStecker([925, 226, 300, 265], { led: (f, tf) => [1, f === 1 ? rampe(tf, 2.2, 0.3) : 0] }),
+  ]);
+
+  // ---------- Auflösung ----------
+  // Womit blättere ich hier eigentlich? Klick 1 und 2 sind je ein Tastendruck: der Taster geht hinunter,
+  // nach 2,4 s steht KLICK im Terminal. So schreibt es klicker/laptop/klicker.py auch wirklich.
+  const tastendruck = (f, tf) => ((f === 0 || f === 1) && tf < 0.4 ? Math.sin((Math.PI * tf) / 0.4) : 0);
+  createEbene(folie('klicker'), Reveal, [
+    createXiao([70, 176, 300, 300], { anker: 'fern', taster: tastendruck, abstand: 6.6 }),
+    createXiao([440, 196, 400, 240], { anker: 'funk', kabel: true, yaw: Math.PI - 0.3, abstand: 8.2 }),
+    createLaptop([900, 178, 330, 290], {
+      anker: 'laptop', titel: 'klicker.py', schrift: 62,
+      zeilen: (f, tf) => [
+        ['#7fb2ff', '$ ./start.command'],
+        ['#d0d0d0', 'Deck verbunden'],
+        ...(f > 0 || (f === 0 && tf > 2.4) ? [['#7ee0a0', 'KLICK']] : []),
+        ...(f > 1 || (f === 1 && tf > 2.4) ? [['#7ee0a0', 'KLICK']] : []),
+      ],
+    }),
+  ]);
+
+  // Fragen? Die Fernbedienung zum Abschluss.
+  createEbene(folie('ende'), Reveal, [
+    createXiao([740, 200, 420, 420], { taster: () => 0, abstand: 6.2, yaw: 0.45 }),
   ]);
 }

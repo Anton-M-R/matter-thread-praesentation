@@ -375,7 +375,8 @@ export function createBridge(rect, opts = {}) {
   });
 }
 
-// ---------- Laptop als Controller, auf dem Bildschirm läuft chip-tool ----------
+// ---------- Laptop als Controller, auf dem Bildschirm läuft ein Terminal ----------
+// titel: Fenstertitel, sonst chip-tool. schrift: Schriftgröße in Pixeln der Textur (1100 breit), sonst 31.
 export function createLaptop(rect, opts = {}) {
   const m = rahmen(rect, 30, 66, 30, 6, 26);
   const zeilen = opts.zeilen ?? (() => []);
@@ -443,11 +444,12 @@ export function createLaptop(rect, opts = {}) {
     g.fillRect(0, 0, 1100, 54);
     g.fillStyle = '#c8c8c8';
     g.font = '30px Menlo, Consolas, monospace';
-    g.fillText('chip-tool — Controller', 30, 37);
-    g.font = '31px Menlo, Consolas, monospace';
+    g.fillText(opts.titel ?? 'chip-tool — Controller', 30, 37);
+    const schrift = opts.schrift ?? 31;
+    g.font = `${schrift}px Menlo, Consolas, monospace`;
     liste.forEach(([farbe, text], i) => {
       g.fillStyle = farbe;
-      g.fillText(text, 30, 110 + i * 56);
+      g.fillText(text, 30, 79 + schrift + i * schrift * 1.8);
     });
     anzeigeTextur.needsUpdate = true;
   };
@@ -604,5 +606,91 @@ export function createFenster(rect, opts = {}) {
     griff.rotation.z = -(Math.PI / 2) * Math.min(o / 0.3, 1);
     angel.rotation.y = -0.46 * glatt(Math.max((o - 0.3) / 0.7, 0));
     lampe.material.emissiveIntensity = 5 * led(f, tf, t);
+  });
+}
+
+// ---------- Seeed XIAO ESP32-C6 (21 × 17,8 mm) ----------
+// Schwarze Platine mit USB-C an der einen und der Antenne an der anderen Schmalseite, darauf das Blech über dem Funkchip.
+// kabel: true      ein USB-C-Kabel steckt in der Buchse
+// taster: (f, tf) => 0..1   ein Taster hängt an D1 und GND, der Wert drückt seine Kappe
+export function createXiao(rect, opts = {}) {
+  const abstand = opts.abstand ?? 8.6;
+  const m = rahmen(rect, 30, abstand, abstand * 0.63, 0, 3.4);
+  const L = 2.1, B = 1.78, D = 0.12;
+  const brett = new THREE.Group(); // x: Länge (USB bei −x), y: Breite, z: nach oben
+  brett.rotation.x = -Math.PI / 2;
+  // Kabel und Taster ragen weit über die Platine hinaus. Die Platine rückt darum aus der Mitte, damit alles im Ausschnitt liegt.
+  const vx = opts.kabel ? 2.2 : 0, vz = opts.taster ? -0.75 : 0;
+  brett.position.set(vx, 0, vz);
+  m.wurzel.add(brett);
+  const auf = (mesh, x, y, z) => {
+    mesh.position.set(x, y, z);
+    brett.add(mesh);
+    return mesh;
+  };
+  const oben = D / 2;
+  auf(new THREE.Mesh(platte(rundesRechteck(L - 0.02, B - 0.02, 0.16), D, 0.01, 2), new THREE.MeshPhysicalMaterial({ color: 0x15171a, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.5 })), 0, 0, 0);
+  // Lötaugen: sieben je Längsseite
+  const gold = material.metall(0xd8b25c, 0.35);
+  for (const seite of [-1, 1]) for (let i = 0; i < 7; i++) {
+    auf(new THREE.Mesh(new THREE.RingGeometry(0.038, 0.085, 24), gold), -0.762 + i * 0.254, seite * 0.775, oben + 0.002);
+  }
+  // Abschirmblech über dem Funkchip, daneben Keramikantenne und Antennenbuchse
+  const blech = material.metall(0xcfd1d3, 0.38);
+  auf(new THREE.Mesh(new RoundedBoxGeometry(1.16, 1.0, 0.2, 3, 0.03), blech), 0.2, 0, oben + 0.1);
+  auf(new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.42, 0.09, 2, 0.02), material.kunststoff(0xe9e6dd)), 0.94, 0.42, oben + 0.045);
+  auf(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.1, 20), gold), 0.92, -0.3, oben + 0.05).rotation.x = Math.PI / 2;
+  // USB-C-Buchse, ragt über die Kante
+  auf(new THREE.Mesh(new RoundedBoxGeometry(0.74, 0.9, 0.32, 4, 0.13), blech), -0.78, 0, oben + 0.16);
+  const oeffnung = auf(new THREE.Mesh(new THREE.ShapeGeometry(rundesRechteck(0.76, 0.2, 0.1), 12), material.matt(0x0c0c0d)), -1.151, 0, oben + 0.16);
+  oeffnung.rotation.set(Math.PI / 2, -Math.PI / 2, 0);
+  // Zwei kleine Tasten neben der Buchse, dazu ein paar Bauteile
+  for (const y of [-0.66, 0.66]) {
+    auf(new THREE.Mesh(new RoundedBoxGeometry(0.3, 0.22, 0.1, 2, 0.02), blech), -0.72, y, oben + 0.05);
+    auf(new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.1, 0.05, 2, 0.02), material.matt(0x1b1b1c)), -0.72, y, oben + 0.12);
+  }
+  const bauteil = material.matt(0x3a3229);
+  for (const [x, y] of [[-0.3, 0.62], [-0.44, -0.6], [-0.2, -0.62], [0.88, 0.02]]) {
+    auf(new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.06, 0.05), bauteil), x, y, oben + 0.025);
+  }
+
+  if (opts.kabel) {
+    const grau = new THREE.MeshPhysicalMaterial({ color: 0xe4e4e1, roughness: 0.45, clearcoat: 0.2 });
+    auf(new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.84, 0.24, 4, 0.1), blech), -1.36, 0, oben + 0.16);
+    auf(new THREE.Mesh(new RoundedBoxGeometry(1.5, 1.14, 0.56, 4, 0.2), grau), -2.36, 0, oben + 0.16);
+    const leitung = auf(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 2.4, 20), grau), -4.3, 0, oben + 0.16);
+    leitung.rotation.z = Math.PI / 2;
+  }
+
+  // Taster vor der Platine: zwei Litzen von D1 und GND zu seinen Beinen
+  let kappe;
+  if (opts.taster) {
+    const tx = 0.15, ty = -2.0;
+    auf(new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.62, 0.34, 3, 0.04), material.matt(0x1c1c1d)), tx, ty, 0.11);
+    auf(new THREE.Mesh(new RoundedBoxGeometry(0.62, 0.62, 0.03, 2, 0.01), blech), tx, ty, 0.295);
+    kappe = auf(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.2, 28), material.kunststoff(0x2f6fd0)), tx, ty, 0.4);
+    kappe.rotation.x = Math.PI / 2;
+    for (const [px, farbe, bein] of [[-0.508, 0xe7b416, -0.26], [0.762, 0x202124, 0.26]]) {
+      const weg = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(px, -0.775, oben + 0.03),
+        new THREE.Vector3(px, -1.05, oben + 0.2),
+        new THREE.Vector3((px + tx + bein) / 2, -1.5, 0.12),
+        new THREE.Vector3(tx + bein, ty + 0.36, 0.06),
+      ]);
+      brett.add(new THREE.Mesh(new THREE.TubeGeometry(weg, 32, 0.038, 10), material.kunststoff(farbe)));
+    }
+  }
+  const schatten = kontaktschatten(opts.kabel ? 6.6 : 3.2, opts.taster ? 4.6 : 2.8, 0.2);
+  schatten.position.set(vx - (opts.kabel ? 1.4 : 0), -D / 2 - 0.01, vz + (opts.taster ? 1 : 0));
+  m.wurzel.add(schatten);
+  // Anker: die Mitte der Platine, das freie Ende des Kabels und die Kappe des Tasters
+  const name = opts.anker ?? 'xiao';
+  m.anker = {
+    [name]: new THREE.Vector3(vx, 0.1, vz),
+    [`${name}Kabel`]: new THREE.Vector3(vx - 5.5, 0.22, vz),
+    [`${name}Taster`]: new THREE.Vector3(vx + 0.15, 0.5, vz + 2),
+  };
+  return verhalten(m, { yaw: 0.35, wiegen: 0.08, ...opts }, (f, tf) => {
+    if (kappe) kappe.position.z = 0.4 - 0.07 * opts.taster(f, tf);
   });
 }
