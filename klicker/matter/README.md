@@ -1,40 +1,36 @@
-# Klicker als Matter-Gerät (alt)
+# Klicker über Matter
 
-Die erste Version des Klickers, ersetzt durch die einfache Thread-Version in `../`. Sie läuft nicht mehr mit dem Deck:
-`js/klicker.js` reagierte damals auf das Event `InitialPress` (Cluster 59, Event 1) von `python-matter-server`.
-`xiao_antenne/` liegt jetzt in `../xiao_antenne/`, das Deck in `../../`.
+Die Fernbedienung als Matter-Gerät über Thread. Diese Version ist auf den Boards (Stand 09.12.2026).
 
 ```
-Taster an D1 -> schalter (C6) ~~Thread~~ funkmodul (C6, USB) -> socat -> Docker: otbr + matter -> WebSocket -> js/klicker.js
+Taster an D1 -> schalter (C6) ~~Matter über Thread~~ funkmodul (C6, USB) -> ../laptop/klicker.py -> WebSocket -> js/klicker.js
 ```
 
-- `schalter/`: Matter Generic Switch über Thread. Schickt `InitialPress` und `ShortRelease` (Switch-Cluster 59).
-- `funkmodul/`: OpenThread-RCP aus ESP-IDF, spricht über den USB-Anschluss. Der Laptop führt den Thread-Stack aus.
-- `xiao_antenne/`: schaltet beim XIAO ESP32-C6 den Antennenschalter ein (GPIO3 und GPIO14 low).
-- `laptop/`: Border Router (`openthread/otbr`) und Matter-Controller (`python-matter-server`) in Docker.
+- `schalter/`: Matter On/Off Light Switch. Schickt bei jedem Tastendruck den Befehl `Toggle` (On/Off-Cluster) als Gruppennachricht an Gruppe 1. Wird nie Router.
+- `funkmodul/`: Matter On/Off Plug-in Unit, Mitglied von Gruppe 1. Baut das Thread-Netz auf und schreibt bei jedem `Toggle` die Zeile `KLICK` auf USB.
+- `matter_gruppe.cpp`: Start für beide Firmwares. Legt beim ersten Start Thread-Netz, Fabric, Gruppenschlüssel und Zugriffsregel an.
+- `zertifikate.h`: Testzertifikate aus dem Matter-SDK für beide Geräte.
 
-## Vortrag
+## Keine Inbetriebnahme
 
-1. Colima starten, Funkmodul anschließen.
-2. `laptop/start.command` doppelklicken. Strg+C beendet alles.
-3. Deck mit `../start.command` öffnen. Das Deck verbindet sich selbst mit `ws://127.0.0.1:5580/ws`.
+Es gibt keinen Border Router, keinen Controller und kein Docker. Ein Controller legt sonst bei der Inbetriebnahme Fabric, Gruppe und Zugriffsregel an. Hier macht das die Firmware selbst, mit Funktionen des Matter-SDK (`AddNewFabricForTest`, `GroupDataProvider`, `AccessControl`). Flashen genügt.
 
-Netz und Inbetriebnahme liegen in den Docker-Volumes `klicker_otbr-daten` und `klicker_matter-daten` und überstehen Neustarts.
+Der Preis: Zertifikate und Schlüssel stehen im Code und sind öffentlich. Wer sie kennt und in Funkreichweite ist, kann weiterblättern. Für ein gekauftes Gerät wäre das falsch.
+
+Gruppennachrichten werden in Matter nicht beantwortet. Der Schalter ist aber Kind des Funkmoduls, darum bestätigt das Funkmodul jedes Funkpaket auf der Thread-Ebene.
 
 ## Firmware bauen und flashen
 
 ```sh
 . ~/esp/env.sh   # ESP-IDF v6.0.2
-cd funkmodul && idf.py -p /dev/cu.usbmodemXXXX flash
+cd funkmodul && idf.py -p /dev/cu.usbmodemXXXX erase-flash flash
 cd schalter && idf.py -p /dev/cu.usbmodemXXXX erase-flash flash
 ```
 
-## Inbetriebnahme
+Der erste Build lädt esp-matter und dauert rund 10 Minuten. `erase-flash` ist nur beim Wechsel von der Thread-Version oder nach einer Änderung an Netz, Zertifikaten oder Gruppe nötig. Die Thread-Netzdaten stehen in `../sdkconfig.defaults`.
 
-Nur nötig nach `erase-flash` oder wenn ein Docker-Volume gelöscht wurde. `start.command` muss laufen, der Schalter hängt per USB am Laptop.
+## Verhalten
 
-```sh
-cd laptop && uv run inbetriebnahme.py /dev/cu.usbmodemXXXX
-```
-
-Das Skript überträgt die Thread-Zugangsdaten über die USB-Konsole, weil der Controller in Docker kein Bluetooth hat.
+- Das Funkmodul braucht nach dem Einstecken rund 15 Sekunden, bis es das Netz aufgebaut hat.
+- Die Fernbedienung ist rund 2 Sekunden nach dem Einschalten im Netz, wenn das Funkmodul schon läuft.
+- Ein Neustart des Funkmoduls löst kein `KLICK` aus.
