@@ -7,6 +7,7 @@ export const HUE = {
   warm: new THREE.Color(1.0, 0.72, 0.42).multiplyScalar(0.09),
   violet: new THREE.Color(0.32, 0.2, 1.0).multiplyScalar(0.12),
   amber: new THREE.Color(1.0, 0.3, 0.06).multiplyScalar(0.15),
+  aus: new THREE.Color(0, 0, 0),
 };
 
 // Anzeige oben auf dem Luftreiniger: Ring und drei Balken für die Lüfterstufe
@@ -97,7 +98,11 @@ export function createDevices(scene, room) {
   let angle = 0;
   return {
     update(state, time, dt, pointScale) {
-      glow.copy(state.hue).multiplyScalar(1 / Math.max(state.hue.r, state.hue.g, state.hue.b));
+      // Ist die Lampe aus, zeigt der Schirm seinen hellen Stoff
+      const strength = Math.max(state.hue.r, state.hue.g, state.hue.b);
+      const on = Math.min(strength / 0.05, 1);
+      glow.copy(state.hue).multiplyScalar(on / Math.max(strength, 1e-4));
+      shade.color.setScalar(0.5 - 0.46 * on);
       shade.emissive.copy(glow).multiplyScalar(1.6);
       bulb.emissive.copy(glow);
 

@@ -1,17 +1,19 @@
-// Szene 1: Mein Smart Home. Das Zimmer kommt aus Blender (blender/szene1_*.py), der Ablauf steht in ablauf.js.
-// Schritt 0 ist die Office-Folie. Bei Schritt 1 fährt die Kamera aus dem Monitor heraus in das Zimmer.
-// Bei Schritt 9 friert das Bild ein und landet als Foto auf der nächsten Folie.
+// Das Zimmer. Es kommt aus Blender (blender/szene1_*.py), der Ablauf aller Akte steht in ablauf.js.
+// Akt "heute" ist Szene 1: Schritt 0 ist die Office-Folie, bei Schritt 1 fährt die Kamera aus dem Monitor heraus
+// in das Zimmer, bei Schritt 9 friert das Bild ein und landet als Foto auf der nächsten Folie.
+// Die anderen Akte sind Besuche im selben Zimmer. Sie beginnen und enden als Foto im Rahmen ihrer eigenen Folie.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { STEPS, TOTALE, targets } from './ablauf.js';
+import { ACTS, SIGNS, TOTALE, targets, phoneState, traceStep } from './ablauf.js';
 import { drawSlide } from './folie.js';
 import { createOutside } from './aussen.js';
 import { createEffects, sway } from './effekte.js';
 import { createDevices, HUE } from './geraete.js';
-import { createTraces } from './spuren.js';
-import { createPhone } from './handy.js';
+import { createTraces, label } from './spuren.js';
+import { createPhone, createCard } from './handy.js';
 import { createPost } from './nachbearbeitung.js';
+import { createShipments } from './sendungen.js';
 
 const ASSETS = new URL('../../assets/szene1/', import.meta.url).href;
 const FOV = 50;
@@ -126,8 +128,7 @@ function prepareMaterials(room, lightmap, uTime) {
   });
 }
 
-// picture: das <img> auf der nächsten Folie, in dem das eingefrorene Bild landet
-export async function createSzene1(canvas, slides, picture) {
+export async function createSzene1(canvas, slides) {
   const textures = new THREE.TextureLoader();
   const load = (file, colorSpace = THREE.SRGBColorSpace, flipY = true) => textures.loadAsync(ASSETS + file).then((t) => {
     t.colorSpace = colorSpace;
@@ -162,9 +163,19 @@ export async function createSzene1(canvas, slides, picture) {
   prepareMaterials(room, lightmap.texture, effects.uTime);
   const devices = createDevices(scene, room);
   const post = createPost(renderer, scene, graphics, camera);
-  const cameras = { 3: STEPS[3].camera[0].pose.position, 4: STEPS[4].camera[0].pose.position, wide: TOTALE.position };
+  const HEUTE = ACTS.heute.steps;
+  const cameras = { 3: HEUTE[3].camera[0].pose.position, 4: HEUTE[4].camera[0].pose.position, wide: TOTALE.position };
   const traces = createTraces(graphics, room, cameras, post.depth, post.resolution);
-  const phone = createPhone(STEPS.filter((s) => s.phone).map((s) => s.phone.screen));
+  const shipments = createShipments(scene, room, camera);
+  // Schilder über einzelnen Geräten, im Stil der Cloud-Schilder aus Szene 1
+  const signs = Object.entries(SIGNS).map(([name, { text, at, size }]) => {
+    const sign = label({}, text, new THREE.Vector3(...at), size, Math.max(512, text.length * 50));
+    graphics.add(sign.mesh);
+    return { name, ...sign };
+  });
+  const card = createCard();
+  const allSteps = Object.values(ACTS).flatMap((a) => a.steps);
+  const phones = { handy: createPhone(allSteps.map((s) => s.phone?.screen)), handy2: createPhone(allSteps.map((s) => s.phone2?.screen)) };
 
   // Sonne: direktes Licht mit Schatten. Ihr indirekter Anteil steckt in der Lightmap.
   const sun = new THREE.DirectionalLight(SUN, 1);
@@ -236,7 +247,7 @@ export async function createSzene1(canvas, slides, picture) {
   const light = { sky: new THREE.Color(), sun: new THREE.Color() };
 
   function applyState(time, dt) {
-    const goal = targets(step, stepTime, traces.arrival);
+    const goal = targets(act, step, stepTime, traces.arrival, shipments.landed[act]);
     for (const key in RATES) state[key] = damp(state[key], goal[key], RATES[key], dt);
     state.hue.lerp(HUE[goal.hue], 1 - Math.exp(-3 * dt));
 
@@ -263,35 +274,39 @@ export async function createSzene1(canvas, slides, picture) {
   }
 
   // Kamera: Jede Pose aus ablauf.js wird von der aktuellen Pose aus angefahren.
+  let act = 'heute';
   let step = 0;
   let stepTime = 0;
-  let cameraKey = STEPS[0].camera[0];
+  let cameraKey = HEUTE[0].camera[0];
   let tween = null;
   let fade = 0;
   let running = false;
+  let leaving = false; // die Folie hat gewechselt, während die Szene lief: sie blendet aus
   let time = 0;
   const timer = new THREE.Timer();
-  const pose = { ...startPose(), focus: 3 };
+  const pose = { ...startPose(), focus: 3, exposure: 1 };
+  const def = () => ACTS[act].steps[step];
 
   const resolve = (key) => {
     const p = key.pose === 'folie' ? startPose() : key.pose;
-    return { position: p.position, target: p.target, blur: p.blur, focus: p.position.distanceTo(p.focusOn) };
+    return { position: p.position, target: p.target, blur: key.follow ?? p.blur, focus: p.position.distanceTo(p.focusOn), exposure: p.exposure ?? 1 };
   };
 
   // Wählt die Pose, die jetzt dran ist, und startet die Fahrt dorthin
   function aimCamera(instantly) {
-    let key = STEPS[step].camera[0];
-    for (const k of STEPS[step].camera) if (stepTime >= (k.at ?? 0)) key = k;
+    let key = def().camera[0];
+    for (const k of def().camera) if (stepTime >= (k.at ?? 0)) key = k;
     if (key !== cameraKey || instantly) {
       const to = resolve(key);
-      const from = { position: pose.position.clone(), target: pose.target.clone(), blur: pose.blur, focus: pose.focus };
+      const from = { position: pose.position.clone(), target: pose.target.clone(), blur: pose.blur, focus: pose.focus, exposure: pose.exposure };
       let duration = key.duration;
-      if (step <= 1) { // aus der Folie heraus oder zurück: kürzer, wenn die Kamera schon unterwegs ist
+      const monitor = act === 'heute' && step <= 1;
+      if (monitor) { // aus der Folie heraus oder zurück: kürzer, wenn die Kamera schon unterwegs ist
         const share = from.position.distanceTo(to.position) / startPose().position.distanceTo(TOTALE.position);
         duration *= THREE.MathUtils.clamp(share, 0.35, 1);
       }
       // Die Fahrt aus der Folie beginnt erst, wenn die Szene die Folie überblendet hat
-      tween = { from, to, duration, t: fade === 0 && step === 1 ? -FADE / duration : 0 };
+      tween = { from, to, duration, t: fade === 0 && monitor && step === 1 ? -FADE / duration : 0 };
       if (instantly) tween.t = 1 - 1e-6;
       cameraKey = key;
     }
@@ -305,33 +320,68 @@ export async function createSzene1(canvas, slides, picture) {
       pose.target.lerpVectors(tween.from.target, tween.to.target, e);
       pose.blur = THREE.MathUtils.lerp(tween.from.blur, tween.to.blur, e);
       pose.focus = THREE.MathUtils.lerp(tween.from.focus, tween.to.focus, e);
+      pose.exposure = THREE.MathUtils.lerp(tween.from.exposure, tween.to.exposure, e);
       if (tween.t === 1) tween = null;
     }
     // Farbkorrektur und ein leichtes Atmen der Kamera setzen ein, sobald sie den Monitor verlässt
     const away = THREE.MathUtils.smoothstep(pose.position.distanceTo(screenCenter), startDistance, startDistance + 1.5);
     post.grade.uAmount.value = away;
+    renderer.toneMappingExposure = EXPOSURE * pose.exposure;
     camera.position.copy(pose.position);
     camera.position.x += away * 0.025 * Math.sin(time * 0.21);
     camera.position.y += away * 0.012 * Math.sin(time * 0.17 + 1.3);
     camera.lookAt(pose.target);
     camera.updateMatrixWorld();
-    post.setFocus(pose.focus, pose.blur);
   }
 
-  // Punkt in der Szene, an dem das Handy sitzt: dort beginnen die Datenspuren
-  const phonePoint = new THREE.Vector3();
-  function locatePhone() {
-    const a = phone.anchor();
-    if (!a) return null;
-    phonePoint.set((a.x / window.innerWidth) * 2 - 1, 1 - (a.y / window.innerHeight) * 2, 0.5).unproject(camera);
-    return phonePoint.sub(camera.position).normalize().multiplyScalar(0.7).add(camera.position);
+  // Schärfe: Mit "follow" stellt die Kamera auf die Sendung scharf, die gerade unterwegs ist.
+  let focus = 3;
+  function setFocus(dt) {
+    const wanted = cameraKey.follow && shipments.focus ? camera.position.distanceTo(shipments.focus) : pose.focus;
+    focus = damp(focus, wanted, 5, dt);
+    post.setFocus(focus, pose.blur);
+  }
+
+  // Punkte in der Szene, an denen ein Handy sitzt. hinten: dort beginnen die Datenspuren.
+  // ort und schweb: hinter dem Handy und daneben, dort erscheinen die Sendungen.
+  const FRONT = 0.62; // so weit vor der Kamera
+  const atScreen = (x, y, distance) => {
+    const p = new THREE.Vector3((x / window.innerWidth) * 2 - 1, 1 - (y / window.innerHeight) * 2, 0.5).unproject(camera);
+    return p.sub(camera.position).normalize().multiplyScalar(distance).add(camera.position);
+  };
+  function locatePhones() {
+    const points = {};
+    for (const [name, phone] of Object.entries(phones)) {
+      const r = phone.rect();
+      if (!r) continue;
+      const inward = r.left > window.innerWidth / 2 ? -1 : 1; // zur Bildmitte
+      const edge = inward < 0 ? r.left : r.right;
+      const y = r.top + r.height * 0.5;
+      points[name] = {
+        top: atScreen(r.left + r.width / 2, r.top + r.height * 0.04, 0.7),
+        ort: atScreen(r.left + r.width / 2, y, FRONT),
+        schweb: atScreen(edge + inward * 0.4 * window.innerHeight, y, FRONT),
+      };
+    }
+    return points;
   }
 
   function update(dt, instantly = false) {
     aimCamera(instantly);
     moveCamera(dt);
     applyState(time, instantly ? 1e3 : dt);
-    traces.update(step, stepTime, instantly ? 1e3 : dt, time, locatePhone(), post.resolution.y);
+    const points = locatePhones();
+    traces.update(traceStep(act, step), stepTime, instantly ? 1e3 : dt, time, points.handy?.top ?? null, post.resolution.y);
+    const moving = shipments.update(act, step, stepTime, time, points);
+    sun.shadow.needsUpdate = moving; // Papier wirft Schatten, solange es im Bild ist
+    for (const [name, phone] of Object.entries(phones)) phone.state(phoneState(act, step, stepTime, shipments.landed[act], name));
+    card.state(phoneState(act, step, stepTime, shipments.landed[act], 'karte'));
+    for (const sign of signs) {
+      sign.alpha = damp(sign.alpha, def().signs?.includes(sign.name) ? 1 : 0, 5, instantly ? 1e3 : dt);
+      sign.mesh.visible = sign.alpha > 0.01;
+      sign.uniforms.uAlpha.value = sign.alpha;
+    }
+    setFocus(instantly ? 1e3 : dt);
     post.render(dt);
   }
 
@@ -342,7 +392,7 @@ export async function createSzene1(canvas, slides, picture) {
     time += dt;
     stepTime += dt;
     aimCamera(false);
-    const show = step > 0 || tween !== null;
+    const show = !leaving && (act !== 'heute' || step > 0 || tween !== null);
     fade = THREE.MathUtils.clamp(fade + (show ? dt : -dt) / FADE, 0, 1);
     canvas.style.opacity = fade;
     if (!show && fade === 0) {
@@ -350,6 +400,7 @@ export async function createSzene1(canvas, slides, picture) {
       canvas.style.visibility = 'hidden';
       return;
     }
+    if (def().back !== undefined && stepTime >= def().back) return freeze(true); // der Besuch ist vorbei: zurück in den Rahmen
     update(dt);
     requestAnimationFrame(frame);
   }
@@ -362,24 +413,33 @@ export async function createSzene1(canvas, slides, picture) {
     requestAnimationFrame(frame);
   }
 
-  // Klick 9: Das Bild friert ein und wandert als Foto auf die nächste Folie. Rückwärts wächst es wieder auf.
+  // Das Bild friert ein und wandert als Foto in den Rahmen auf der Folie. Rückwärts wächst es wieder auf.
   let frozen = false;
   let freezeTimer = 0;
+  const picture = () => document.getElementById(ACTS[act].picture);
   const overPicture = () => {
-    const r = picture.getBoundingClientRect();
+    const r = picture().getBoundingClientRect();
     return `translate(${r.left}px, ${r.top}px) scale(${r.width / window.innerWidth}, ${r.height / window.innerHeight})`;
   };
+  const setPhones = (on) => {
+    phones.handy.set(on ? def().phone ?? null : null);
+    phones.handy2.set(on ? def().phone2 ?? null : null);
+    card.set(on ? def().card ?? null : null);
+  };
 
+  let settle = () => {};
   function freeze(animate) {
-    phone.set(null);
+    const p = picture();
+    setPhones(false);
     update(0, !animate);
-    picture.src = canvas.toDataURL('image/jpeg', 0.92); // direkt nach dem Zeichnen, sonst ist der Puffer leer
-    picture.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
+    p.src = canvas.toDataURL('image/jpeg', 0.92); // direkt nach dem Zeichnen, sonst ist der Puffer leer
+    p.style.aspectRatio = `${canvas.width} / ${canvas.height}`;
     running = false;
     frozen = true;
     clearTimeout(freezeTimer);
-    const settle = () => {
-      picture.classList.add('da');
+    settle = () => {
+      clearTimeout(freezeTimer);
+      p.classList.add('da');
       canvas.style.visibility = 'hidden';
     };
     if (!animate) return settle();
@@ -391,7 +451,7 @@ export async function createSzene1(canvas, slides, picture) {
   function unfreeze() {
     frozen = false;
     clearTimeout(freezeTimer);
-    picture.classList.remove('da');
+    picture().classList.remove('da');
     canvas.style.transition = 'none';
     canvas.style.transform = overPicture();
     canvas.style.opacity = fade = 1;
@@ -401,25 +461,44 @@ export async function createSzene1(canvas, slides, picture) {
     start();
   }
 
-  function setStep(next) {
-    next = THREE.MathUtils.clamp(next, 0, STEPS.length - 1);
-    if (next === step) return;
-    const last = STEPS.length - 1;
-    const wasRunning = running || frozen;
-    const follows = next === step + 1; // der nächste Klick läuft ab, alles andere zeigt gleich den Endzustand
+  // Zeigt Schritt "next" des Akts. Der nächste Klick läuft ab, alles andere zeigt gleich den Endzustand.
+  function setStep(nextAct, next) {
+    next = THREE.MathUtils.clamp(next, 0, ACTS[nextAct].steps.length - 1);
+    if (nextAct === act && next === step && !leaving) return;
+    const sameAct = nextAct === act;
+    const follows = sameAct && next === step + 1 && ((running && !leaving) || frozen);
+    const stepBack = sameAct && next === step - 1 && frozen; // aus dem Rahmen einen Klick zurück: das Bild wächst wieder auf
+    if (frozen && !follows && !stepBack) { // Sprung aus einem eingefrorenen Bild: wie ein neuer Einstieg
+      settle();
+      frozen = false;
+    }
+    const wasRunning = (running && !leaving) || frozen;
+    leaving = false;
     if (!wasRunning) { // Einstieg aus der Folie oder mitten in die Szene
       slideTexture.image = drawSlide(slides);
       slideTexture.needsUpdate = true;
-      Object.assign(pose, startPose(), { focus: 3 });
-      cameraKey = STEPS[0].camera[0];
+      Object.assign(pose, startPose(), { focus: 3, exposure: 1 });
+      cameraKey = HEUTE[0].camera[0];
+      canvas.style.transition = 'none';
+      canvas.style.transform = 'none';
     }
+    act = nextAct;
     step = next;
     stepTime = follows ? 0 : 1e3;
-    phone.set(next === last ? null : STEPS[next].phone ?? null);
-    if (next === last) return freeze(wasRunning && !frozen);
+    // Eingefroren: sofort im Rahmen. "back" ohne Klick davor: der Besuch ist schon vorbei.
+    if (def().frozen || (def().back !== undefined && !follows)) return freeze(wasRunning && !frozen);
+    setPhones(true);
     if (frozen) return unfreeze();
     if (!wasRunning && !follows) update(0, true);
+    if (act !== 'heute') canvas.style.opacity = fade = 1;
     start();
+  }
+
+  // Die Folie gehört zu keinem Akt: Eine laufende Szene blendet aus, ein wanderndes Foto kommt sofort an.
+  function leave() {
+    setPhones(false);
+    if (frozen) settle();
+    if (running) leaving = true;
   }
 
   camera.position.copy(pose.position);
@@ -429,5 +508,5 @@ export async function createSzene1(canvas, slides, picture) {
   await renderer.compileAsync(scene, camera);
   post.render(0);
 
-  return { setStep };
+  return { setStep, leave };
 }

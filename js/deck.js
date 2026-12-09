@@ -25,19 +25,15 @@ const isReceiver = new URLSearchParams(location.search).has('receiver');
 if (!isReceiver) {
   setupKlicker(Reveal);
 
-  const slide = document.getElementById('szene-1');
-  const after = document.getElementById('szene-1-ende');
-  const szene = await createSzene1(
-    document.getElementById('szene-1-canvas'),
-    document.querySelector('.reveal .slides'),
-    document.getElementById('szene-1-standbild'),
-  );
+  const szene = await createSzene1(document.getElementById('szene-1-canvas'), document.querySelector('.reveal .slides'));
 
-  // Schritt = Anzahl der gezeigten Fragmente. Schritt 0 ist die Office-Folie, Schritt 9 die Folie danach.
+  // Jede Folie mit data-akt gehört zu einem Akt der Szene. Schritt = Anzahl der gezeigten Fragmente.
+  // Szene 1 läuft über zwei Folien: Schritt 0 ist die Office-Folie, Schritt 9 die Folie danach.
   const sync = () => {
     const current = Reveal.getCurrentSlide();
-    if (current === slide) szene.setStep((Reveal.getIndices().f ?? -1) + 1);
-    else if (current === after) szene.setStep(9);
+    const { akt, schritt } = current.dataset;
+    if (!akt) szene.leave();
+    else szene.setStep(akt, schritt !== undefined ? Number(schritt) : (Reveal.getIndices().f ?? -1) + 1);
   };
   for (const event of ['slidechanged', 'fragmentshown', 'fragmenthidden']) Reveal.on(event, sync);
   sync();

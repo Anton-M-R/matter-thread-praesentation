@@ -118,27 +118,28 @@ function ribbon(shared, kind, length) {
   };
 }
 
-function label(shared, name, position, size) {
+// size: Breite in Metern. width: Breite der Zeichenfläche, 512 reicht für ein kurzes Wort.
+export function label(shared, name, position, size, width = 512) {
   const canvas = document.createElement('canvas');
-  canvas.width = 512;
+  canvas.width = width;
   canvas.height = 160;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff';
   ctx.beginPath();
-  ctx.roundRect(6, 6, 500, 148, 74);
+  ctx.roundRect(6, 6, width - 12, 148, 74);
   ctx.fill();
   ctx.fillStyle = '#1d1d1f';
   ctx.font = '700 96px Calibri, Carlito, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(name, 256, 86, 430);
+  ctx.fillText(name, width / 2, 86, width - 82);
   const map = new THREE.CanvasTexture(canvas);
   map.colorSpace = THREE.SRGBColorSpace;
   const material = new THREE.ShaderMaterial({
     transparent: true,
     depthTest: false,
     depthWrite: false,
-    uniforms: { ...shared, map: { value: map }, uSize: { value: new THREE.Vector2(size, size * 160 / 512) }, uAlpha: { value: 0 }, uBroken: { value: 0 } },
+    uniforms: { ...shared, map: { value: map }, uSize: { value: new THREE.Vector2(size, size * 160 / width) }, uAlpha: { value: 0 }, uBroken: { value: 0 } },
     vertexShader: /* glsl */ `
       uniform vec2 uSize;
       uniform float uAlpha;
@@ -268,6 +269,7 @@ export function createTraces(graphics, room, cameras, depth, resolution) {
     8: done([...alexaLamp, ...alexaFan, ...everything]),
   };
   schedule[9] = schedule[8]; // das eingefrorene Bild
+  schedule.lokal = done(path('wide', 'zelt', 1.5)); // am Ende des Vortrags: nur das Pilz-Zelt funkt noch über MQTT
 
   const damp = (value, target, rate, dt) => value + (target - value) * (1 - Math.exp(-rate * dt));
   return {

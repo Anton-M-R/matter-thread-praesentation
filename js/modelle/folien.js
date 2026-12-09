@@ -10,15 +10,6 @@ const folie = (id) => document.getElementById(id);
 const puls = (t, von, bis) => rampe(t, von, 0.12) * (1 - rampe(t, bis, 0.25));
 
 export function setupModelle(Reveal) {
-  // Wie reist eine Nachricht? Die Lampe geht an, wenn das Paket nach 7,6 s oben ankommt. Das zweite Toggle schaltet sie wieder aus.
-  createEbene(folie('reise'), Reveal, [
-    createHandy([30, 215, 220, 300], { yaw: 0.3 }),
-    createBirne([1040, 262, 200, 200], {
-      anker: 'lampe', neigung: 0,
-      licht: (f, tf) => (f === 0 ? rampe(tf, 7.6, 0.3) : f === 1 ? 1 - rampe(tf, 7.6, 0.3) : 0),
-    }),
-  ]);
-
   // Wie beschreibt Matter ein Gerät?
   createEbene(folie('datenmodell'), Reveal, [
     createLeiste([0, 300, 800, 300]),
@@ -39,17 +30,6 @@ export function setupModelle(Reveal) {
       led: (f, tf, t) => (f > 6 || (f === 6 && tf > 1.8) ? [1, 1] : [0, 0.55 + 0.45 * Math.sin(t * 5)]),
     }),
     createRouter([525, 502, 160, 140], { ab: 6 }),
-  ]);
-
-  // Ein Gerät, mehrere Systeme. Klick 4: Apple schaltet ein, Klick 6: Google schaltet aus.
-  // Das Licht geht an oder aus, wenn das Paket nach 1,3 s an der Lampe ankommt.
-  createEbene(folie('multi-admin'), Reveal, [
-    createHandy([50, 176, 300, 460], { anker: 'displayA', yaw: 0.32 }),
-    createHandy([930, 176, 300, 460], { anker: 'displayB', yaw: -0.32 }),
-    createBirne([490, 171, 300, 256], {
-      anker: 'lampe', neigung: 0, wiegen: 0.4, abstand: 25,
-      licht: (f, tf) => (f === 3 ? rampe(tf, 1.3, 0.3) : f === 4 ? 1 : f === 5 ? 1 - rampe(tf, 1.3, 0.3) : 0),
-    }),
   ]);
 
   // Wie reden Geräte miteinander? Taster und Controller erscheinen mit dem Mitschnitt.
@@ -81,15 +61,6 @@ export function setupModelle(Reveal) {
     createTaster([760, 462, 100, 85], { anker: 'e2' }),
     createSensor([922, 456, 96, 96], { anker: 'e3' }),
     createFenster([1080, 452, 100, 100], { anker: 'e4', led: wach }),
-  ]);
-
-  // Und die alten Geräte? Die Hue Bridge übersetzt Matter in Zigbee.
-  // Klick 2: Das Matter-Paket ist nach 1,3 s an der Bridge, das Zigbee-Paket nach 2,9 s an der Lampe.
-  createEbene(folie('bridges'), Reveal, [
-    createHandy([50, 176, 300, 460], { yaw: 0.32 }),
-    createBridge([515, 340, 300, 190], { blitz: (f, tf) => (f === 1 ? rampe(tf, 1.3, 0.2) * (1 - rampe(tf, 2.1, 0.4)) : 0) }),
-    createBirne([900, 170, 260, 200], { anker: 'birne1', abstand: 25, licht: (f, tf) => (f === 1 ? rampe(tf, 2.9, 0.3) : f > 1 ? 1 : 0) }),
-    createBirne([900, 400, 260, 200], { anker: 'birne2', abstand: 25, neigung: 0.25 }),
   ]);
 
   // ---------- Thread ----------
@@ -135,13 +106,6 @@ export function setupModelle(Reveal) {
     createStecker([880, 302, 120, 115], { anker: 'flur', led: (f, tf) => [1, f === 1 ? puls(tf, 0.9, 1.4) : 0] }),
     createBirne([1090, 300, 120, 120], { anker: 'lampeB', neigung: 0, abstand: 25, licht: (f, tf) => (f === 1 ? rampe(tf, 2.25, 0.3) : f > 1 ? 1 : 0) }),
     createStecker([985, 468, 120, 115], { anker: 'kueche', led: (f, tf) => [1, f === 1 ? puls(tf, 1.55, 2.05) : 0] }),
-  ]);
-
-  // Vom WLAN ins Thread-Netz. Klick 2: Das Paket ist nach 1,1 s am Border Router und nach 2,2 s an der Steckdose.
-  createEbene(folie('thread-border-router'), Reveal, [
-    createHandy([55, 170, 300, 410], { yaw: 0.32 }),
-    createRouter([520, 226, 240, 216], { ab: 0, aktiv: (f, tf) => (f === 1 ? puls(tf, 0.95, 1.5) : 0) }),
-    createStecker([925, 226, 300, 265], { led: (f, tf) => [1, f === 1 ? rampe(tf, 2.2, 0.3) : 0] }),
   ]);
 
   // ---------- Auflösung ----------
