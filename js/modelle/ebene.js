@@ -7,6 +7,8 @@
 //   data-anker-box="name" [data-rand="px"]            Element überdeckt die Umrandung eines Körpers
 //   data-von-anker / data-nach-anker (+ -versatz)     Start oder Ende von .pfeil, .linie und .paket
 //   data-ueber-anker (+ -versatz)                     Zwischenpunkt eines .paket.ueber: es fliegt darüber und bleibt am Ziel
+//   data-abstand="a[,b]"                              kürzt die Strecke am Start um a und am Ziel um b Pixel. So reicht
+//                                                     die Mitte zweier Modelle als Anker, die Linie endet an ihrem Rand.
 //   Ein Anker aus vier Ecken (Display) nimmt einen Punkt auf seiner Fläche: "display@u,v", 0,0 = oben links,
 //   1,1 = unten rechts. Werte außerhalb von 0 bis 1 liegen neben der Fläche, zum Beispiel am Rand des Handys.
 //   data-bildschirm="name"                            Element wird perspektivisch auf eine Fläche gelegt
@@ -97,12 +99,16 @@ export function createEbene(section, Reveal, modelle) {
         Object.assign(el.style, { left: `${x0 - r}px`, top: `${y0 - r}px`, width: `${x1 - x0 + 2 * r}px`, height: `${y1 - y0 + 2 * r}px` });
       }
       if (d.vonAnker || d.nachAnker) {
-        lege(
-          el,
-          d.vonAnker ? punkt(d.vonAnker, d.vonVersatz) : zahlen(d.von),
-          d.nachAnker ? punkt(d.nachAnker, d.nachVersatz) : zahlen(d.nach),
-          d.ueberAnker && punkt(d.ueberAnker, d.ueberVersatz),
-        );
+        let a = d.vonAnker ? punkt(d.vonAnker, d.vonVersatz) : zahlen(d.von);
+        let b = d.nachAnker ? punkt(d.nachAnker, d.nachVersatz) : zahlen(d.nach);
+        if (d.abstand) {
+          const [ra, rb = ra] = zahlen(d.abstand);
+          const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+          const e = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+          a = [a[0] + e[0] * ra, a[1] + e[1] * ra];
+          b = [b[0] - e[0] * rb, b[1] - e[1] * rb];
+        }
+        lege(el, a, b, d.ueberAnker && punkt(d.ueberAnker, d.ueberVersatz));
       }
       if (d.bildschirm) {
         const [m, ecken] = finde(d.bildschirm);

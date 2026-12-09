@@ -6,7 +6,7 @@
 //   anker: 'name'     Name, unter dem die Folie die Mitte des Modells findet (beim Handy: die vier Ecken des Displays)
 // Zustände (Licht an, Knopf gedrückt, LED) kommen als Funktionen (f, tf) => Wert aus folien.js.
 import * as THREE from 'three';
-import { rundesRechteck, kreis, platte, material, merkeFarben, setzeHelligkeit, rampe, studiolicht, mitSchatten, kontaktschatten } from './formen.js';
+import { rundesRechteck, kreis, platte, material, merkeFarben, setzeHelligkeit, rampe, glatt, studiolicht, mitSchatten, kontaktschatten } from './formen.js';
 import { schukoEinsatz, textur, qrTextur, verlaufTextur, RoundedBoxGeometry } from './teile.js';
 
 const null0 = () => 0;
@@ -458,5 +458,151 @@ export function createLaptop(rect, opts = {}) {
       gezeichnet = schluessel;
       zeichne(liste);
     }
+  });
+}
+
+// ---------- Kleiner Router mit zwei Antennen (ca. 12 × 8 × 2,8 cm) ----------
+// Weißes Gehäuse, vorn ein dunkles Band mit drei grünen LEDs, oben Lüftungsschlitze.
+// aktiv: (f, tf, t) => 0..1. Solange ein Paket durchläuft, flackern die beiden rechten LEDs.
+export function createRouter(rect, opts = {}) {
+  const m = rahmen(rect, 30, 33, 14, 3.4, 11);
+  const aktiv = opts.aktiv ?? null0;
+  const B = 12, T = 8, HOCH = 2.8, F = 0.5;
+  const weiss = material.kunststoff(0xf4f4f1);
+  const koerper = new THREE.Mesh(platte(rundesRechteck(B - 2 * F, T - 2 * F, 1.5 - F), HOCH, F, 8), weiss);
+  koerper.rotation.x = -Math.PI / 2;
+  const band = new THREE.Mesh(new THREE.ShapeGeometry(rundesRechteck(8.2, 0.95, 0.45), 16), material.glas(0x121316));
+  band.position.set(0, 0, T / 2 + 0.004);
+  const leds = [-3.2, -2.4, -1.6].map((x) => {
+    const l = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20), material.led(0x35d07f));
+    l.position.set(x, 0, T / 2 + 0.008);
+    return l;
+  });
+  m.wurzel.add(koerper, band, ...leds);
+  const schlitz = material.matt(0x8f8f8a);
+  for (let i = -4; i <= 4; i++) {
+    const s = new THREE.Mesh(new THREE.ShapeGeometry(rundesRechteck(0.9, 0.13, 0.065), 6), schlitz);
+    s.rotation.x = -Math.PI / 2;
+    s.rotation.z = Math.PI / 2;
+    s.position.set(i * 0.42, HOCH / 2 + 0.004, -1.6);
+    m.wurzel.add(s);
+  }
+  // Antennen: Gelenk hinten am Gehäuse, darauf ein flacher Stab, leicht nach außen geneigt
+  for (const seite of [-1, 1]) {
+    const gelenk = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1.5, 24), weiss);
+    gelenk.rotation.z = Math.PI / 2;
+    gelenk.position.set(seite * 4.3, 0.4, -T / 2 - 0.35);
+    const stab = new THREE.Mesh(new RoundedBoxGeometry(1.05, 8.6, 0.55, 4, 0.26), weiss);
+    stab.position.y = 4.3;
+    const arm = new THREE.Group();
+    arm.position.copy(gelenk.position);
+    arm.rotation.z = -seite * 0.2;
+    arm.add(stab);
+    m.wurzel.add(gelenk, arm);
+  }
+  const schatten = kontaktschatten(19, 14, 0.32);
+  schatten.position.y = -HOCH / 2 + 0.01;
+  m.wurzel.add(schatten);
+  return verhalten(m, { yaw: -0.5, wiegen: 0.08, anker: 'router', ...opts }, (f, tf, t) => {
+    const a = aktiv(f, tf, t);
+    leds.forEach((l, i) => {
+      l.material.emissiveIntensity = i === 0 ? 2.4 : 1.1 + 2.6 * a * (0.5 + 0.5 * Math.sin(t * 34 + i * 2.2));
+    });
+  });
+}
+
+// ---------- Fenster mit Fensterkontakt ----------
+// Kunststofffenster mit einem Flügel, der sich nach innen dreht. Der Kontakt sitzt am Rahmen, sein Magnet am Flügel.
+// offen: (f, tf) => 0..1 dreht erst den Griff, dann den Flügel. led: (f, tf, t) => 0..1 ist die LED des Kontakts.
+export function createFenster(rect, opts = {}) {
+  const m = rahmen(rect, 26, opts.abstand ?? 172, 4, 0, 36);
+  const offen = opts.offen ?? null0;
+  const led = opts.led ?? null0;
+  const W = 46, H = 56, RB = 5, RT = 7; // Rahmen: außen, Breite und Tiefe der Profile
+  const FB = 5.6, FT = 6.4, UEBER = 1.5, VOR = 1.9; // Flügel: Profil, Überschlag auf den Rahmen, Vorsprung nach vorn
+  const weiss = material.kunststoff(0xf4f4f1);
+  const stab = (b, h, t, mat = weiss) => new THREE.Mesh(new RoundedBoxGeometry(b, h, t, 4, 0.5), mat);
+  const viereck = (gruppe, b, h, profil, tiefe) => {
+    for (const s of [-1, 1]) {
+      const quer = stab(b, profil, tiefe);
+      quer.position.y = s * (h - profil) / 2;
+      const hoch = stab(profil, h, tiefe);
+      hoch.position.x = s * (b - profil) / 2;
+      gruppe.add(quer, hoch);
+    }
+  };
+  viereck(m.wurzel, W, H, RB, RT);
+
+  // Flügel: dreht um die Bänder an der linken Kante
+  const fw = W - 2 * (RB - UEBER), fh = H - 2 * (RB - UEBER);
+  const zf = RT / 2 - FT / 2 + VOR; // Mitte des Flügels in z
+  const angel = new THREE.Group();
+  angel.position.set(-fw / 2, 0, zf + FT / 2);
+  const fluegel = new THREE.Group();
+  fluegel.position.set(fw / 2, 0, -FT / 2);
+  angel.add(fluegel);
+  m.wurzel.add(angel);
+  viereck(fluegel, fw, fh, FB, FT);
+  const gw = fw - 2 * FB + 0.6, gh = fh - 2 * FB + 0.6;
+  const dichtung = new THREE.Mesh(new THREE.PlaneGeometry(gw + 0.5, gh + 0.5), material.matt(0x55595c));
+  dichtung.position.z = -0.4;
+  // Glas: heller Himmel, oben kräftiger, mit einem schrägen Glanzstreifen
+  const glas = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), new THREE.MeshPhysicalMaterial({
+    roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03,
+    map: textur(256, 256, (g) => {
+      const v = g.createLinearGradient(0, 0, 0, 256);
+      v.addColorStop(0, '#b9d3ee');
+      v.addColorStop(1, '#e3eef9');
+      g.fillStyle = v;
+      g.fillRect(0, 0, 256, 256);
+      const s = g.createLinearGradient(40, 0, 200, 256);
+      s.addColorStop(0.3, 'rgba(255,255,255,0)');
+      s.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+      s.addColorStop(0.52, 'rgba(255,255,255,0.1)');
+      s.addColorStop(0.6, 'rgba(255,255,255,0.4)');
+      s.addColorStop(0.7, 'rgba(255,255,255,0)');
+      g.fillStyle = s;
+      g.fillRect(0, 0, 256, 256);
+    }),
+  }));
+  glas.position.z = -0.35;
+  fluegel.add(dichtung, glas);
+  // Griff rechts am Flügel: zu = nach unten, offen = waagerecht
+  const alu = material.metall(0xc4c6c9, 0.34);
+  const rosette = new THREE.Mesh(new RoundedBoxGeometry(2.7, 6.8, 1.0, 4, 0.45), alu);
+  rosette.position.set(fw / 2 - FB / 2, 0, FT / 2 + 0.4);
+  const griff = new THREE.Group();
+  griff.position.set(fw / 2 - FB / 2, 0, FT / 2 + 0.9);
+  const hals = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.6, 24), alu);
+  hals.rotation.x = Math.PI / 2;
+  hals.position.z = 1.2;
+  const hebel = new THREE.Mesh(new RoundedBoxGeometry(2.0, 11.5, 1.5, 4, 0.7), alu);
+  hebel.position.set(0, -4.6, 2.9);
+  griff.add(hals, hebel);
+  fluegel.add(rosette, griff);
+  // Bänder links
+  for (const y of [-fh / 2 + 7, fh / 2 - 7]) {
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 6, 20), alu);
+    band.position.set(-fw / 2 - 0.5, y, zf + FT / 2 - 0.2);
+    m.wurzel.add(band);
+  }
+
+  // Fensterkontakt: Sender am Rahmen, Magnet am Flügel, beide auf gleicher Höhe
+  const ky = 10.5;
+  const kx = W / 2 - (RB - UEBER) / 2 - 0.15;
+  const sender = new THREE.Mesh(new RoundedBoxGeometry(3.0, 7.6, 2.6, 4, 0.7), material.kunststoff(0xfafaf8));
+  sender.position.set(kx, ky, RT / 2 + 1.3);
+  const lampe = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), material.led(0x35d07f));
+  lampe.position.set(kx, ky + 2.3, RT / 2 + 2.61);
+  const magnet = new THREE.Mesh(new RoundedBoxGeometry(1.7, 5.2, 1.3, 4, 0.5), material.kunststoff(0xfafaf8));
+  magnet.position.set(fw / 2 - 1.15, ky, FT / 2 + 0.65);
+  m.wurzel.add(sender, lampe);
+  fluegel.add(magnet);
+  m.anker = { kontakt: new THREE.Vector3(kx, ky, RT / 2 + 2.6) };
+  return verhalten(m, { yaw: -0.5, pitch: 0.04, wiegen: 0.03, anker: 'fenster', ...opts }, (f, tf, t) => {
+    const o = offen(f, tf);
+    griff.rotation.z = -(Math.PI / 2) * Math.min(o / 0.3, 1);
+    angel.rotation.y = -0.46 * glatt(Math.max((o - 0.3) / 0.7, 0));
+    lampe.material.emissiveIntensity = 5 * led(f, tf, t);
   });
 }

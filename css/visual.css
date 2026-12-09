@@ -415,6 +415,9 @@
   transform: scaleX(.4);
   transition-delay: 1.1s;
 }
+/* Folie "Der Fensterkontakt funkt nur kurz": die Spur von Funk aus und Funk an, sie wischt von links nach rechts ein */
+#thread-batterie .spur { position: absolute; overflow: visible; }
+#thread-batterie .spur path { fill: none; stroke: #70AD47; stroke-width: 3; stroke-linejoin: round; }
 /* Kleines rundes Paket für kurze Wege */
 .reveal section.office .paket.kugel { width: 16px; height: 16px; padding: 0; border-radius: 50%; box-sizing: border-box; }
 

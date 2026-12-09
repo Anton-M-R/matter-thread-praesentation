@@ -41,12 +41,6 @@
         <rect x="10" y="10" width="80" height="80" rx="24" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="4"/>
         <circle cx="50" cy="50" r="16" fill="none" stroke="var(--f,#4472C4)" stroke-width="7"/>
       </symbol>
-      <symbol id="i-fensterkontakt" viewBox="0 0 100 100">
-        <rect x="12" y="12" width="72" height="77" fill="#DEEBF7" stroke="#2F528F" stroke-width="4"/>
-        <path d="M47 13v74M14 51h68" stroke="#4472C4" stroke-width="4"/>
-        <rect x="70" y="39" width="9" height="24" rx="3" fill="#4472C4"/>
-        <rect x="81" y="42" width="7" height="18" rx="2" fill="#203864"/>
-      </symbol>
       <symbol id="i-taster" viewBox="0 0 100 100">
         <rect x="12" y="12" width="76" height="76" rx="16" fill="var(--w,#fff)" stroke="var(--s,#2F528F)" stroke-width="4"/>
         <circle cx="50" cy="50" r="22" fill="var(--f,#4472C4)" stroke="var(--s,#2F528F)" stroke-width="3"/>
@@ -256,20 +250,27 @@
 
       <section id="thread-funknetz" class="office">
         <h2>Wie erreicht das Handy die Steckdose?</h2>
+        <!-- Handy und Steckdose sind 3D-Modelle. Die Nachricht verlässt das Handy an seiner Kante. Der Weg zur Steckdose ist noch offen. -->
         <div class="bildschirm b3d" data-bildschirm="display" style="width:220px;height:485px">
           <div class="kopf">Zuhause</div>
           <div class="kachel" style="top:90px"><div class="k-zeile"><svg class="mini"><use href="#i-steckdose"/></svg>Steckdose<span class="schalter"></span></div></div>
-          <div class="kachel fragment" data-fragment-index="0" style="top:90px"><div class="k-zeile"><svg class="mini"><use href="#i-steckdose"/></svg>Steckdose<span class="schalter ein"></span></div></div>
+          <div class="kachel fragment" data-fragment-index="0" style="top:90px;--verzug:0.2s"><div class="k-zeile"><svg class="mini"><use href="#i-steckdose"/></svg>Steckdose<span class="schalter ein"></span></div></div>
         </div>
-        <div class="text mitte" style="left:65px;top:585px;width:280px">Handy im WLAN</div>
-        <div class="text mitte" style="left:925px;top:505px;width:300px">Thread-Steckdose</div>
-        <i class="linie grau gestrichelt fragment" data-fragment-index="0" data-von-anker="display@1.02,0.42" data-nach-anker="steckerLinks"></i>
-        <div class="clusterkarte fragment zoom" data-fragment-index="0" style="left:465px;top:282px;width:350px">
+        <div class="text mitte" data-anker="display@0.5,1" data-versatz="0,38" style="width:280px">Handy im WLAN</div>
+        <div class="text mitte" data-anker="steckerUnten" data-versatz="36,58" style="width:300px">Thread-Steckdose</div>
+
+        <!-- Klick 1: Tippen auf den Schalter. Das Paket fliegt los, aus ihm klappt die Nachricht auf. -->
+        <div class="punkt-anker" data-anker="display@0.83,0.24"><div class="welle fragment" data-fragment-index="0" style="left:0;top:0;--d:96px;--dauer:0.7s"></div></div>
+        <i class="linie grau gestrichelt fragment" data-fragment-index="0" style="--verzug:0.5s" data-von-anker="display@1.02,0.42" data-nach-anker="steckerLinks"><span class="schild" style="--bei:83%;color:#7F7F7F;font-size:34px;font-weight:700">?</span></i>
+        <div class="paket fragment" data-fragment-index="0" style="--verzug:0.5s;--dauer:1.1s" data-von-anker="display@1.02,0.42" data-nach="640,354">Ein</div>
+        <div class="clusterkarte fragment zoom" data-fragment-index="0" style="left:465px;top:282px;width:350px;--verzug:1.5s">
           <div class="ck-kopf">Nachricht an die Steckdose</div>
           <div class="ck-zeile"><span class="ck-art">Matter</span>Ein</div>
           <div class="ck-zeile fragment" data-fragment-index="1"><span class="ck-art">IPv6-Ziel</span>Adresse der Steckdose</div>
         </div>
-        <div class="paket fragment" data-fragment-index="0" data-von-anker="display@1.02,0.42" data-nach="465,354">Ein</div>
+
+        <!-- Klick 2: Die Steckdose funkt mit Thread -->
+        <div class="punkt-anker fragment" data-fragment-index="1" data-anker="stecker"><div class="welle immer" style="left:0;top:0;--d:330px;--c:#70AD47;--verzug:0s"></div><div class="welle immer" style="left:0;top:0;--d:330px;--c:#70AD47;--verzug:0.8s"></div><div class="welle immer" style="left:0;top:0;--d:330px;--c:#70AD47;--verzug:1.6s"></div></div>
         <aside class="notes">
           <p>Start (1 Minute): „Die Steckdose aus dem Laden hängt jetzt zuhause und ist eingerichtet. Wie das geht, kommt später. Ich tippe auf Ein. Das Handy ist im WLAN, die Steckdose funkt mit Thread. Wie kommt der Befehl zu ihr?“</p>
           <p>Klick 1: „Den Inhalt kennt ihr von eben. Matter legt fest, was Ein bedeutet. Die gestrichelte Linie steht für den Weg, den wir jetzt untersuchen.“</p>
@@ -279,33 +280,42 @@
 
       <section id="thread-batterie" class="office">
         <h2>Der Fensterkontakt funkt nur kurz</h2>
-        <svg class="icon" style="left:155px;top:195px;width:225px;height:225px"><use href="#i-fensterkontakt"/></svg>
-        <div class="text mitte" style="left:115px;top:431px;width:305px">Fensterkontakt mit Batterie</div>
-        <svg class="icon" style="left:893px;top:215px;width:190px;height:190px"><use href="#i-router"/></svg>
-        <div class="text mitte" style="left:858px;top:431px;width:260px">Thread-Router</div>
-        <i class="linie gruen fragment" data-fragment-index="0" data-von="367,310" data-nach="897,310"></i>
-        <div class="paket gruen fragment" data-fragment-index="0" data-von="366,310" data-nach="902,310" style="--dauer:1.1s;--verzug:0.35s">Fenster offen</div>
+        <!-- Fenster und Router sind 3D-Modelle. Der Kontakt sitzt rechts am Rahmen, alles Funken hängt an ihm (Anker "kontakt"). -->
+        <div class="text mitte" data-anker="fenster" data-versatz="0,136" style="width:330px">Fensterkontakt mit Batterie<span class="batterie" style="position:relative;display:inline-block;vertical-align:-2px;margin-left:10px"><b></b></span></div>
+        <div class="text mitte" data-anker="router" data-versatz="0,96" style="width:260px">Thread-Router</div>
+
+        <!-- Der Kontakt schläft: vor Klick 1, nach dem Senden und nach dem Abholen -->
+        <div class="fragment fade-out" data-fragment-index="0"><span class="schlaf" data-anker="kontakt" data-versatz="34,-26">zZ</span></div>
+        <div class="fragment fade-out" data-fragment-index="1"><div class="fragment" data-fragment-index="0" style="--verzug:2.2s"><span class="schlaf" data-anker="kontakt" data-versatz="34,-26">zZ</span></div></div>
+        <div class="fragment" data-fragment-index="1" style="--verzug:1.9s"><span class="schlaf" data-anker="kontakt" data-versatz="34,-26">zZ</span></div>
+
+        <!-- Klick 1: Das Fenster geht auf. Der Kontakt wacht auf und sendet. Danach kommt beim Router eine Nachricht für ihn an und bleibt liegen. -->
+        <div class="punkt-anker" data-anker="kontakt">
+          <div class="welle fragment" data-fragment-index="0" style="left:0;top:0;--d:150px;--c:#70AD47;--dauer:0.7s;--verzug:0.95s"></div>
+          <div class="welle fragment" data-fragment-index="1" style="left:0;top:0;--d:150px;--c:#70AD47;--dauer:0.7s;--verzug:0.15s"></div>
+        </div>
+        <i class="linie gruen fragment" data-fragment-index="0" style="--verzug:0.95s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,96"></i>
+        <div class="paket gruen fragment" data-fragment-index="0" style="--verzug:1.1s;--dauer:1.3s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,96">Fenster offen</div>
+        <div class="fragment fade-out" data-fragment-index="1" style="--verzug:0.6s">
+          <div class="paket bleibt fragment" data-fragment-index="0" style="--verzug:2.9s;--dauer:0.7s" data-von-anker="router" data-von-versatz="230,-112" data-nach-anker="router" data-nach-versatz="0,-112">Nachricht</div>
+          <div class="text mitte grau fragment" data-fragment-index="0" data-anker="router" data-versatz="0,-142" style="width:200px;font-size:18px;--verzug:3.6s">wartet</div>
+        </div>
+
+        <!-- Klick 2: Der Kontakt wacht kurz auf, fragt nach und bekommt die Nachricht -->
+        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:0.15s;--dauer:0.55s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,96">Anfrage</div>
+        <div class="paket fragment" data-fragment-index="1" style="--verzug:0.7s;--dauer:0.6s" data-von-anker="router" data-nach-anker="kontakt" data-abstand="96,22">Nachricht</div>
+
+        <!-- Die Spur zeichnet sich mit, während oben gefunkt wird -->
         <div class="fragment" data-fragment-index="0">
-          <i class="linie grau" data-von="200,554" data-nach="590,554"></i>
-          <i class="linie gruen" data-von="590,515" data-nach="656,515"></i>
-          <i class="linie gruen" data-von="590,554" data-nach="590,515"></i>
-          <i class="linie gruen" data-von="656,515" data-nach="656,554"></i>
-          <i class="linie grau" data-von="656,554" data-nach="856,554"></i>
-          <i class="linie gruen" data-von="856,554" data-nach="856,515"></i>
-          <i class="linie gruen" data-von="856,515" data-nach="894,515"></i>
-          <i class="linie gruen" data-von="894,515" data-nach="894,554"></i>
-          <i class="linie grau" data-von="894,554" data-nach="1080,554"></i>
-          <div class="text mitte" style="left:790px;top:481px;width:170px">fragt nach</div>
-          <div class="text rechts" style="left:75px;top:502px;width:110px">Funk an</div>
-          <div class="text rechts" style="left:75px;top:541px;width:110px">Funk aus</div>
-          <div class="text mitte" style="left:540px;top:481px;width:166px">sendet</div>
-          <div class="text rechts" style="left:980px;top:561px;width:100px">Zeit →</div>
+          <i class="linie grau" style="opacity:.35" data-von="200,562" data-nach="1080,562"></i>
+          <div class="text rechts" style="left:75px;top:514px;width:110px">Funk an</div>
+          <div class="text rechts" style="left:75px;top:550px;width:110px">Funk aus</div>
+          <div class="text rechts" style="left:980px;top:570px;width:100px">Zeit →</div>
         </div>
-        <div class="fragment fade-out" data-fragment-index="1">
-          <div class="text mitte fragment" data-fragment-index="0" style="left:745px;top:206px;width:210px;--verzug:1.5s">Nachricht wartet</div>
-        </div>
-        <div class="paket fragment" data-fragment-index="1" data-von="366,310" data-nach="902,310" style="--dauer:1s">Anfrage</div>
-        <div class="paket gruen fragment" data-fragment-index="1" data-von="902,310" data-nach="366,310" style="--dauer:1s;--verzug:1s">Nachricht</div>
+        <svg class="spur fragment wisch" data-fragment-index="0" viewBox="200 500 500 70" style="left:200px;top:500px;width:500px;height:70px;transition-duration:3s"><path d="M200 562H364V526H477V562H700"/></svg>
+        <svg class="spur fragment wisch" data-fragment-index="1" viewBox="700 500 380 70" style="left:700px;top:500px;width:380px;height:70px;transition-duration:3s"><path d="M700 562H720V526H873V562H1080"/></svg>
+        <div class="text mitte fragment" data-fragment-index="0" style="left:340px;top:492px;width:160px;--verzug:1s">sendet</div>
+        <div class="text mitte fragment" data-fragment-index="1" style="left:716px;top:492px;width:160px;--verzug:0.3s">fragt nach</div>
         <div class="text mitte fragment" data-fragment-index="2" style="left:310px;top:620px;width:660px">Thread-Funk · IEEE 802.15.4 · 2,4 GHz</div>
         <aside class="notes">
           <p>Start (2 Minuten): „Denkt an einen batteriebetriebenen Fensterkontakt. Welche Information braucht die Heizungssteuerung von ihm?“ Kurz Antworten sammeln.</p>
@@ -317,37 +327,44 @@
 
       <section id="thread-mesh" class="office">
         <h2>Ein zweiter Funkweg durch die Küche</h2>
-        <svg aria-hidden="true" viewBox="0 0 1160 454" style="position:absolute;left:60px;top:170px;width:1160px;height:454px">
+        <!-- Der Grundriss ist gezeichnet und liegt unter den 3D-Modellen (z-index). Jede Funkstrecke läuft von Gerät zu Gerät und endet an deren Rand. -->
+        <svg aria-hidden="true" viewBox="0 0 1160 454" style="position:absolute;z-index:-1;left:60px;top:170px;width:1160px;height:454px">
           <path d="M2 2 H1158 V270 H980 V452 H410 V270 H2 Z" fill="#F8FAFC" stroke="#D7DEE5" stroke-width="2"/>
-          <path d="M305 2 V99 M305 178 V270 M720 2 V99 M720 178 V270 M410 270 H592 M654 270 H820 M882 270 H980" fill="none" stroke="#D7DEE5" stroke-width="2"/>
+          <path d="M305 2 V84 M305 164 V270 M720 2 V84 M720 164 V270 M410 270 H612 M682 270 H750 M830 270 H980" fill="none" stroke="#D7DEE5" stroke-width="2"/>
           <g fill="#596B7D" font-family="Carlito, sans-serif" font-size="19" font-weight="bold">
             <text x="332" y="36">Flur</text>
             <text x="747" y="36">Wohnzimmer</text>
             <text x="435" y="308">Küche</text>
           </g>
         </svg>
-        <i class="linie grau" style="opacity:.32" data-von="605,330" data-nach="775,485"></i>
-        <i class="linie grau" style="opacity:.32" data-von="775,485" data-nach="985,330"></i>
-        <i class="linie" data-von="225,310" data-nach="525,310"></i>
-        <i class="linie grau" style="opacity:.25" data-von="605,310" data-nach="965,310"></i>
-        <div class="fragment fade-out" data-fragment-index="1"><i class="linie" data-von="605,310" data-nach="965,310"></i></div>
-        <i class="linie gruen fragment" data-fragment-index="1" data-von="605,330" data-nach="775,485"></i>
-        <i class="linie gruen fragment" data-fragment-index="1" data-von="775,485" data-nach="985,330"></i>
-        <svg class="icon" style="left:130px;top:250px;width:120px;height:120px"><use href="#i-fensterkontakt"/></svg>
-        <div class="text mitte" style="left:50px;top:374px;width:280px">Fensterkontakt</div>
-        <svg class="icon" style="left:505px;top:250px;width:120px;height:120px"><use href="#i-steckdose"/></svg>
-        <div class="text mitte" style="left:425px;top:374px;width:280px">Steckdose</div>
-        <svg class="icon" style="left:960px;top:250px;width:120px;height:120px"><use href="#i-router"/></svg>
-        <div class="text mitte" style="left:880px;top:374px;width:280px">Router</div>
-        <svg class="icon" style="left:716px;top:429px;width:120px;height:120px"><use href="#i-router"/></svg>
-        <div class="text mitte" style="left:640px;top:555px;width:264px">Router</div>
-        <div class="text mitte grau fragment" data-fragment-index="0" style="left:106px;top:402px;width:170px">Endgerät</div>
-        <div class="text mitte grau fragment" data-fragment-index="0" style="left:452px;top:402px;width:226px">Thread-Router</div>
-        <div class="text mitte fragment" data-fragment-index="1" style="left:745px;top:290px;width:80px;color:#C55A11;font-size:34px">×</div>
-        <div class="paket fragment" data-fragment-index="0" data-von="245,310" data-nach="536,310" style="--dauer:1.1s;--verzug:0s">offen</div>
-        <div class="paket fragment" data-fragment-index="0" data-von="536,310" data-nach="1010,310" style="--dauer:1.1s;--verzug:1.1s">offen</div>
-        <div class="paket gruen fragment" data-fragment-index="1" data-von="536,310" data-nach="775,485" style="--dauer:1.1s;--verzug:0.6s">offen</div>
-        <div class="paket gruen fragment" data-fragment-index="1" data-von="775,485" data-nach="1010,310" style="--dauer:1.1s;--verzug:1.7s">offen</div>
+        <i class="linie" data-von-anker="kontakt" data-nach-anker="flur" data-abstand="14,60"></i>
+        <i class="linie grau" style="opacity:.3" data-von-anker="flur" data-nach-anker="kueche" data-abstand="62,62"></i>
+        <i class="linie grau" style="opacity:.3" data-von-anker="kueche" data-nach-anker="router" data-abstand="62,78"></i>
+        <i class="linie grau" style="opacity:.3" data-von-anker="flur" data-nach-anker="router" data-abstand="60,78"></i>
+        <div class="fragment fade-out" data-fragment-index="1"><i class="linie" data-von-anker="flur" data-nach-anker="router" data-abstand="60,78"></i></div>
+        <i class="linie" style="background:none" data-von-anker="flur" data-nach-anker="router" data-abstand="60,78"><span class="schild fragment" data-fragment-index="1" style="color:#C55A11;font-size:38px;font-weight:700;padding:0 6px;line-height:.9">×</span></i>
+        <i class="linie gruen fragment" data-fragment-index="1" style="height:4px;margin-top:-2px;--verzug:0.3s" data-von-anker="flur" data-nach-anker="kueche" data-abstand="62,62"></i>
+        <i class="linie gruen fragment" data-fragment-index="1" style="height:4px;margin-top:-2px;--verzug:0.8s" data-von-anker="kueche" data-nach-anker="router" data-abstand="62,78"></i>
+
+        <div class="text mitte" data-anker="fenster" data-versatz="0,96" style="width:240px">Fensterkontakt</div>
+        <div class="text mitte" data-anker="flur" data-versatz="0,76" style="width:240px">Steckdose</div>
+        <div class="text mitte" data-anker="router" data-versatz="0,72" style="width:240px">Router</div>
+        <div class="text mitte" data-anker="kueche" data-versatz="0,76" style="width:240px">Router</div>
+        <div class="text mitte grau fragment" data-fragment-index="0" data-anker="fenster" data-versatz="0,121" style="width:240px">Endgerät</div>
+        <div class="text mitte grau fragment" data-fragment-index="0" data-anker="flur" data-versatz="0,102" style="width:240px">Thread-Router</div>
+
+        <!-- Klick 1: Das Fenster geht auf, die Meldung wandert über den Flur ins Wohnzimmer -->
+        <div class="punkt-anker" data-anker="kontakt">
+          <div class="welle fragment" data-fragment-index="0" style="left:0;top:0;--d:110px;--c:#4472C4;--dauer:0.7s;--verzug:0.9s"></div>
+          <div class="welle fragment" data-fragment-index="1" style="left:0;top:0;--d:110px;--c:#70AD47;--dauer:0.7s;--verzug:0.4s"></div>
+        </div>
+        <div class="paket fragment" data-fragment-index="0" style="--verzug:1s;--dauer:1s" data-von-anker="kontakt" data-nach-anker="flur" data-abstand="14,60">offen</div>
+        <div class="paket fragment" data-fragment-index="0" style="--verzug:2s;--dauer:1s" data-von-anker="flur" data-nach-anker="router" data-abstand="60,78">offen</div>
+
+        <!-- Klick 2: Die direkte Strecke fällt aus, die Meldung nimmt den Weg über die Küche -->
+        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:0.5s;--dauer:0.9s" data-von-anker="kontakt" data-nach-anker="flur" data-abstand="14,60">offen</div>
+        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:1.4s;--dauer:1s" data-von-anker="flur" data-nach-anker="kueche" data-abstand="62,62">offen</div>
+        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:2.4s;--dauer:1s" data-von-anker="kueche" data-nach-anker="router" data-abstand="62,78">offen</div>
         <aside class="notes">
           <p>Start (3 Minuten): „Vom Fenster reicht der Funk bis zur Steckdose im Flur. Die arbeitet als Thread-Router. Verfolgt die Meldung vom Fenster bis ins Wohnzimmer. Wie viele Funkstrecken sind das?“</p>
           <p>Klick 1: „Der Fensterkontakt ist ein Endgerät. Er hängt jeweils an einem Router und leitet keine fremden Pakete weiter. Sein Router bleibt empfangsbereit und hebt Nachrichten für ihn auf. Dauerhaft versorgte Geräte wie unsere Steckdose können diese Aufgabe übernehmen.“</p>
@@ -357,46 +374,42 @@
 
       <section id="thread-topologie" class="office">
         <h2>Stern und Mesh im Vergleich</h2>
-        <svg viewBox="0 0 1280 460" aria-label="Stern und Thread-Mesh mit je einem Schalter und einer Lampe" role="img" style="position:absolute;left:0;top:170px;width:1280px;height:460px">
-          <path d="M640 15 V430" stroke="#D7DEE5" stroke-width="2"/>
-          <g text-anchor="middle" fill="#263951" font-size="32" font-weight="bold">
-            <text x="330" y="46">Stern</text>
-            <text x="950" y="46">Thread-Mesh</text>
-          </g>
-          <g fill="none" stroke="#4472C4" stroke-width="3">
-            <path d="M130 182 H330"/>
-            <path d="M740 182 H940"/>
-            <path d="M330 182 V350 M330 182 H530 M940 182 H1150" stroke="#C9CDD2"/>
-            <path class="fragment fade-out" data-fragment-index="0" d="M330 182 H530 M940 182 H1150"/>
-            <path d="M940 182 L1045 350 L1150 182" stroke="#C9CDD2"/>
-          </g>
-          <path class="fragment" data-fragment-index="1" d="M940 182 L1045 350 L1150 182" fill="none" stroke="#70AD47" stroke-width="5"/>
-          <use href="#i-taster" x="90" y="142" width="80" height="80"/>
-          <use href="#i-router" x="285" y="137" width="90" height="90"/>
-          <use href="#i-gluehbirne" x="490" y="142" width="80" height="80"/>
-          <use href="#i-fensterkontakt" x="297" y="317" width="66" height="66"/>
-          <use href="#i-taster" x="700" y="142" width="80" height="80"/>
-          <use href="#i-router" x="895" y="137" width="90" height="90"/>
-          <use href="#i-gluehbirne" x="1110" y="142" width="80" height="80"/>
-          <use class="fragment" data-fragment-index="1" href="#i-gluehbirne" x="1110" y="142" width="80" height="80" style="--h:#FFD966;--verzug:1.9s"/>
-          <use href="#i-router" x="1005" y="310" width="80" height="80"/>
-          <g text-anchor="middle" fill="#263951" font-size="22">
-            <text x="130" y="125">Schalter</text><text x="330" y="125">Zentrale</text><text x="530" y="125">Lampe</text>
-            <text x="330" y="418">Fensterkontakt</text>
-            <text x="740" y="125">Schalter</text><text x="940" y="125">Router im Flur</text><text x="1150" y="125">Lampe</text>
-            <text x="1045" y="418">Router in der Küche</text>
-          </g>
-          <g class="fragment" data-fragment-index="0" stroke="#C55A11" stroke-width="4">
-            <circle cx="430" cy="182" r="16" fill="white" stroke="none"/>
-            <circle cx="1045" cy="182" r="16" fill="white" stroke="none"/>
-            <path d="M421 173 l18 18 m0 -18 l-18 18 M1036 173 l18 18 m0 -18 l-18 18"/>
-          </g>
-        </svg>
-        <div class="paket fragment" data-fragment-index="1" data-von="130,352" data-nach="330,352" style="--dauer:.65s;--verzug:0s">Ein</div>
-        <div class="paket fragment" data-fragment-index="1" data-von="330,352" data-nach="418,352" style="--dauer:.65s;--verzug:0.65s">Ein</div>
-        <div class="paket fragment" data-fragment-index="1" data-von="740,352" data-nach="940,352" style="--dauer:.65s;--verzug:0s">Ein</div>
-        <div class="paket gruen fragment" data-fragment-index="1" data-von="940,352" data-nach="1045,520" style="--dauer:.65s;--verzug:0.65s">Ein</div>
-        <div class="paket gruen fragment" data-fragment-index="1" data-von="1045,520" data-nach="1150,352" style="--dauer:.65s;--verzug:1.3s">Ein</div>
+        <!-- Alle Geräte sind 3D-Modelle. Links läuft alles über die Zentrale, rechts reichen die Steckdosen Pakete weiter. -->
+        <div class="text gross mitte" style="left:180px;top:188px;width:300px;color:#263951"><b>Stern</b></div>
+        <div class="text gross mitte" style="left:795px;top:188px;width:300px;color:#263951"><b>Thread-Mesh</b></div>
+        <i class="linie grau" style="opacity:.35" data-von="640,186" data-nach="640,620"></i>
+
+        <!-- Stern -->
+        <i class="linie" data-von-anker="tasterA" data-nach-anker="zentrale" data-abstand="46,66"></i>
+        <i class="linie grau" style="opacity:.4" data-von-anker="zentrale" data-nach-anker="fensterA" data-abstand="46,50"></i>
+        <i class="linie grau" style="opacity:.4" data-von-anker="zentrale" data-nach-anker="lampeA" data-abstand="66,40"></i>
+        <div class="fragment fade-out" data-fragment-index="0"><i class="linie" data-von-anker="zentrale" data-nach-anker="lampeA" data-abstand="66,40"></i></div>
+        <i class="linie" style="background:none" data-von-anker="zentrale" data-nach-anker="lampeA" data-abstand="66,40"><span class="schild fragment" data-fragment-index="0" style="color:#C55A11;font-size:36px;font-weight:700;padding:0 6px;line-height:.9">×</span></i>
+        <div class="text mitte" data-anker="tasterA" data-versatz="0,-84" style="width:160px">Schalter</div>
+        <div class="text mitte" data-anker="zentrale" data-versatz="0,-81" style="width:160px">Zentrale</div>
+        <div class="text mitte" data-anker="lampeA" data-versatz="0,-82" style="width:160px">Lampe</div>
+        <div class="text mitte" data-anker="fensterA" data-versatz="0,66" style="width:200px">Fensterkontakt</div>
+
+        <!-- Thread-Mesh -->
+        <i class="linie" data-von-anker="tasterB" data-nach-anker="flur" data-abstand="46,54"></i>
+        <i class="linie grau" style="opacity:.4" data-von-anker="flur" data-nach-anker="kueche" data-abstand="54,54"></i>
+        <i class="linie grau" style="opacity:.4" data-von-anker="kueche" data-nach-anker="lampeB" data-abstand="54,46"></i>
+        <i class="linie grau" style="opacity:.4" data-von-anker="flur" data-nach-anker="lampeB" data-abstand="54,40"></i>
+        <div class="fragment fade-out" data-fragment-index="0"><i class="linie" data-von-anker="flur" data-nach-anker="lampeB" data-abstand="54,40"></i></div>
+        <i class="linie" style="background:none" data-von-anker="flur" data-nach-anker="lampeB" data-abstand="54,40"><span class="schild fragment" data-fragment-index="0" style="color:#C55A11;font-size:36px;font-weight:700;padding:0 6px;line-height:.9">×</span></i>
+        <i class="linie gruen fragment" data-fragment-index="1" style="height:4px;margin-top:-2px;--verzug:0.5s" data-von-anker="flur" data-nach-anker="kueche" data-abstand="54,54"></i>
+        <i class="linie gruen fragment" data-fragment-index="1" style="height:4px;margin-top:-2px;--verzug:1s" data-von-anker="kueche" data-nach-anker="lampeB" data-abstand="54,46"></i>
+        <div class="text mitte" data-anker="tasterB" data-versatz="0,-84" style="width:160px">Schalter</div>
+        <div class="text mitte" data-anker="flur" data-versatz="0,-81" style="width:200px">Router im Flur</div>
+        <div class="text mitte" data-anker="lampeB" data-versatz="0,-82" style="width:160px">Lampe</div>
+        <div class="text mitte" data-anker="kueche" data-versatz="0,72" style="width:240px">Router in der Küche</div>
+
+        <!-- Klick 2: Beide Schalter werden gedrückt. Links endet der Befehl an der Lücke, rechts kommt er über die Küche an. -->
+        <div class="paket fragment" data-fragment-index="1" style="--verzug:0.3s;--dauer:0.65s" data-von-anker="tasterA" data-nach-anker="zentrale" data-abstand="46,66">Ein</div>
+        <div class="paket fragment" data-fragment-index="1" style="--verzug:0.95s;--dauer:0.65s" data-von-anker="zentrale" data-nach-anker="lampeA" data-abstand="66,120">Ein</div>
+        <div class="paket fragment" data-fragment-index="1" style="--verzug:0.3s;--dauer:0.65s" data-von-anker="tasterB" data-nach-anker="flur" data-abstand="46,54">Ein</div>
+        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:0.95s;--dauer:0.65s" data-von-anker="flur" data-nach-anker="kueche" data-abstand="54,54">Ein</div>
+        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:1.6s;--dauer:0.65s" data-von-anker="kueche" data-nach-anker="lampeB" data-abstand="54,46">Ein</div>
         <aside class="notes">
           <p>Start (30 Sekunden): „Links funken alle Geräte über die Zentrale. Rechts kennt ihr den Weg vom Flur über die Küche schon.“</p>
           <p>Klick 1: „Auf beiden Seiten fällt die direkte Funkverbindung zur Lampe aus. Ich drücke beide Schalter. Welche Lampe geht noch an?“ Kurz Antworten sammeln.</p>
@@ -406,27 +419,30 @@
 
       <section id="thread-border-router" class="office">
         <h2>Vom WLAN ins Thread-Netz</h2>
+        <!-- Handy, Border Router und Steckdose sind 3D-Modelle. Links vom Router läuft WLAN, rechts Thread. -->
         <div class="bildschirm b3d" data-bildschirm="display" style="width:220px;height:485px">
           <div class="kopf">Zuhause</div>
           <div class="kachel" style="top:90px"><div class="k-zeile"><svg class="mini"><use href="#i-steckdose"/></svg>Steckdose<span class="schalter"></span></div></div>
           <div class="kachel fragment" data-fragment-index="1" style="top:90px"><div class="k-zeile"><svg class="mini"><use href="#i-steckdose"/></svg>Steckdose<span class="schalter ein"></span></div></div>
         </div>
-        <div class="text mitte" style="left:65px;top:585px;width:280px">Handy im WLAN</div>
-        <div class="text mitte" style="left:925px;top:505px;width:300px">Thread-Steckdose</div>
-        <div class="fragment zoom" data-fragment-index="0">
-          <svg class="icon" style="left:555px;top:271px;width:170px;height:170px"><use href="#i-router"/></svg>
-          <div class="text mitte" style="left:500px;top:448px;width:280px">Thread Border Router</div>
-        </div>
+        <div class="text mitte" data-anker="display@0.5,1" data-versatz="0,38" style="width:280px">Handy im WLAN</div>
+        <div class="text mitte" data-anker="steckerUnten" data-versatz="36,58" style="width:300px">Thread-Steckdose</div>
+
+        <!-- Klick 1: Der Border Router erscheint und verbindet beide Netze -->
+        <div class="text mitte fragment" data-fragment-index="0" data-anker="router" data-versatz="0,90" style="width:280px;--verzug:0.3s">Thread Border Router</div>
+        <i class="linie strasse fragment" data-fragment-index="0" style="height:4px;margin-top:-2px;--verzug:0.5s" data-von-anker="display@1.02,0.48" data-nach-anker="router" data-abstand="0,100"><span class="schild">WLAN</span></i>
+        <i class="linie gruen strasse fragment" data-fragment-index="0" style="height:4px;margin-top:-2px;--verzug:0.9s" data-von-anker="router" data-nach-anker="steckerLinks" data-abstand="100,0"><span class="schild">Thread</span></i>
         <div class="clusterkarte fragment" data-fragment-index="0" style="left:437px;top:492px;width:406px">
           <div class="ck-kopf">Nachricht an die Steckdose</div>
           <div class="ck-zeile" style="padding:5px 14px"><span class="ck-art">Matter</span>Ein</div>
           <div class="ck-zeile" style="padding:5px 14px"><span class="ck-art">IPv6-Ziel</span><span>Adresse der Steckdose<i class="adresslaenge" aria-hidden="true"></i></span></div>
           <div class="ck-zeile" style="padding:5px 14px"><span class="ck-art">Funknetz</span><span class="wert"><span>WLAN</span><span class="fragment" data-fragment-index="1" style="--verzug:1.1s">Thread · 6LoWPAN</span></span></div>
         </div>
-        <i class="linie strasse fragment" data-fragment-index="0" data-von-anker="display@1.02,0.48" data-nach="564,368"><span class="schild">WLAN</span></i>
-        <i class="linie gruen strasse fragment" data-fragment-index="0" data-von="715,368" data-nach-anker="steckerLinks"><span class="schild">Thread</span></i>
-        <div class="paket fragment" data-fragment-index="1" data-von-anker="display@1.02,0.48" data-nach="640,368" style="--dauer:1.1s">Ein</div>
-        <div class="paket fragment" data-fragment-index="1" data-von="640,368" data-nach-anker="steckerLinks" style="--dauer:1.1s;--verzug:1.1s">Ein</div>
+
+        <!-- Klick 2: Das Paket reist über WLAN zum Border Router und von dort über Thread zur Steckdose -->
+        <div class="punkt-anker" data-anker="display@0.83,0.24"><div class="welle fragment" data-fragment-index="1" style="left:0;top:0;--d:96px;--dauer:0.7s"></div></div>
+        <div class="paket fragment" data-fragment-index="1" style="--dauer:1.1s" data-von-anker="display@1.02,0.48" data-nach-anker="router" data-abstand="0,100">Ein</div>
+        <div class="paket gruen fragment" data-fragment-index="1" style="--dauer:1.1s;--verzug:1.1s" data-von-anker="router" data-nach-anker="steckerLinks" data-abstand="100,0">Ein</div>
         <aside class="notes">
           <p>Start (2 Minuten): „Zurück zum Klick auf dem Handy. Was fehlt zwischen den beiden Geräten?“</p>
           <p>Klick 1: „Der Thread Border Router hat Zugang zu beiden Netzen. Über das Heimnetz empfängt er das IPv6-Paket vom Handy. Auf der Thread-Seite kann er es direkt oder über weitere Router zustellen.“</p>

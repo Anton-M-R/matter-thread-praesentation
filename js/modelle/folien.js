@@ -2,10 +2,12 @@
 // Ausschnitte in Folienpixeln: [links, oben, Breite, Höhe]. f = Klick der Folie (-1 = noch keiner), tf = Sekunden seit dem Klick.
 import { createEbene } from './ebene.js';
 import { createLeiste } from './leiste.js';
-import { createHandy, createBirne, createTaster, createSensor, createStecker, createBridge, createLaptop } from './geraete.js';
+import { createHandy, createBirne, createTaster, createSensor, createStecker, createBridge, createLaptop, createRouter, createFenster } from './geraete.js';
 import { rampe } from './formen.js';
 
 const folie = (id) => document.getElementById(id);
+// Kurzes Aufleuchten zwischen zwei Zeitpunkten, zum Beispiel eine LED, solange ein Paket durchläuft
+const puls = (t, von, bis) => rampe(t, von, 0.12) * (1 - rampe(t, bis, 0.25));
 
 export function setupModelle(Reveal) {
   // Wie beschreibt Matter ein Gerät?
@@ -65,12 +67,55 @@ export function setupModelle(Reveal) {
     createBirne([900, 400, 260, 200], { anker: 'birne2', abstand: 25, neigung: 0.25 }),
   ]);
 
-  for (const id of ['thread-funknetz', 'thread-border-router']) {
-    createEbene(folie(id), Reveal, [
-      createHandy([55, 170, 300, 410], { yaw: 0.32 }),
-      createStecker([925, 226, 300, 265], {
-        led: (f, tf) => [1, id === 'thread-border-router' && f === 1 ? rampe(tf, 2.2, 0.3) : 0],
-      }),
-    ]);
-  }
+  // ---------- Thread ----------
+  // Wie erreicht das Handy die Steckdose? Die Steckdose bleibt aus, der Weg zu ihr ist noch offen.
+  createEbene(folie('thread-funknetz'), Reveal, [
+    createHandy([55, 170, 300, 410], { yaw: 0.32 }),
+    createStecker([925, 226, 300, 265]),
+  ]);
+
+  // Der Fensterkontakt funkt nur kurz. Klick 1: Fenster auf, der Kontakt sendet. Klick 2: er holt die wartende Nachricht ab.
+  // Die LED des Kontakts brennt genau so lange, wie die Spur unten auf "Funk an" steht.
+  createEbene(folie('thread-batterie'), Reveal, [
+    createFenster([80, 168, 340, 280], {
+      abstand: 160,
+      offen: (f, tf) => (f > 0 ? 1 : f === 0 ? Math.min(tf / 0.95, 1) : 0),
+      led: (f, tf) => (f === 0 ? puls(tf, 0.95, 1.6) : f === 1 ? puls(tf, 0.15, 1.3) : 0),
+    }),
+    createRouter([890, 226, 250, 200], {
+      aktiv: (f, tf) => (f === 0 ? puls(tf, 2.3, 2.9) : f === 1 ? puls(tf, 0.6, 1.3) : 0),
+    }),
+  ]);
+
+  // Ein zweiter Funkweg durch die Küche. Der Ring einer Steckdose blitzt, wenn sie ein Paket weiterreicht.
+  // Klick 1: Fenster → Flur → Wohnzimmer. Klick 2: Fenster → Flur → Küche → Wohnzimmer.
+  createEbene(folie('thread-mesh'), Reveal, [
+    createFenster([75, 192, 250, 225], {
+      offen: (f, tf) => (f > 0 ? 1 : f === 0 ? Math.min(tf / 0.9, 1) : 0),
+      led: (f, tf) => (f === 0 ? puls(tf, 0.9, 1.5) : f === 1 ? puls(tf, 0.4, 1.0) : 0),
+    }),
+    createStecker([497, 225, 136, 130], { anker: 'flur', led: (f, tf) => [1, f === 0 ? puls(tf, 1.9, 2.4) : f === 1 ? puls(tf, 1.3, 1.8) : 0] }),
+    createStecker([707, 440, 136, 130], { anker: 'kueche', led: (f, tf) => [1, f === 1 ? puls(tf, 2.3, 2.8) : 0] }),
+    createRouter([930, 191, 180, 150], { aktiv: (f, tf) => (f === 0 ? puls(tf, 2.9, 3.5) : f === 1 ? puls(tf, 3.3, 3.9) : 0) }),
+  ]);
+
+  // Stern und Mesh im Vergleich. Klick 2: beide Taster werden gedrückt, nur rechts geht die Lampe an (nach 2,25 s).
+  const druck = (f, tf) => (f === 1 && tf < 0.4 ? Math.sin((Math.PI * tf) / 0.4) : 0);
+  createEbene(folie('thread-topologie'), Reveal, [
+    createTaster([70, 312, 120, 100], { anker: 'tasterA', druck }),
+    createRouter([245, 262, 170, 145], { anker: 'zentrale', aktiv: (f, tf) => (f === 1 ? puls(tf, 0.9, 1.4) : 0) }),
+    createBirne([470, 300, 120, 120], { anker: 'lampeA', neigung: 0, abstand: 25 }),
+    createFenster([260, 462, 140, 130], { anker: 'fensterA' }),
+    createTaster([680, 312, 120, 100], { anker: 'tasterB', druck }),
+    createStecker([880, 302, 120, 115], { anker: 'flur', led: (f, tf) => [1, f === 1 ? puls(tf, 0.9, 1.4) : 0] }),
+    createBirne([1090, 300, 120, 120], { anker: 'lampeB', neigung: 0, abstand: 25, licht: (f, tf) => (f === 1 ? rampe(tf, 2.25, 0.3) : f > 1 ? 1 : 0) }),
+    createStecker([985, 468, 120, 115], { anker: 'kueche', led: (f, tf) => [1, f === 1 ? puls(tf, 1.55, 2.05) : 0] }),
+  ]);
+
+  // Vom WLAN ins Thread-Netz. Klick 2: Das Paket ist nach 1,1 s am Border Router und nach 2,2 s an der Steckdose.
+  createEbene(folie('thread-border-router'), Reveal, [
+    createHandy([55, 170, 300, 410], { yaw: 0.32 }),
+    createRouter([520, 226, 240, 216], { ab: 0, aktiv: (f, tf) => (f === 1 ? puls(tf, 0.95, 1.5) : 0) }),
+    createStecker([925, 226, 300, 265], { led: (f, tf) => [1, f === 1 ? rampe(tf, 2.2, 0.3) : 0] }),
+  ]);
 }
