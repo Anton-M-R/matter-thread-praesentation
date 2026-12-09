@@ -326,16 +326,16 @@
 .reveal .slides section#reise .reise.visible .b-ip { animation: band-ip 8s linear both; }
 .reveal .slides section#reise .reise.visible .b-funk { animation: band-funk 8s linear both; }
 @keyframes reise {
-  0% { opacity: 0; transform: translate(calc(208px - 50%), calc(285px - 50%)); }
-  4%, 7.5% { opacity: 1; transform: translate(calc(208px - 50%), calc(285px - 50%)); }
-  15%, 22.5% { transform: translate(calc(208px - 50%), calc(351px - 50%)); }
-  30%, 37.5% { transform: translate(calc(208px - 50%), calc(417px - 50%)); }
-  42.5% { transform: translate(calc(208px - 50%), calc(520px - 50%)); }
-  62.5% { transform: translate(calc(1072px - 50%), calc(520px - 50%)); }
-  67.5%, 73.75% { transform: translate(calc(1072px - 50%), calc(417px - 50%)); }
-  80%, 86.25% { transform: translate(calc(1072px - 50%), calc(351px - 50%)); }
-  91.25%, 95% { opacity: 1; transform: translate(calc(1072px - 50%), calc(285px - 50%)); }
-  100% { opacity: 0; transform: translate(calc(1072px - 50%), calc(285px - 50%)); }
+  0% { opacity: 0; transform: translate(calc(360px - 50%), calc(285px - 50%)); }
+  4%, 7.5% { opacity: 1; transform: translate(calc(360px - 50%), calc(285px - 50%)); }
+  15%, 22.5% { transform: translate(calc(360px - 50%), calc(351px - 50%)); }
+  30%, 37.5% { transform: translate(calc(360px - 50%), calc(417px - 50%)); }
+  42.5% { transform: translate(calc(360px - 50%), calc(520px - 50%)); }
+  62.5% { transform: translate(calc(920px - 50%), calc(520px - 50%)); }
+  67.5%, 73.75% { transform: translate(calc(920px - 50%), calc(417px - 50%)); }
+  80%, 86.25% { transform: translate(calc(920px - 50%), calc(351px - 50%)); }
+  91.25%, 95% { opacity: 1; transform: translate(calc(920px - 50%), calc(285px - 50%)); }
+  100% { opacity: 0; transform: translate(calc(920px - 50%), calc(285px - 50%)); }
 }
 @keyframes band-ip {
   0%, 16% { max-width: 0; padding-left: 0; padding-right: 0; }

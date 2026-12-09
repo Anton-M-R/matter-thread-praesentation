@@ -2,6 +2,10 @@
 // Eine WebGL-Fläche liegt hinter allen HTML-Elementen der Folie. Jedes Modell hat einen eigenen Ausschnitt
 // (rect in Folienpixeln), eine eigene Szene und eine eigene Kamera. Gezeichnet wird nur, solange die Folie sichtbar ist.
 //
+// Alle Folien teilen sich diese eine Fläche. Sie hängt immer in der Folie, die gerade gezeigt wird.
+// Ein Browser erlaubt nur etwa 16 WebGL-Flächen. Die Referentenansicht lädt das Deck noch zweimal,
+// mit einer Fläche je Folie gingen deshalb im Hauptfenster alle Modelle verloren.
+//
 // HTML-Elemente können an 3D-Punkten der Modelle hängen und folgen ihnen, wenn sich die Modelle bewegen:
 //   data-anker="name" [data-versatz="dx,dy"]          Mitte des Elements auf dem Punkt
 //   data-anker-box="name" [data-rand="px"]            Element überdeckt die Umrandung eines Körpers
@@ -21,11 +25,11 @@ const H = 720;
 
 const zahlen = (text) => (text ? text.split(',').map(Number) : [0, 0]);
 
-export function createEbene(section, Reveal, modelle) {
+let flaeche;
+function gemeinsameFlaeche(Reveal) {
+  if (flaeche) return flaeche;
   const canvas = document.createElement('canvas');
   canvas.className = 'modelle';
-  section.prepend(canvas);
-
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -33,19 +37,23 @@ export function createEbene(section, Reveal, modelle) {
   renderer.autoClear = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
-  const umgebung = studioUmgebung(renderer);
-  for (const m of modelle) {
-    m.scene.environment = umgebung;
-    m.camera.aspect = m.rect[2] / m.rect[3];
-    m.camera.updateProjectionMatrix();
-  }
-
   const groesse = () => {
     renderer.setPixelRatio(Math.min(Reveal.getScale() * devicePixelRatio, 3));
     renderer.setSize(W, H, false);
   };
   groesse();
   Reveal.on('resize', groesse);
+  flaeche = { canvas, renderer, umgebung: studioUmgebung(renderer) };
+  return flaeche;
+}
+
+export function createEbene(section, Reveal, modelle) {
+  const { canvas, renderer, umgebung } = gemeinsameFlaeche(Reveal);
+  for (const m of modelle) {
+    m.scene.environment = umgebung;
+    m.camera.aspect = m.rect[2] / m.rect[3];
+    m.camera.updateProjectionMatrix();
+  }
 
   // Punkt eines Modells in Folienpixel umrechnen
   const v = new THREE.Vector3();
@@ -129,6 +137,8 @@ export function createEbene(section, Reveal, modelle) {
     }
     if (Reveal.getCurrentSlide() === section && !laeuft) {
       laeuft = true;
+      section.prepend(canvas);
+      zeichne(performance.now()); // sofort, sonst steht für ein Bild noch die vorige Folie in der Fläche
       requestAnimationFrame(schleife);
     }
   };

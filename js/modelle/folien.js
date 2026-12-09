@@ -10,6 +10,15 @@ const folie = (id) => document.getElementById(id);
 const puls = (t, von, bis) => rampe(t, von, 0.12) * (1 - rampe(t, bis, 0.25));
 
 export function setupModelle(Reveal) {
+  // Wie reist eine Nachricht? Die Lampe geht an, wenn das Paket nach 7,6 s oben ankommt. Das zweite Toggle schaltet sie wieder aus.
+  createEbene(folie('reise'), Reveal, [
+    createHandy([30, 215, 220, 300], { yaw: 0.3 }),
+    createBirne([1040, 262, 200, 200], {
+      anker: 'lampe', neigung: 0,
+      licht: (f, tf) => (f === 0 ? rampe(tf, 7.6, 0.3) : f === 1 ? 1 - rampe(tf, 7.6, 0.3) : 0),
+    }),
+  ]);
+
   // Wie beschreibt Matter ein Gerät?
   createEbene(folie('datenmodell'), Reveal, [
     createLeiste([0, 300, 800, 300]),
@@ -29,6 +38,7 @@ export function setupModelle(Reveal) {
     createStecker([860, 304, 320, 290], {
       led: (f, tf, t) => (f > 6 || (f === 6 && tf > 1.8) ? [1, 1] : [0, 0.55 + 0.45 * Math.sin(t * 5)]),
     }),
+    createRouter([525, 502, 160, 140], { ab: 6 }),
   ]);
 
   // Ein Gerät, mehrere Systeme. Klick 4: Apple schaltet ein, Klick 6: Google schaltet aus.
@@ -56,6 +66,21 @@ export function setupModelle(Reveal) {
         ...(f > 1 ? [['#a0a0a0', 'Bericht ohne Inhalt: Abo lebt']] : []),
       ],
     }),
+  ]);
+
+  // Wie finden sich Geräte? Rechts das Thread-Netz: Border Router, drei Steckdosen als Router, vier schlafende Endgeräte.
+  // Klick 2: Der Ruf läuft durch das Mesh, die Ringe der Steckdosen blitzen, die Kontakte wachen auf.
+  // Klick 3 und 4: Die LEDs des Border Routers flackern, solange Pakete bei ihm ankommen.
+  const wach = (f, tf) => (f === 1 ? rampe(tf, 1, 0.3) : 0);
+  createEbene(folie('finden'), Reveal, [
+    createRouter([695, 160, 170, 135], { aktiv: (f, tf) => (f === 1 ? puls(tf, 0, 0.8) : f === 2 ? puls(tf, 1, 2.4) : f === 3 ? puls(tf, 1.1, 1.8) : 0) }),
+    createStecker([682, 340, 96, 90], { anker: 'r1', led: (f, tf) => [1, f === 1 ? puls(tf, 0.5, 1.3) : 0] }),
+    createStecker([842, 340, 96, 90], { anker: 'r2', led: (f, tf) => [1, f === 1 ? puls(tf, 0.5, 1.3) : 0] }),
+    createStecker([1002, 340, 96, 90], { anker: 'r3', led: (f, tf) => [1, f === 1 ? puls(tf, 0.8, 1.6) : 0] }),
+    createFenster([640, 452, 100, 100], { anker: 'e1', led: wach }),
+    createTaster([760, 462, 100, 85], { anker: 'e2' }),
+    createSensor([922, 456, 96, 96], { anker: 'e3' }),
+    createFenster([1080, 452, 100, 100], { anker: 'e4', led: wach }),
   ]);
 
   // Und die alten Geräte? Die Hue Bridge übersetzt Matter in Zigbee.
