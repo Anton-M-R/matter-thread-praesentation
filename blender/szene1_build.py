@@ -1,6 +1,7 @@
 """Baut das Zimmer für Szene 1 und speichert es als szene1.blend.
 
-Aufruf: Blender -b -P blender/szene1_build.py [-- --preview bild.png]
+Aufruf: Blender -b -P blender/szene1_build.py [-- --preview bild.png [--blick "x,y,z;x,y,z"]]
+--blick: Kamera und Ziel in den Koordinaten von three.js (Y oben), ohne Angabe die Totale.
 
 Koordinaten (Blender, Z oben): Rückwand bei y = 0, das Zimmer liegt bei y < 0.
 "f" in den Kommentaren ist der Abstand vor der Rückwand (y = -f).
@@ -156,6 +157,9 @@ M = dict(
     display=material("Display", (0.01, 0.01, 0.012), 0.1),
     led_strip=material("LED_Leiste", (0, 0, 0), 0.3, emission=(1.0, 0.85, 0.95), strength=8.0),
     grass=material("Gras", tex="leafy_grass", uv=2.0),
+    cable_yellow=material("Kabel_Gelb", (0.80, 0.55, 0.03), 0.5),
+    cable_grey=material("Kabel_Grau", (0.42, 0.43, 0.45), 0.5),
+    socket=material("Steckdose_Innen", (0.70, 0.70, 0.68), 0.45),
 )
 M["perf"] = material("Levoit_Lochblech", rough=0.4, tex=perforation_texture(), uv=1.0)
 
@@ -545,9 +549,20 @@ def cylinder_uv(ob, around, per_m):
 
 
 def router(x, f, z):
-    parts = [box("r", (x - 0.11, -f - 0.075, z), (x + 0.11, -f + 0.075, z + 0.034), M["white"], 0.007)]
-    for dx in (-0.085, 0.085):
-        parts.append(cyl("r", (x + dx, -f + 0.07, z + 0.02), (x + dx * 1.15, -f + 0.085, z + 0.19), 0.006, M["white"], segs=12))
+    parts = [box("r", (x - 0.11, -f - 0.075, z + 0.004), (x + 0.11, -f + 0.075, z + 0.034), M["white"], 0.007)]
+    for dx in (-0.09, 0.09):  # Füße
+        for dy in (-0.055, 0.055):
+            parts.append(cyl("r", (x + dx, -f + dy, z), (x + dx, -f + dy, z + 0.006), 0.008, M["dark"], segs=12))
+    for i in range(7):  # Lüftungsschlitze im Deckel
+        y = -f - 0.032 + i * 0.011
+        parts.append(box("r", (x - 0.07, y, z + 0.0336), (x + 0.07, y + 0.0035, z + 0.0345), M["dark"], 0))
+    # dunkles Band an der Front, in dem die LEDs sitzen
+    parts.append(box("r", (x - 0.092, -f - 0.0755, z + 0.0105), (x + 0.036, -f - 0.074, z + 0.0225), M["black"], 0))
+    for dx in (-0.085, 0.085):  # Antennen mit Gelenk
+        parts.append(cyl("r", (x + dx - 0.011, -f + 0.078, z + 0.022), (x + dx + 0.011, -f + 0.078, z + 0.022), 0.0085, M["white"], segs=16))
+        parts.append(cyl("r", (x + dx, -f + 0.078, z + 0.022), (x + dx * 1.15, -f + 0.092, z + 0.19), 0.0065, M["white"], segs=12, r2=0.0045))
+    for dx in (-0.03, 0.0, 0.03, 0.06):  # Buchsen an der Rückseite
+        parts.append(box("r", (x + dx - 0.008, -f + 0.0745, z + 0.01), (x + dx + 0.008, -f + 0.0755, z + 0.024), M["cable_yellow"] if dx < 0.05 else M["black"], 0))
     join(parts, "Router")
     for i, key in enumerate(("Power", "Internet", "WLAN", "LAN", "Info")):
         cx = x - 0.07 + i * 0.022
@@ -565,19 +580,69 @@ def hue_bridge(x, f, z):
 
 
 def raspberry(x, f, z):
-    join([
+    parts = [
         box("p", (x - 0.048, -f - 0.033, z), (x + 0.048, -f + 0.033, z + 0.012), M["red"], 0.004),
         box("p", (x - 0.048, -f - 0.033, z + 0.012), (x + 0.048, -f + 0.033, z + 0.03), M["white"], 0.004),
-    ], "Raspberry_Pi")
+        # Netzwerkbuchse und zwei USB-Blöcke an der rechten Schmalseite
+        box("p", (x + 0.04, -f - 0.027, z + 0.006), (x + 0.0495, -f - 0.011, z + 0.02), M["chrome"], 0.0006),
+        box("p", (x + 0.04, -f - 0.006, z + 0.006), (x + 0.0495, -f + 0.008, z + 0.022), M["chrome"], 0.0006),
+        box("p", (x + 0.04, -f + 0.012, z + 0.006), (x + 0.0495, -f + 0.026, z + 0.022), M["chrome"], 0.0006),
+    ]
+    for i in range(5):  # Lüftungsschlitze im Deckel
+        parts.append(box("p", (x - 0.03 + i * 0.009, -f - 0.012, z + 0.0296), (x - 0.026 + i * 0.009, -f + 0.016, z + 0.0304), M["dark"], 0))
+    join(parts, "Raspberry_Pi")
     for i, (key, mat) in enumerate((("Gruen", M["led_green"]), ("Rot", M["led_red"]))):
         led = box("Pi_LED_" + key, (x - 0.036 + i * 0.008, -f - 0.0338, z + 0.006), (x - 0.032 + i * 0.008, -f - 0.0325, z + 0.009), mat, 0)
         led["nolm"] = 1
 
 
+def loose(ob):
+    """Kleinteile ohne Lightmap. Sie werfen beim Backen trotzdem Schatten auf ihre Umgebung."""
+    ob["nolm"] = 1
+    return ob
+
+
+def shelf_cables(z):
+    """Kabel hinter den Geräten im Regal: Strom, Netzwerk, dazu die Steckdosenleiste am Boden."""
+    back = -0.045  # hinter der Regalkante geht es nach unten
+    # Router: Strom, gelbes Netzwerkkabel zur Bridge, graues zum Raspberry Pi, graues zur Telefondose
+    loose(cable("Kabel_Router_Strom", [(1.21, -0.125, z + 0.018), (1.215, -0.07, z + 0.008), (1.22, back, z - 0.04), (1.24, back, 0.7), (1.4, -0.07, 0.12), (1.5, -0.075, 0.06)], 0.0026, M["black"]))
+    loose(cable("Kabel_Router_Bridge", [(1.12, -0.125, z + 0.018), (1.125, -0.08, z + 0.004), (1.25, -0.05, z + 0.0035), (1.42, -0.06, z + 0.0035), (1.5, -0.1, z + 0.004), (1.51, -0.155, z + 0.012)], 0.0028, M["cable_yellow"]))
+    loose(cable("Kabel_Router_Pi", [(1.15, -0.125, z + 0.018), (1.16, -0.085, z + 0.004), (1.3, -0.035, z + 0.0035), (1.7, -0.03, z + 0.0035), (1.9, -0.06, z + 0.004), (1.92, -0.17, z + 0.006), (1.85, -0.19, z + 0.013)], 0.0026, M["cable_grey"]))
+    loose(cable("Kabel_Router_Wand", [(1.09, -0.125, z + 0.018), (1.085, -0.07, z + 0.008), (1.08, back, z - 0.05), (1.06, -0.03, 0.75), (1.03, -0.02, 0.42), (1.0, -0.014, 0.32)], 0.0024, M["cable_grey"]))
+    loose(box("Telefondose", (0.965, -0.012, 0.265), (1.035, 0, 0.335), M["white"], 0.004))
+    # Bridge und Raspberry Pi: je ein dünnes weißes Netzteilkabel
+    loose(cable("Kabel_Bridge_Strom", [(1.54, -0.155, z + 0.012), (1.55, -0.09, z + 0.004), (1.56, back, z - 0.03), (1.57, back, 0.6), (1.6, -0.07, 0.12), (1.62, -0.075, 0.06)], 0.002, M["white"]))
+    loose(cable("Kabel_Pi_Strom", [(1.8, -0.167, z + 0.012), (1.8, -0.1, z + 0.004), (1.79, back, z - 0.03), (1.78, back, 0.6), (1.75, -0.07, 0.12), (1.74, -0.075, 0.06)], 0.002, M["white"]))
+    # Steckdosenleiste am Boden hinter dem Regal, mit Schalter und drei Netzteilen
+    parts = [box("l", (1.42, -0.105, 0), (1.86, -0.048, 0.04), M["white"], 0.006)]
+    for cx, mat in ((1.5, M["black"]), (1.62, M["white"]), (1.74, M["white"])):
+        parts.append(box("l", (cx - 0.02, -0.097, 0.04), (cx + 0.02, -0.056, 0.085), mat, 0.005))
+    join(parts, "Steckdosenleiste")
+    switch = box("Leiste_Schalter", (1.435, -0.09, 0.04), (1.462, -0.063, 0.046), M["led_red"], 0.002)
+    switch["nolm"] = 1
+    loose(cable("Kabel_Leiste", [(1.86, -0.076, 0.02), (1.95, -0.08, 0.012), (2.08, -0.06, 0.012), (2.14, -0.03, 0.1), (2.14, -0.02, 0.26), (2.14, -0.012, 0.3)], 0.0035, M["white"]))
+    join([box("s", (2.1, -0.011, 0.26), (2.18, 0, 0.34), M["white"], 0.004), box("s", (2.118, -0.05, 0.278), (2.162, -0.011, 0.322), M["white"], 0.008)], "Steckdose_Unten")
+
+
+def wall_plate(x, z, kind):
+    """Einsatz in einem Schalterrahmen: 'dose' ist eine freie Schuko-Dose, 'schalter' eine Wippe."""
+    if kind == "schalter":
+        return [box("s", (x - 0.027, -0.0165, z - 0.027), (x + 0.027, -0.011, z + 0.027), M["white"], 0.002)]
+    parts = [cyl("s", (x, -0.011, z), (x, -0.0125, z), 0.021, M["socket"], segs=32)]
+    for dx in (-0.0095, 0.0095):
+        parts.append(cyl("s", (x + dx, -0.0125, z), (x + dx, -0.013, z), 0.0026, M["black"], segs=10))
+    for dz in (-0.019, 0.019):  # Schutzkontakte
+        parts.append(box("s", (x - 0.004, -0.014, z + dz - 0.0015), (x + 0.004, -0.0125, z + dz + 0.0015), M["chrome"], 0))
+    return parts
+
+
 def socket_and_fan(x, table_top, f):
     sz = 1.05  # Steckdose über dem Beistelltisch
+    # Dreierrahmen: links der Lichtschalter, in der Mitte die Dose mit dem Zwischenstecker, rechts eine freie Dose
     join([
-        box("s", (x - 0.04, -0.011, sz - 0.04), (x + 0.04, 0, sz + 0.04), M["white"], 0.004),
+        box("s", (x - 0.111, -0.011, sz - 0.04), (x + 0.111, 0, sz + 0.04), M["white"], 0.004),
+        *wall_plate(x - 0.071, sz, "schalter"), *wall_plate(x + 0.071, sz, "dose"),
     ], "Steckdose")
     box("Tapo", (x - 0.026, -0.058, sz - 0.03), (x + 0.026, -0.011, sz + 0.03), M["white"], 0.009)
     led = box("Tapo_LED", (x - 0.003, -0.0588, sz + 0.016), (x + 0.003, -0.0578, sz + 0.019), M["led_green"], 0)
@@ -743,6 +808,31 @@ def polyhaven(name, loc, rot_z=0.0, scale=1.0, lightmap=True):
     return root
 
 
+def prop(name, loc, rot_z=0.0, size=0.2, tilt=None):
+    """Kleinteil von Poly Haven ohne Lightmap. size: größte Ausdehnung in m. loc: Mitte der Standfläche.
+    tilt: Matrix, die das Modell vorher dreht, zum Beispiel ein liegendes Blatt an die Wand stellt."""
+    root = polyhaven(name, (0, 0, 0), 0, 1.0, lightmap=False)
+    # Lampen und Leuchtringe der Requisiten bleiben aus: Ihr Licht stünde sonst in jeder Lightmap
+    for o in root.children_recursive:
+        for m in (o.data.materials if o.type == "MESH" else ()):
+            for n in m.node_tree.nodes:
+                if n.type == "BSDF_PRINCIPLED":
+                    for link in list(n.inputs["Emission Strength"].links):
+                        m.node_tree.links.remove(link)
+                    n.inputs["Emission Strength"].default_value = 0.0
+    if tilt:
+        root.matrix_world = tilt
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in root.children_recursive if o.type == "MESH" for c in o.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    k = size / max(hi - lo)
+    foot = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
+    root.matrix_world = (Matrix.Translation(loc) @ Matrix.Rotation(rot_z, 4, "Z") @ Matrix.Scale(k, 4)
+                         @ Matrix.Translation(-foot) @ (tilt or Matrix.Identity(4)))
+    return root
+
+
 # ------------------------------------------------------------------- Aufbau
 
 room()
@@ -765,9 +855,11 @@ levoit(-1.45, 0.80)
 SHELF_S = 0.5
 polyhaven("steel_frame_shelves_03", (1.38, -0.19, 0), 0, SHELF_S)
 SHELF_TOP = 2.312 * SHELF_S
+BOARD, BOARD_MID, BOARD_LOW = 0.885, 0.545, 0.335  # die Böden rechts unter der obersten Platte
 router(1.15, 0.2, SHELF_TOP)
 hue_bridge(1.52, 0.2, SHELF_TOP)
 raspberry(1.80, 0.2, SHELF_TOP)
+shelf_cables(SHELF_TOP)
 polyhaven("potted_plant_04", (0.98, -0.2, SHELF_TOP), 0.4, 1.0, lightmap=False)
 polyhaven("book_encyclopedia_set_01", (0.91, -0.2, 0.665), 0, 0.8)
 
@@ -779,6 +871,20 @@ polyhaven("mid_century_lounge_chair", (-1.95, -3.35, 0), math.radians(215), 1.0)
 polyhaven("potted_plant_01", (-2.45, -1.35, 0), 1.0, 1.0, lightmap=False)
 polyhaven("potted_plant_02", (2.35, -2.55, 0), 2.2, 1.0, lightmap=False)
 polyhaven("hanging_picture_frame_02", (-0.1, -0.002, 1.78), 0, 1.0)
+
+# Kleinkram: Er gibt den Nahaufnahmen am Regal, am Schreibtisch und an der Steckdose etwas zu sehen
+prop("standing_picture_frame_01", (1.945, -0.12, SHELF_TOP), math.radians(72), 0.17)
+prop("concrete_cat_statue", (1.655, -0.09, SHELF_TOP), math.radians(20), 0.15)
+prop("gaming_console", (1.6, -0.2, BOARD), math.radians(4), 0.3)
+prop("gamepad", (1.87, -0.22, BOARD), math.radians(-25), 0.15)
+prop("Camera_01", (1.56, -0.2, BOARD_LOW), math.radians(15), 0.14)
+prop("wicker_basket_02", (1.7, -0.19, BOARD_MID), math.radians(8), 0.36)
+prop("rubber_duck_toy", (-0.56, -0.2, DESK[4]), math.radians(-30), 0.065)
+prop("desk_lamp_arm_01", (-0.72, -0.24, DESK[4]), math.radians(-35), 0.62)
+prop("binder_notebook", (0.34, -0.66, DESK[4]), math.radians(12), 0.3)
+prop("throw_pillows_01", (-1.95, -3.3, 0.42), math.radians(215), 0.55)
+prop("postcard_set_01", (2.17, -0.004, 1.5), 0, 0.42)
+prop("hanging_picture_frame_03", (W / 2 - 0.004, -0.82, 1.22), math.radians(-90), 0.5)
 polyhaven("wall_clock", (1.4, 0.0, 1.95), 0, 1.0)
 
 # Texeldichte der Lightmap: der Schreibtisch ist am Anfang ganz nah, die Decke braucht wenig
@@ -844,6 +950,10 @@ bpy.ops.wm.save_as_mainfile(filepath=str(HERE / "szene1.blend"))
 
 if "--preview" in sys.argv:
     out = sys.argv[sys.argv.index("--preview") + 1]
+    if "--blick" in sys.argv:
+        von, nach = ([float(x) for x in p.split(",")] for p in sys.argv[sys.argv.index("--blick") + 1].split(";"))
+        cam.location = (von[0], -von[2], von[1])
+        cam.rotation_euler = (Vector((nach[0], -nach[2], nach[1])) - cam.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.engine = "CYCLES"
     prefs = bpy.context.preferences.addons["cycles"].preferences
     prefs.compute_device_type = "METAL"
@@ -855,5 +965,6 @@ if "--preview" in sys.argv:
     scene.cycles.use_denoising = True
     scene.render.resolution_x, scene.render.resolution_y = 1280, 720
     scene.view_settings.view_transform = "AgX"
+    scene.view_settings.exposure = 2.2 if "--blick" in sys.argv else 0.0
     scene.render.filepath = out
     bpy.ops.render.render(write_still=True)

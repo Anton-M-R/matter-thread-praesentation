@@ -24,9 +24,10 @@ export function setupOffice(slides) {
     lege(el, punkt(el.dataset.von), punkt(el.dataset.nach));
   }
 
-  // Foliennummer unten rechts, wie im Office-Standardlayout
+  // Foliennummer unten rechts, wie im Office-Standardlayout. Folien mit einer 3D-Szene bekommen ihre Nummer
+  // in deck.js: Dort liegt sie über der Szene.
   slides.querySelectorAll(':scope > section').forEach((section, i) => {
-    if (!section.classList.contains('office')) return;
+    if (!section.classList.contains('office') || section.dataset.akt) return;
     const nr = document.createElement('div');
     nr.className = 'nr';
     nr.textContent = i + 1;

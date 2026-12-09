@@ -13,21 +13,24 @@
 //   ['einziehen']          der Inhalt rutscht hinter das Handy
 //   ['auslegen']           Blatt, Umschlag und Zettel bleiben nebeneinander liegen
 //   ['ablegen', x, y]      der Zettel bleibt klein neben dem Gerät hängen
+//   ['verschwinden']       der Inhalt schrumpft an seinem Platz weg
 //   ['halt', dauer]        Pause
 // Jede Stellung hängt nur von der Zeit seit dem Klick ab. So bleibt jeder Klick unterbrechbar, auch rückwärts.
 import * as THREE from 'three';
 import { ACTS } from './ablauf.js';
 import { createBundle, UH, ZH } from './papier.js';
 
-const DAUER = { zettel: 0.8, umschlag: 0.8, falten: 0.75, erscheinen: 0.3, entfalten: 0.75, oeffnen: 0.75, wenden: 1.0, abgeben: 0.35, eintauchen: 0.25, einziehen: 0.45, auslegen: 0.9, ablegen: 0.6 };
-const dauer = (part) => (part[0] === 'flug' ? part[2] : part[0] === 'halt' ? part[1] : DAUER[part[0]]);
+const DAUER = { zettel: 0.8, umschlag: 0.8, falten: 0.75, erscheinen: 0.3, entfalten: 0.75, oeffnen: 0.75, wenden: 1.0, abgeben: 0.35, verschwinden: 0.3, eintauchen: 0.25, einziehen: 0.45, auslegen: 0.9, ablegen: 0.6 };
+// tempo: so viel länger dauert jeder Teil dieser Sendung. Eine Pause bleibt, wie sie ist.
+const dauer = (part, tempo = 1) => (part[0] === 'halt' ? part[1] : tempo * (part[0] === 'flug' ? part[2] : DAUER[part[0]]));
 
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
 const glatt = (x) => x * x * (3 - 2 * x);
 const stueck = (u, a, b) => glatt(clamp01((u - a) / (b - a))); // weicher Anstieg von 0 auf 1 zwischen a und b
 const HUB = (UH + ZH) / 2 + 0.008; // so hoch steht der Zettel über dem Umschlag
 
-export function createShipments(scene, room, camera) {
+// extra: weitere Stationen, zum Beispiel die im Flur
+export function createShipments(scene, room, camera, extra = {}) {
   const box = (name) => new THREE.Box3().setFromObject(room.getObjectByName(name));
   const center = (name) => box(name).getCenter(new THREE.Vector3());
   const oben = (name) => center(name).setY(box(name).max.y);
@@ -35,11 +38,12 @@ export function createShipments(scene, room, camera) {
   const station = (ort, dx, dy, dz) => ({ ort, schweb: ort.clone().add(new THREE.Vector3(dx, dy, dz)) });
   const stationen = {
     lampe: station(center('Hue_Schirm'), 0.5, -0.06, 0.45),
-    router: station(center('Router_LED_WLAN').add(new THREE.Vector3(0, 0.03, -0.07)), 0.02, 0.44, 0.1),
+    router: station(center('Router_LED_WLAN').add(new THREE.Vector3(0, 0.03, -0.07)), 0.02, 0.36, 0.1),
     bridge: station(oben('Hue_Bridge'), -0.02, 0.34, 0.1),
     tapo: station(center('Tapo'), -0.2, 0.12, 0.26),
     levoit: station(oben('Levoit_Oben'), 0.05, 0.3, 0.2),
     echo: station(oben('Echo_Deckel'), 0, 0.22, 0.15),
+    ...extra,
   };
 
   // Punkt vor der Kamera: x nach rechts, y nach oben, z nach vorn, in Metern
@@ -64,7 +68,7 @@ export function createShipments(scene, room, camera) {
       const times = {};
       for (const spec of s.shipments ?? []) {
         let t = 0;
-        const parts = spec.parts.map((part) => ({ part, t0: t, t1: (t += dauer(part)) }));
+        const parts = spec.parts.map((part) => ({ part, t0: t, t1: (t += dauer(part, spec.tempo)) }));
         const funk = spec.parts.filter((p) => p[0] === 'falten' || p[0] === 'erscheinen').map((p) => p[1]);
         const bundle = createBundle({ ...spec, funk: [...new Set(funk)] });
         scene.add(bundle.group);
@@ -180,6 +184,10 @@ export function createShipments(scene, room, camera) {
         case 'einziehen':
           pos.lerpVectors(schweb, ziel, glatt(u));
           z.skala = 1 - 0.8 * glatt(u);
+          if (fertig) z.weg = true;
+          break;
+        case 'verschwinden':
+          z.skala = 1 - glatt(u);
           if (fertig) z.weg = true;
           break;
         case 'eintauchen':

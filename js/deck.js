@@ -20,6 +20,21 @@ await Reveal.initialize({
 
 setupModelle(Reveal);
 
+// Foliennummer für Folien mit einer 3D-Szene. Sie liegt über der Szene, an der Stelle der Office-Foliennummer.
+// So weiß man auch mitten in einer Szene, auf welcher Folie man ist.
+const nummer = document.body.appendChild(document.createElement('div'));
+nummer.className = 'szenennummer';
+const zeigeNummer = () => {
+  const slides = document.querySelector('.reveal .slides');
+  const r = slides.getBoundingClientRect();
+  const k = r.width / slides.offsetWidth;
+  nummer.hidden = !Reveal.getCurrentSlide().dataset.akt;
+  nummer.textContent = Reveal.getIndices().h + 1;
+  Object.assign(nummer.style, { left: `${r.left + 1192 * k}px`, top: `${r.top + 667 * k}px`, fontSize: `${16 * k}px` });
+};
+for (const event of ['slidechanged', 'resize', 'ready']) Reveal.on(event, zeigeNummer);
+zeigeNummer();
+
 // Die Referentenansicht lädt das Deck noch zweimal in iframes. Dort bleibt die 3D-Szene aus.
 const isReceiver = new URLSearchParams(location.search).has('receiver');
 if (!isReceiver) {

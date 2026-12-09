@@ -14,7 +14,7 @@ import { createTraces, label } from './spuren.js';
 import { createPhone, createCard } from './handy.js';
 import { createPost } from './nachbearbeitung.js';
 import { createShipments } from './sendungen.js';
-import { createFlur } from './flur.js';
+import { createFlur, STATIONS } from './flur.js';
 
 const ASSETS = new URL('../../assets/szene1/', import.meta.url).href;
 const FOV = 50;
@@ -159,7 +159,7 @@ export async function createSzene1(canvas, slides) {
 
   const sunDir = new THREE.Vector3().fromArray(info.sonne);
   const lightmap = createLightmap(renderer, info, { himmel, sonne, hue, zelt });
-  const outside = createOutside(scene, info, { skySunny, skyCloudy, gardenSunny, gardenCloudy, treeShadow });
+  const outside = createOutside(scene, room, info, { skySunny, skyCloudy, gardenSunny, gardenCloudy, treeShadow });
   const effects = createEffects(scene, room, sunDir, treeShadow, info);
   prepareMaterials(room, lightmap.texture, effects.uTime);
   const devices = createDevices(scene, room);
@@ -167,7 +167,7 @@ export async function createSzene1(canvas, slides) {
   const HEUTE = ACTS.heute.steps;
   const cameras = { 3: HEUTE[3].camera[0].pose.position, 4: HEUTE[4].camera[0].pose.position, wide: TOTALE.position };
   const traces = createTraces(graphics, room, cameras, post.depth, post.resolution);
-  const shipments = createShipments(scene, room, camera);
+  const shipments = createShipments(scene, room, camera, STATIONS);
   const flur = createFlur(scene, room, camera);
   // Schilder über einzelnen Geräten, im Stil der Cloud-Schilder aus Szene 1
   const signs = Object.entries(SIGNS).map(([name, { text, at, size }]) => {
@@ -244,8 +244,8 @@ export async function createSzene1(canvas, slides) {
   }
 
   // Zustand: Die Geräte nähern sich weich ihrem Ziel aus ablauf.js. So bleibt jeder Klick unterbrechbar, auch rückwärts.
-  const state = { mood: 0, hue: HUE.warm.clone(), levoit: 0, fan: 0, listening: 0, error: 0, candle: 1, steam: 1, internet: 1 };
-  const RATES = { mood: 0.55, levoit: 2.5, fan: 1.4, listening: 4, error: 4, candle: 3, steam: 0.5, internet: 12 };
+  const state = { mood: 0, rain: 0, hue: HUE.warm.clone(), levoit: 0, fan: 0, listening: 0, error: 0, candle: 1, steam: 1, internet: 1 };
+  const RATES = { mood: 0.55, rain: 0.35, levoit: 2.5, fan: 1.4, listening: 4, error: 4, candle: 3, steam: 0.5, internet: 12 };
   const light = { sky: new THREE.Color(), sun: new THREE.Color() };
 
   function applyState(time, dt) {
@@ -258,7 +258,7 @@ export async function createSzene1(canvas, slides) {
     const clouds = 4 * m * (1 - m); // ziehende Wolken, solange es weder sonnig noch ganz bedeckt ist
     const sunAmount = (1 - THREE.MathUtils.smoothstep(m, 0.15, 0.75)) * (1 - 0.45 * clouds * (0.5 + 0.5 * Math.sin(time * 0.45)));
     light.sun.copy(SUN).multiplyScalar(sunAmount);
-    light.sky.copy(SUNNY.sky).lerp(GREY.sky, m);
+    light.sky.copy(SUNNY.sky).lerp(GREY.sky, THREE.MathUtils.smoothstep(m, 0.05, 0.6)); // der Himmel hellt auf, bevor die Sonne ganz weg ist
     sun.color.copy(light.sun);
     lightmap.update(light.sky, light.sun, state.hue);
     effects.setSun(light.sun);
@@ -271,7 +271,8 @@ export async function createSzene1(canvas, slides) {
 
     effects.update(time, dt, pointScale, state);
     devices.update(state, time, dt, pointScale);
-    outside.garden.uTime.value = time;
+    outside.garden.uTime.value = outside.uTime.value = time;
+    outside.rain.value = state.rain;
     if (Math.abs(goal.mood - m) < 0.02 && Math.abs(reflectedMood - m) > 0.1) captureReflections(m);
   }
 
@@ -298,6 +299,7 @@ export async function createSzene1(canvas, slides) {
   function aimCamera(instantly) {
     let key = def().camera[0];
     for (const k of def().camera) if (stepTime >= (k.at ?? 0)) key = k;
+    if (key !== cameraKey && key.pose === cameraKey.pose && !instantly) cameraKey = key; // dieselbe Einstellung: Die Kamera bleibt, wo sie ist
     if (key !== cameraKey || instantly) {
       const to = resolve(key);
       const from = { position: pose.position.clone(), target: pose.target.clone(), blur: pose.blur, focus: pose.focus, exposure: pose.exposure };
@@ -324,9 +326,16 @@ export async function createSzene1(canvas, slides) {
       pose.focus = THREE.MathUtils.lerp(tween.from.focus, tween.to.focus, e);
       pose.exposure = THREE.MathUtils.lerp(tween.from.exposure, tween.to.exposure, e);
       if (tween.t === 1) tween = null;
+      crept = 0;
     }
     // Farbkorrektur und ein leichtes Atmen der Kamera setzen ein, sobald sie den Monitor verlässt
     const away = THREE.MathUtils.smoothstep(pose.position.distanceTo(screenCenter), startDistance, startDistance + 1.5);
+    // Steht die Kamera, schiebt sie sich ganz langsam auf ihr Ziel zu: Das Bild bleibt in Bewegung
+    if (!tween && away > 0.99 && crept < CREEP_MAX) {
+      const step = Math.min(CREEP * dt, CREEP_MAX - crept);
+      pose.position.addScaledVector(creepDirection.subVectors(pose.target, pose.position).normalize(), step);
+      crept += step;
+    }
     post.grade.uAmount.value = away;
     renderer.toneMappingExposure = EXPOSURE * pose.exposure;
     camera.position.copy(pose.position);
@@ -335,6 +344,10 @@ export async function createSzene1(canvas, slides) {
     camera.lookAt(pose.target);
     camera.updateMatrixWorld();
   }
+
+  const CREEP = 0.012, CREEP_MAX = 0.12; // Meter pro Sekunde und Meter insgesamt
+  const creepDirection = new THREE.Vector3();
+  let crept = 0;
 
   // Schärfe: Mit "follow" stellt die Kamera auf die Sendung scharf, die gerade unterwegs ist.
   let focus = 3;
@@ -375,7 +388,7 @@ export async function createSzene1(canvas, slides) {
     const points = locatePhones();
     traces.update(traceStep(act, step), stepTime, instantly ? 1e3 : dt, time, points.handy?.top ?? null, post.resolution.y);
     const moving = shipments.update(act, step, stepTime, time, points);
-    flur.update(act === 'tuer' ? step : -1, stepTime, time);
+    flur.update(act === 'tuer' ? step : -1, stepTime, time, points.handy, state.fan);
     sun.shadow.needsUpdate = moving; // Papier wirft Schatten, solange es im Bild ist
     for (const [name, phone] of Object.entries(phones)) phone.state(phoneState(act, step, stepTime, shipments.landed[act], name));
     card.state(phoneState(act, step, stepTime, shipments.landed[act], 'karte'));

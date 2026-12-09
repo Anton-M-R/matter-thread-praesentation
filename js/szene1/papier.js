@@ -7,6 +7,7 @@ export const FUNK = {
   wlan: { farbe: '#FFC40A', name: 'WLAN' },
   thread: { farbe: '#6CBB3C', name: 'Thread' },
   zigbee: { farbe: '#FF7B22', name: 'Zigbee' },
+  bluetooth: { farbe: '#3D8BEA', name: 'Bluetooth' },
 };
 const SCHRIFT = 'Calibri, Carlito, sans-serif';
 
@@ -56,6 +57,9 @@ const ZETTEL = {
   fabricA: { kopf: 'Hausausweis', farbe: '#ED7D31', zeilen: ['Apple Home', 'Fabric A'] },
   fabricB: { kopf: 'Hausausweis', farbe: '#70AD47', zeilen: ['Google Home', 'Fabric B'] },
   zertifikat: { kopf: 'Geräte-Zertifikat', farbe: '#5B6B7F', zeilen: ['ACME Steckdose S1', 'signiert: ACME'] },
+  setup: { kopf: 'QR-Code', farbe: '#404040', zeilen: ['ACME Steckdose S1', 'Einrichtungscode', '3497-011-2332'] },
+  neu: { kopf: 'Bluetooth', farbe: '#2F7FE0', zeilen: ['Ich bin neu'] },
+  geheim: { kopf: 'Einrichtungscode', farbe: '#7F7F7F', zeilen: ['3497-011-2332'] },
   hausausweis: { kopf: 'Hausausweis', farbe: '#ED7D31', zeilen: ['Mein Zuhause', 'Gerät 8FC7'] },
 };
 export const ZW = 0.105, ZH = 0.074; // Zettel in Metern

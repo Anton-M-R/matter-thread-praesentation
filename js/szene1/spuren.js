@@ -269,7 +269,6 @@ export function createTraces(graphics, room, cameras, depth, resolution) {
     8: done([...alexaLamp, ...alexaFan, ...everything]),
   };
   schedule[9] = schedule[8]; // das eingefrorene Bild
-  schedule.lokal = done(path('wide', 'zelt', 1.5)); // am Ende des Vortrags: nur das Pilz-Zelt funkt noch über MQTT
 
   const damp = (value, target, rate, dt) => value + (target - value) * (1 - Math.exp(-rate * dt));
   return {

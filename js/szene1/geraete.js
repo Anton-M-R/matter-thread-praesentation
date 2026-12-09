@@ -66,6 +66,12 @@ export function createDevices(scene, room) {
   blur.position.z = 0.012;
   blades.add(blur);
   const tapoLed = own('Tapo_LED');
+  // Der ganze Ventilator schwenkt langsam hin und her, solange er läuft. Der runde Fuß verrät die Drehung nicht.
+  const fan = get('Ventilator');
+  const fanStart = fan.quaternion.clone();
+  const swing = new THREE.Quaternion();
+  const UP = new THREE.Vector3(0, 1, 0);
+  let swingPhase = 0;
 
   // Echo: der Lichtring bekommt ein eigenes Material mit umlaufendem Licht
   const ring = get('Echo_Ring');
@@ -113,6 +119,8 @@ export function createDevices(scene, room) {
 
       angle += state.fan * 16 * dt;
       blades.rotation.z = angle; // im GLB zeigt die Achse des Ventilators entlang z
+      swingPhase += state.fan * 0.55 * dt;
+      fan.quaternion.copy(fanStart).premultiply(swing.setFromAxisAngle(UP, 0.5 * Math.sin(swingPhase)));
       blur.material.opacity = 0.3 * state.fan;
       tapoLed.emissiveIntensity = 0.15 + 2.85 * state.fan;
 

@@ -2,19 +2,19 @@
  "lightmaps": {
   "himmel": {
    "file": "lm_himmel.jpg",
-   "scale": 0.59595
+   "scale": 0.59502
   },
   "sonne": {
    "file": "lm_sonne.jpg",
-   "scale": 0.07669
+   "scale": 0.07655
   },
   "hue": {
    "file": "lm_hue.jpg",
-   "scale": 4.82663
+   "scale": 4.79906
   },
   "zelt": {
    "file": "lm_zelt.jpg",
-   "scale": 8.96686
+   "scale": 9.01764
   }
  },
  "sonne": [

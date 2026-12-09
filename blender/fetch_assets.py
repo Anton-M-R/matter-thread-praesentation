@@ -17,6 +17,19 @@ MODELS = {  # Name: Texturauflösung
     "book_encyclopedia_set_01": "1k",
     "hanging_picture_frame_02": "1k",
     "wall_clock": "1k",
+    # Kleinkram für Regal, Schreibtisch und Wand: gibt den Nahaufnahmen Detail
+    "Camera_01": "1k",
+    "gaming_console": "1k",
+    "gamepad": "1k",
+    "wicker_basket_02": "1k",
+    "standing_picture_frame_01": "1k",
+    "rubber_duck_toy": "1k",
+    "desk_lamp_arm_01": "1k",
+    "binder_notebook": "1k",
+    "postcard_set_01": "1k",
+    "throw_pillows_01": "1k",
+    "concrete_cat_statue": "1k",
+    "hanging_picture_frame_03": "1k",
 }
 TEXTURES = {
     "laminate_floor_02": "2k",

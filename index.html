@@ -859,14 +859,36 @@ otUdpSend(ot, &amp;sender, nachricht, &amp;ziel);</div>
 
       <!-- ===================== F. Antwort ===================== -->
 
-      <section id="antwort" data-akt="antwort">
-        <h1>Kommt jetzt Ordnung ins Smart Home?</h1>
-        <!-- Dieselbe Folie wie nach Szene 1: das graue Foto vom Zimmer. Bei Klick 1 wird es lebendig (js/szene1/ablauf.js, Akt "antwort"). -->
-        <!-- Die Sonne kommt zurück, alles läuft lokal, die Internet-LED bleibt rot. Klick 2 zeigt, was bleibt: Bridge und MQTT. Klick 3: das Urteil. -->
-        <img id="bild-antwort" class="bild" alt="">
-        <span class="fragment"></span>
-        <span class="fragment"></span>
-        <p class="urteil fragment">Ja, bei Sprache und Netz. Aufgeräumt wird noch.</p>
+      <section id="antwort" class="office">
+        <h2>Kommt jetzt Ordnung ins Smart Home?</h2>
+        <!-- Links die Probleme aus Szene 1, rechts die Antwort des Vortrags. Erst die vier Haken, dann die zwei Einschränkungen, dann das Urteil. -->
+        <div class="text grau" style="left:88px;top:184px;width:400px;font-size:18px">heute</div>
+        <div class="text grau" style="left:580px;top:184px;width:470px;font-size:18px">mit Matter und Thread</div>
+        <div class="form grau klein links" style="left:88px;top:214px;width:400px;height:46px">Zig Apps</div>
+        <i class="pfeil grau fragment" data-fragment-index="0" style="--verzug:0.0s" data-von="500,237" data-nach="566,237"></i>
+        <div class="form klein links fragment" data-fragment-index="0" style="left:580px;top:214px;width:470px;height:46px;--verzug:0.25s">Ein Gerät in jeder App</div>
+        <div class="marke ja fragment zoom" data-fragment-index="0" style="left:1070px;top:215px;--verzug:0.45s">✓</div>
+        <div class="form grau klein links" style="left:88px;top:270px;width:400px;height:46px">Eigene Schnittstellen</div>
+        <i class="pfeil grau fragment" data-fragment-index="0" style="--verzug:0.45s" data-von="500,293" data-nach="566,293"></i>
+        <div class="form klein links fragment" data-fragment-index="0" style="left:580px;top:270px;width:470px;height:46px;--verzug:0.7s">Eine Sprache: Matter</div>
+        <div class="marke ja fragment zoom" data-fragment-index="0" style="left:1070px;top:271px;--verzug:0.9s">✓</div>
+        <div class="form grau klein links" style="left:88px;top:326px;width:400px;height:46px">Eigene Cloud</div>
+        <i class="pfeil grau fragment" data-fragment-index="0" style="--verzug:0.9s" data-von="500,349" data-nach="566,349"></i>
+        <div class="form klein links fragment" data-fragment-index="0" style="left:580px;top:326px;width:470px;height:46px;--verzug:1.15s">Lokal, auch ohne Internet</div>
+        <div class="marke ja fragment zoom" data-fragment-index="0" style="left:1070px;top:327px;--verzug:1.35s">✓</div>
+        <div class="form grau klein links" style="left:88px;top:382px;width:400px;height:46px">Eigener Funk, eigene Bridge</div>
+        <i class="pfeil grau fragment" data-fragment-index="0" style="--verzug:1.35s" data-von="500,405" data-nach="566,405"></i>
+        <div class="form klein links fragment" data-fragment-index="0" style="left:580px;top:382px;width:470px;height:46px;--verzug:1.6s">IPv6 über Thread, WLAN, Ethernet</div>
+        <div class="marke ja fragment zoom" data-fragment-index="0" style="left:1070px;top:383px;--verzug:1.8s">✓</div>
+        <div class="form grau klein links fragment" data-fragment-index="1" style="left:88px;top:438px;width:400px;height:46px;--verzug:0.0s">Alte Geräte</div>
+        <i class="pfeil grau fragment" data-fragment-index="1" style="--verzug:0.0s" data-von="500,461" data-nach="566,461"></i>
+        <div class="form orange klein links fragment" data-fragment-index="1" style="left:580px;top:438px;width:470px;height:46px;--verzug:0.25s">Brauchen weiter eine Bridge</div>
+        <div class="marke fragment zoom" data-fragment-index="1" style="left:1070px;top:439px;background:#ED7D31;--verzug:0.45s">!</div>
+        <div class="form grau klein links fragment" data-fragment-index="1" style="left:88px;top:494px;width:400px;height:46px;--verzug:0.45s">Selbst gebaut</div>
+        <i class="pfeil grau fragment" data-fragment-index="1" style="--verzug:0.45s" data-von="500,517" data-nach="566,517"></i>
+        <div class="form orange klein links fragment" data-fragment-index="1" style="left:580px;top:494px;width:470px;height:46px;--verzug:0.7s">Matter braucht viel Technik</div>
+        <div class="marke fragment zoom" data-fragment-index="1" style="left:1070px;top:495px;background:#ED7D31;--verzug:0.9s">!</div>
+        <div class="text mitte fragment" data-fragment-index="2" style="left:88px;top:574px;width:1104px;font-size:38px"><b>Ja, bei Sprache und Netz. Aufgeräumt wird noch.</b></div>
         <aside class="notes">
           <p>Start: „Zurück zur Frage vom Anfang. Das waren die Probleme aus meinem Zimmer.“</p>
           <p>Klick 1: „Ein Gerät läuft in jeder App. Alle sprechen dieselbe Sprache. Es läuft lokal, auch ohne Internet. Und darunter liegt immer IPv6, egal über welchen Funk.“</p>

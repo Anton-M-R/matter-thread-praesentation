@@ -28,14 +28,15 @@ Realistische 3D-Szene im Browser. Beginnt und endet auf einer Office-Folie.
 
 Wird nie angesprochen. Ändert sich nur über Lichtfarbe, Sättigung und Details, nie über Dunkelheit.
 
-- Klick 1-4: sonniger Nachmittag, warmes Licht, Staub im Sonnenstrahl, Kerze brennt, Tee dampft.
-- Klick 5-6: Wolken ziehen auf, Licht neutraler.
-- Klick 7: bedeckt, kühler, kein Sonnenstrahl, Tee dampft nicht mehr, Kerze geht aus.
-- Klick 8: grau und kühl, aber hell genug für den Beamer.
+- Klick 1: sonniger Nachmittag, warmes Licht, Staub im Sonnenstrahl, Kerze brennt, Tee dampft.
+- Klick 2-4: von Klick zu Klick ziehen mehr Wolken vor die Sonne.
+- Klick 5-6: bewölkt, Licht neutraler.
+- Klick 7: bedeckt, kühler, kein Sonnenstrahl, Tee dampft nicht mehr, Kerze geht aus. Die ersten Tropfen fallen.
+- Klick 8: Regen. Grau und kühl, aber hell genug für den Beamer.
 
 ## Lebendige Elemente
 
-Kerze, Dampf, Staub im Licht, Pflanze und Baum bewegen sich leicht, Levoit-Lüfter, Nebel im Zelt, blinkende Router-LEDs. Die Hue-Lampe leuchtet bis Klick 2 ruhig.
+Kerze, Dampf, Staub im Licht und in der Luft, Pflanze und Baum bewegen sich leicht, Levoit-Lüfter, Nebel im Zelt, blinkende LEDs an Router und Raspberry Pi, die Wanduhr läuft, der Ventilator schwenkt, die Kamera schiebt sich im Stand langsam vor. Die Hue-Lampe leuchtet bis Klick 2 ruhig.
 
 ## Darstellung
 
@@ -56,4 +57,4 @@ Kerze, Dampf, Staub im Licht, Pflanze und Baum bewegen sich leicht, Levoit-Lüft
 ## Offen
 
 - Was hängt am Tapo-Stecker? Bis dahin: Tischventilator.
-- Dieselbe Szene am Ende des Vortrags mit Matter ist gebaut: Akt „antwort“ in `szenen-im-zimmer.md`.
+- Idee, nur wenn Zeit bleibt: dieselbe Szene am Ende des Vortrags mit Matter. Sonne und Kerze kehren zurück.

@@ -2,7 +2,7 @@
 // Jeder Akt gehört zu einer Folie. "heute" ist Szene 1 nach szene-1-smart-home.md, die anderen Akte sind Besuche
 // im selben Zimmer (szenen-im-zimmer.md).
 import * as THREE from 'three';
-import { OPEN, ARRIVED } from './flur.js';
+import { OPEN, ARRIVED, PLUG } from './flur.js';
 
 const v = (p) => new THREE.Vector3(...p);
 
@@ -78,10 +78,12 @@ const WG = pose([1.72, 1.24, 1.5], [2.4, 0.98, 0.15], [2.4, 1.05, 0.25], 0, 1.6)
 
 // "reise": Wie reist eine Nachricht? Zweimal derselbe Zettel im selben Umschlag, erst im gelben, dann im grünen Flieger.
 const AUSLAGE = pose([0.2, 1.42, 4.95], [0.2, 1.3, 0], [0.2, 1.4, 4.33], 7);
-const zumStecker = (at) => [{ pose: TOTALE, duration: 1.6, follow: 6 }, { at, pose: STECKER, duration: 2.3, follow: 5 }];
+const LANGSAM = 1.6;
+const zumStecker = (at, duration = 2.3) => [{ pose: TOTALE, duration: 1.6, follow: 6 }, { at, pose: STECKER, duration, follow: 5 }];
 const REISE = [
   ruhe(TOTALE),
-  { camera: zumStecker(1.2 + WRAP - 0.2), phone: LINKS, shipments: [lang('wlan', 1.2, 'handy', 'tapo', 'wlan')] },
+  // Beim ersten Mal läuft das Packen langsam, damit man jede Hülle sieht. Beim zweiten Mal kennt man es schon.
+  { camera: zumStecker(1.2 + WRAP * LANGSAM - 0.2, 2.3 * LANGSAM), phone: LINKS, shipments: [lang('wlan', 1.2, 'handy', 'tapo', 'wlan', { tempo: LANGSAM })] },
   { camera: zumStecker(1.5 + WRAP - 0.2), phone: LINKS, shipments: [lang('thread', 1.5, 'handy', 'tapo', 'thread')] },
   { // Beide Hüllen liegen nebeneinander: gleicher Zettel, gleicher Umschlag, anderes Blatt
     camera: [{ pose: AUSLAGE, duration: 1.8 }],
@@ -133,16 +135,29 @@ const BRUECKE = [
   },
 ];
 
-// "tuer": Wie kommt ein Gerät ins Netz? Der Flur vor der Wohnungstür (flur.js). Am Ende fährt die Kamera durch die Tür ins Zimmer.
-const VOR_TUER = pose([0.82, 0.44, 6.72], [0.2, 0.42, 5.6], [0.1, 0.17, 5.9], 5);
-const AM_PAKET = pose([0.56, 0.24, 6.3], [0.13, 0.17, 5.92], [0.12, 0.17, 5.9], 6);
+// "tuer": Wie kommt ein Gerät ins Netz? Der Flur vor der Wohnungstür (flur.js). Die Tür steht für das Heimnetz.
+// Alles läuft zwischen der Steckdose auf ihrem Paket und dem Handy. Am Ende schließt der Schlüssel die Tür auf.
+const plug = (x, y, z) => [PLUG.x + x, PLUG.y + y, PLUG.z + z];
+const VOR_TUER = pose([0.98, 0.62, 7.05], [0.3, 0.6, 5.5], plug(0, 0, 0), 4);
+const AM_QR = pose(plug(0.33, 0.07, 0.24), plug(0.1, 0.01, 0), plug(0.04, 0, 0), 6);
 const EINRICHTEN = { side: 'rechts', screen: 'einrichten' };
-const vorTuer = { camera: [{ pose: VOR_TUER, duration: 2.0 }], phone: EINRICHTEN };
+const vorTuer = (shipments = []) => ({ camera: [{ pose: VOR_TUER, duration: 2.2, follow: 4 }], phone: EINRICHTEN, shipments });
+const zeigeCode = (name, von, zettelSkala) => ({ name, ab: 0.3, von, zettel: 'geheim', inhalt: 'zettel', zettelSkala, parts: [['zettel'], ['halt', 1.0], ['verschwinden']] });
 const TUER = [
   ruhe(VOR_TUER),
-  { camera: [{ pose: AM_PAKET, duration: 2.0 }], phone: EINRICHTEN },
-  vorTuer, vorTuer, vorTuer, vorTuer, vorTuer,
-  { camera: [{ pose: VOR_TUER, duration: 1 }, { at: OPEN + 0.7, pose: TOTALE, duration: 3.6 }, { at: OPEN + 3.9, pose: WG, duration: 2.6 }], phone: EINRICHTEN, back: ARRIVED + 2.8 },
+  { // 1: Das Handy liest den QR-Code. Was darin steht, wandert als Zettel zum Handy.
+    camera: [{ pose: AM_QR, duration: 2.0, follow: 6 }], phone: EINRICHTEN,
+    shipments: [{ name: 'code', ab: 2.7, von: 'qr', zettel: 'setup', inhalt: 'zettel', zettelSkala: 1.2, parts: [['zettel'], ['halt', 0.5], ['flug', 'handy', 1.3], ['halt', 1.8], ['einziehen']] }],
+  },
+  // 2: Bluetooth. Die Steckdose meldet sich mit einem blauen Flieger.
+  vorTuer([{ name: 'neu', ab: 1.4, von: 'stecker', zettel: 'neu', inhalt: 'zettel', zettelSkala: 1.5, parts: [['erscheinen', 'bluetooth'], ['flug', 'handy', 1.6], ['entfalten'], ['halt', 1.8], ['einziehen']] }]),
+  // 3: Beide zeigen denselben Code. Daraus wächst der Schlauch (flur.js).
+  vorTuer([zeigeCode('codeHandy', 'handy', 1.3), zeigeCode('codeStecker', 'stecker', 2.4)]),
+  vorTuer(), vorTuer(), vorTuer(), // 4 bis 6: Zertifikat, Hausausweis und Schlüssel reisen durch den Schlauch
+  { // 7: Der Schlüssel schließt auf, die Kamera folgt der Steckdose durch die Tür an ihren Platz
+    camera: [{ pose: VOR_TUER, duration: 1 }, { at: OPEN + 1.5, pose: TOTALE, duration: 3.4 }, { at: OPEN + 4.5, pose: WG, duration: 2.4 }],
+    phone: EINRICHTEN, back: ARRIVED + 2.8,
+  },
 ];
 
 // "wg": Ein Gerät, mehrere Systeme. Zwei Handys, jedes stellt der Steckdose einen eigenen Hausausweis aus.
@@ -167,29 +182,6 @@ const WG_STEPS = [
   { camera: [{ pose: WG, duration: 1 }], phone: APPLE, phone2: GOOGLE, shipments: [befehl('handy2', 'aus'), bericht('handy', 2.7)], back: 7 },
 ];
 
-// "antwort": Kommt jetzt Ordnung ins Smart Home? Das graue Foto vom Ende von Szene 1 wird lebendig.
-const ALLE = { side: 'rechts', screen: 'alle' };
-const ANTWORT = [
-  ruhe(TOTALE),
-  {
-    camera: [{ pose: TOTALE, duration: 1 }], phone: ALLE,
-    shipments: [
-      kurz('levoit', 2.4, 'handy', 'levoit', 'wlan', 1.7),
-      kurz('tapo', 3.3, 'handy', 'tapo', 'wlan', 1.1),
-      kurz('zurBridge', 4.2, 'handy', 'bridge', 'wlan', 1.2),
-      kurz('lampe', 4.2 + 1.75, 'bridge', 'lampe', 'zigbee', 1.9, { inhalt: 'zettel' }),
-    ],
-  },
-  { // Die Bridge steht noch im Regal, das Zelt funkt weiter über MQTT, die Internet-LED ist rot
-    camera: [{ pose: SHELF, duration: 2.2 }], phone: { side: 'links', screen: 'alle' },
-    shipments: [
-      kurz('zurBridge', 2.6, 'handy', 'bridge', 'wlan', 1.2),
-      kurz('lampe', 2.6 + 1.75, 'bridge', 'lampe', 'zigbee', 1.9, { inhalt: 'zettel' }),
-    ],
-  },
-  { camera: [{ pose: TOTALE, duration: 2.2 }], back: 3.2 },
-];
-
 // Jeder Akt: Rahmen für das eingefrorene Bild und Schritte. Schritt = Anzahl der gezeigten Fragmente.
 export const ACTS = {
   heute: { picture: 'szene-1-standbild', steps: HEUTE },
@@ -198,7 +190,6 @@ export const ACTS = {
   bruecke: { picture: 'bild-bruecke', steps: BRUECKE },
   tuer: { picture: 'bild-tuer', steps: TUER },
   wg: { picture: 'bild-wg', steps: WG_STEPS },
-  antwort: { picture: 'bild-antwort', steps: ANTWORT },
 };
 
 // Schilder an der Regalkante unter einem Gerät: Text, Ort und Breite in Metern
@@ -207,41 +198,32 @@ export const SIGNS = {
   bridge: { text: 'Hue Bridge', at: [1.52, 1.115, 0.39], size: 0.17 },
 };
 
-// Stimmung je Schritt: 0 sonnig, 1 grau. Sie wird nie dunkel, nur kühler und blasser.
-const MOOD = [0, 0, 0, 0, 0, 0.45, 0.5, 0.82, 1, 1];
+// Stimmung je Schritt: 0 sonnig, 1 grau. Sie kippt langsam, von Klick zu Klick ziehen mehr Wolken auf.
+// Sie wird nie dunkel, nur kühler und blasser. Am Ende regnet es.
+const MOOD = [0, 0, 0.1, 0.2, 0.32, 0.46, 0.6, 0.82, 1, 1];
 
 // Zielzustand der Geräte. arrival: Sekunden nach dem Klick, bis die Datenspur am Gerät ankommt.
 // landed[schritt][name]: dasselbe für die Sendungen des Akts.
 export function targets(act, step, t, arrival, landed) {
   const after = (s, t0 = 0) => step > s || (step === s && t >= t0);
-  // Das Zimmer zwischen den Besuchen: alles aus, das Internet läuft. Von Besuch zu Besuch reißt der Himmel weiter auf.
-  // Werte um 0,6 meidet die Stimmung: dort ist die Sonne schon weg und der Himmel noch nicht hell.
-  const quiet = { mood: 0.95, hue: 'aus', levoit: 0, fan: 0, listening: 0, error: 0, candle: 0, steam: 0, internet: 1 };
+  // Das Zimmer zwischen den Besuchen: alles aus, das Internet läuft. Von Besuch zu Besuch lässt der Regen nach,
+  // und der Himmel reißt weiter auf.
+  const quiet = { mood: 0.95, rain: 0, hue: 'aus', levoit: 0, fan: 0, listening: 0, error: 0, candle: 0, steam: 0, internet: 1 };
   switch (act) {
     case 'reise':
-      return { ...quiet, fan: after(1, landed[1].wlan) && !after(2, landed[2].thread) ? 1 : 0 };
+      return { ...quiet, rain: 0.7, fan: after(1, landed[1].wlan) && !after(2, landed[2].thread) ? 1 : 0 };
     case 'grenze':
-      return { ...quiet, mood: 0.88, fan: after(2, landed[2].ein) ? 1 : 0 };
+      return { ...quiet, mood: 0.88, rain: 0.3, fan: after(2, landed[2].ein) ? 1 : 0 };
     case 'tuer':
       return { ...quiet, mood: 0.42 };
     case 'wg':
       return { ...quiet, mood: 0.42, fan: after(4, landed[4].befehl) && !after(6, landed[6].befehl) ? 1 : 0, internet: after(5, 1.9) ? 0 : 1 };
     case 'bruecke':
-      return { ...quiet, mood: 0.3, hue: after(2, landed[2].toggle) ? 'warm' : 'aus' };
-    case 'antwort': {
-      if (step === 0) return targets('heute', 9, 1e3, arrival);
-      // Die Sonne kommt zurück, die Kerze brennt wieder. Das Internet bleibt weg, und alles läuft trotzdem.
-      // Die Lampe wechselt erst die Farbe wie in Szene 1, am Ende leuchtet sie warm
-      return {
-        mood: 0, candle: 1, steam: 1, internet: 0, error: 0, listening: 0,
-        hue: after(2, landed[2].lampe) ? 'warm' : after(1, landed[1].lampe) ? 'violet' : 'amber',
-        levoit: after(1, landed[1].levoit) ? 1 : 0,
-        fan: after(1, landed[1].tapo) ? 1 : 0,
-      };
-    }
+      return { ...quiet, mood: 0.12, hue: after(2, landed[2].toggle) ? 'warm' : 'aus' };
   }
   return {
     mood: MOOD[step],
+    rain: after(8) ? 1 : after(7, 1.2) ? 0.4 : 0, // erst einzelne Tropfen, dann kräftiger Regen
     hue: after(6, arrival.alexaLamp) ? 'amber' : after(2, arrival.hue) ? 'violet' : 'warm',
     levoit: after(3, arrival.levoit) ? 1 : 0,
     fan: after(4, arrival.tapo) && !after(6, arrival.alexaFan) ? 1 : 0,
@@ -273,15 +255,12 @@ export function phoneState(act, step, t, landed, name) {
       return [wort(da, 'da'), wort(step === eigener && t > 0.7, 'tipp'), wort(an, 'an'), wort(name === 'handy' && step === 2, 'koppeln'), wort(after(5, 1.9), 'offline')].join(' ');
     }
     case 'tuer': { // die Anzeige wechselt, sobald im Flur der Schritt zu sehen war
-      const wechsel = [0, 3.0, 1.2, 1.9, 3.4, 1.9, 1.9, 1.2][step];
+      const wechsel = [0, 5.3, 4.0, 3.8, 3.9, 1.0, 3.0, 2.3][step];
       return `p${step > 0 && t < wechsel ? step - 1 : step}`;
     }
-    case 'antwort':
-      return [wort(after(1, landed[1].lampe), 'an'), wort(after(1, landed[1].levoit), 'an2'), wort(after(1, landed[1].tapo), 'an3'),
-        wort(step === 1 && t > 2.1, 'tipp2'), wort(step === 1 && t > 3.0, 'tipp3'), wort((step === 1 && t > 3.9) || (step === 2 && t > 2.3), 'tipp'), 'offline'].join(' ');
   }
   return '';
 }
 
-// Welchen Fahrplan die Datenspuren zeigen. Außerhalb von Szene 1 gibt es nur die Spur des Pilz-Zelts am Ende.
-export const traceStep = (act, step) => (act === 'heute' ? step : act === 'antwort' ? (step === 0 ? 9 : 'lokal') : -1);
+// Welchen Schritt von Szene 1 die Datenspuren zeigen. Außerhalb von Szene 1 gibt es keine Spuren.
+export const traceStep = (act, step) => (act === 'heute' ? step : -1);

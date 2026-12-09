@@ -54,14 +54,6 @@ canvas.szene {
 .reveal img.bild.da {
   visibility: visible;
 }
-/* Das Urteil unter dem Foto der letzten Szene. Es erscheint, wenn das Foto im Rahmen angekommen ist. */
-.reveal p.urteil {
-  margin: 34px 0 0;
-  font-size: 40px;
-  font-weight: 700;
-}
-.reveal .slides p.urteil.fragment.visible { transition-delay: 4.6s; }
-
 /* Auf einer Inhaltsfolie steht das Bild links unter dem Titel */
 .reveal section.office img.bild {
   position: absolute;
@@ -69,6 +61,21 @@ canvas.szene {
   top: 196px;
   height: 424px;
   margin: 0;
+}
+
+/* Foliennummer über einer Szene (js/deck.js). Auf der weißen Folie sieht sie aus wie die Office-Foliennummer. */
+.szenennummer {
+  position: fixed;
+  z-index: 60;
+  transform: translateX(-100%);
+  padding: 0.1em 0.7em;
+  margin-left: 0.7em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.85);
+  color: #595959;
+  font-family: "Calibri", "Carlito", sans-serif;
+  line-height: 1.2;
+  pointer-events: none;
 }
 
 /* Das Handy am Bildrand der Szene */
@@ -337,10 +344,10 @@ canvas.szene {
 /* Ein Fingertipp auf dem Schalter */
 .handy .a-tipp { position: absolute; right: 1.5vh; top: 50%; width: 4.6vh; height: 4.6vh; margin-top: -2.3vh; border-radius: 50%; background: #fff; opacity: 0; }
 @keyframes a-tipp { 0% { opacity: 0.55; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.7); } }
-.handy[data-zustand~="tipp"] .k1 .a-tipp, .handy[data-zustand~="tipp2"] .k2 .a-tipp, .handy[data-zustand~="tipp3"] .k3 .a-tipp { animation: a-tipp 0.7s ease-out; }
-.handy[data-zustand~="an"] .k1 .a-schalter, .handy[data-zustand~="an2"] .k2 .a-schalter, .handy[data-zustand~="an3"] .k3 .a-schalter { background: #34c759; }
-.handy[data-zustand~="an"] .k1 .a-schalter::after, .handy[data-zustand~="an2"] .k2 .a-schalter::after, .handy[data-zustand~="an3"] .k3 .a-schalter::after { transform: translateX(1.9vh); }
-.handy[data-zustand~="an"] .k1 .a-bild, .handy[data-zustand~="an2"] .k2 .a-bild, .handy[data-zustand~="an3"] .k3 .a-bild { background: #ffd166; box-shadow: 0 0 1.6vh rgba(255, 209, 102, 0.7); }
+.handy[data-zustand~="tipp"] .k1 .a-tipp { animation: a-tipp 0.7s ease-out; }
+.handy[data-zustand~="an"] .k1 .a-schalter { background: #34c759; }
+.handy[data-zustand~="an"] .k1 .a-schalter::after { transform: translateX(1.9vh); }
+.handy[data-zustand~="an"] .k1 .a-bild { background: #ffd166; box-shadow: 0 0 1.6vh rgba(255, 209, 102, 0.7); }
 .handy .a-titel.orange { color: #ff9f4a; }
 .handy .a-titel.klein { font-size: 2.3vh; }
 .handy .a-titel.gruen { color: #7ed957; }
@@ -370,7 +377,13 @@ canvas.szene {
 .handy .a-tafel b { color: #fff; font-size: 1.95vh; }
 .handy .a-tafel em { font-style: normal; font-size: 5vh; line-height: 1; color: #34c759; }
 .handy .a-tafel svg { width: 6vh; height: 6vh; --f: #ffd166; }
-.handy .a-sucher { width: 15vh; height: 15vh; border: 0.5vh solid #fff; border-radius: 2vh; margin-bottom: 1vh; }
+.handy .a-sucher {
+  position: relative; overflow: hidden; width: 15vh; height: 15vh; margin-bottom: 1vh;
+  border: 0.5vh solid #fff; border-radius: 2vh; background: #fff center 18% / 78% no-repeat;
+}
+/* der Strich des Scanners fährt über den Code */
+.handy .a-sucher i { position: absolute; left: 0; right: 0; top: 0; height: 0.5vh; background: #34c759; box-shadow: 0 0 1.5vh #34c759; animation: a-scan 1.3s ease-in-out infinite alternate; }
+@keyframes a-scan { to { top: calc(100% - 0.5vh); } }
 .handy[data-zustand~="p0"] .a-p0, .handy[data-zustand~="p1"] .a-p1, .handy[data-zustand~="p2"] .a-p2, .handy[data-zustand~="p3"] .a-p3,
 .handy[data-zustand~="p4"] .a-p4, .handy[data-zustand~="p5"] .a-p5, .handy[data-zustand~="p6"] .a-p6, .handy[data-zustand~="p7"] .a-p7 { opacity: 1; transform: none; }
 
