@@ -2,7 +2,7 @@
 // Ausschnitte in Folienpixeln: [links, oben, Breite, Höhe]. f = Klick der Folie (-1 = noch keiner), tf = Sekunden seit dem Klick.
 import { createEbene } from './ebene.js';
 import { createLeiste } from './leiste.js';
-import { createHandy, createBirne, createTaster, createSensor, createStecker, createBridge, createLaptop, createRouter, createFenster, createXiao } from './geraete.js';
+import { createHandy, createBirne, createTaster, createSensor, createStecker, createLaptop, createRouter, createFenster, createXiao } from './geraete.js';
 import { rampe } from './formen.js';
 
 const folie = (id) => document.getElementById(id);
@@ -21,15 +21,6 @@ export function setupModelle(Reveal) {
     createBirne([1004, 228, 188, 130], { anker: 'lampe', silhouette: 0, licht: () => 0.6, hof: 7.5 }),
     createTaster([1004, 347, 188, 130], { anker: 'taster', silhouette: 1 }),
     createSensor([1004, 467, 188, 130], { anker: 'sensor', silhouette: 2 }),
-  ]);
-
-  // Wie kommt ein Gerät ins Netz? Der Ring blinkt blau, bis das Gerät eingerichtet ist.
-  createEbene(folie('einrichtung'), Reveal, [
-    createHandy([80, 244, 250, 410], { yaw: 0.3 }),
-    createStecker([860, 304, 320, 290], {
-      led: (f, tf, t) => (f > 6 || (f === 6 && tf > 1.8) ? [1, 1] : [0, 0.55 + 0.45 * Math.sin(t * 5)]),
-    }),
-    createRouter([525, 502, 160, 140], { ab: 6 }),
   ]);
 
   // Wie reden Geräte miteinander? Taster und Controller erscheinen mit dem Mitschnitt.

@@ -2,6 +2,7 @@
 // Jeder Akt gehört zu einer Folie. "heute" ist Szene 1 nach szene-1-smart-home.md, die anderen Akte sind Besuche
 // im selben Zimmer (szenen-im-zimmer.md).
 import * as THREE from 'three';
+import { OPEN, ARRIVED } from './flur.js';
 
 const v = (p) => new THREE.Vector3(...p);
 
@@ -69,10 +70,11 @@ const HEUTE = [
 const ruhe = (p) => ({ camera: [{ pose: p, duration: 0.1 }], frozen: true });
 
 // Die Steckdose an der rechten Wand, daran der Ventilator
-const STECKER = pose([1.8, 1.26, 1.3], [2.38, 0.96, 0.15], [2.3, 1.15, 0.29], 5, 1.45);
+const STECKER = pose([1.8, 1.26, 1.3], [2.38, 0.96, 0.15], [2.3, 1.15, 0.29], 5, 1.6);
 const REGAL = pose([1.3, 1.46, 1.3], [1.42, 1.3, 0.2], [1.3, 1.25, 0.25], 5, 1.45);
 const RECHTS = pose([1.25, 1.34, 3.1], [1.55, 1.02, 0], [1.6, 1.2, 0.3], 0); // Regal, Steckdose und Ventilator
 const LINKS = { side: 'links', screen: 'steckdose' };
+const WG = pose([1.72, 1.24, 1.5], [2.4, 0.98, 0.15], [2.4, 1.05, 0.25], 0, 1.6); // nah an Steckdose und Ventilator
 
 // "reise": Wie reist eine Nachricht? Zweimal derselbe Zettel im selben Umschlag, erst im gelben, dann im grünen Flieger.
 const AUSLAGE = pose([0.2, 1.42, 4.95], [0.2, 1.3, 0], [0.2, 1.4, 4.33], 7);
@@ -131,24 +133,35 @@ const BRUECKE = [
   },
 ];
 
+// "tuer": Wie kommt ein Gerät ins Netz? Der Flur vor der Wohnungstür (flur.js). Am Ende fährt die Kamera durch die Tür ins Zimmer.
+const VOR_TUER = pose([0.82, 0.44, 6.72], [0.2, 0.42, 5.6], [0.1, 0.17, 5.9], 5);
+const AM_PAKET = pose([0.56, 0.24, 6.3], [0.13, 0.17, 5.92], [0.12, 0.17, 5.9], 6);
+const EINRICHTEN = { side: 'rechts', screen: 'einrichten' };
+const vorTuer = { camera: [{ pose: VOR_TUER, duration: 2.0 }], phone: EINRICHTEN };
+const TUER = [
+  ruhe(VOR_TUER),
+  { camera: [{ pose: AM_PAKET, duration: 2.0 }], phone: EINRICHTEN },
+  vorTuer, vorTuer, vorTuer, vorTuer, vorTuer,
+  { camera: [{ pose: VOR_TUER, duration: 1 }, { at: OPEN + 0.7, pose: TOTALE, duration: 3.6 }, { at: OPEN + 3.9, pose: WG, duration: 2.6 }], phone: EINRICHTEN, back: ARRIVED + 2.8 },
+];
+
 // "wg": Ein Gerät, mehrere Systeme. Zwei Handys, jedes stellt der Steckdose einen eigenen Hausausweis aus.
-const WG = pose([1.72, 1.24, 1.5], [2.4, 0.98, 0.15], [2.4, 1.05, 0.25], 0, 1.35);
 const APPLE = { side: 'links', screen: 'apple' };
 const GOOGLE = { side: 'rechts', screen: 'google' };
 const ausweis = (name, von, zettel, x) => ({
-  name, ab: 1.3, von, zettel, inhalt: 'zettel', bleibt: true, zettelSkala: 1.5,
+  name, ab: 1.3, von, zettel, inhalt: 'zettel', bleibt: true, zettelSkala: 2.1,
   parts: [['erscheinen', 'wlan'], ['flug', 'tapo', 1.5], ['entfalten'], ['halt', 0.5], ['ablegen', x, 0.1]],
 });
 const befehl = (von, zettel) => kurz('befehl', 1.0, von, 'tapo', 'wlan', 1.3, { zettel });
 const bericht = (nach, ab) => kurz('bericht', ab, 'tapo', nach, 'wlan', 1.2);
 const WG_STEPS = [
   ruhe(WG),
-  { camera: [{ pose: WG, duration: 1 }], phone: APPLE, shipments: [ausweis('a', 'handy', 'fabricA', -0.04)] },
+  { camera: [{ pose: WG, duration: 1 }], phone: APPLE, shipments: [ausweis('a', 'handy', 'fabricA', -0.07)] },
   {
     camera: [{ pose: WG, duration: 1 }], phone: APPLE, phone2: GOOGLE,
     shipments: [{ name: 'code', ab: 1.2, von: 'handy', zettel: 'code', inhalt: 'zettel', zettelSkala: 1.5, parts: [['zettel'], ['halt', 0.5], ['flug', 'handy2', 1.5], ['halt', 0.4], ['einziehen']] }],
   },
-  { camera: [{ pose: WG, duration: 1 }], phone: APPLE, phone2: GOOGLE, shipments: [ausweis('b', 'handy2', 'fabricB', 0.13)] },
+  { camera: [{ pose: WG, duration: 1 }], phone: APPLE, phone2: GOOGLE, shipments: [ausweis('b', 'handy2', 'fabricB', 0.18)] },
   { camera: [{ pose: WG, duration: 1 }], phone: APPLE, phone2: GOOGLE, shipments: [befehl('handy', 'ein'), bericht('handy2', 2.7)] },
   { camera: [{ pose: SHELF, duration: 1.7 }, { at: 3.4, pose: WG, duration: 2.2 }], phone: APPLE, phone2: GOOGLE },
   { camera: [{ pose: WG, duration: 1 }], phone: APPLE, phone2: GOOGLE, shipments: [befehl('handy2', 'aus'), bericht('handy', 2.7)], back: 7 },
@@ -183,14 +196,15 @@ export const ACTS = {
   reise: { picture: 'bild-reise', steps: REISE },
   grenze: { picture: 'bild-grenze', steps: GRENZE },
   bruecke: { picture: 'bild-bruecke', steps: BRUECKE },
+  tuer: { picture: 'bild-tuer', steps: TUER },
   wg: { picture: 'bild-wg', steps: WG_STEPS },
   antwort: { picture: 'bild-antwort', steps: ANTWORT },
 };
 
-// Schilder über den Geräten: Name, Station aus sendungen.js und Versatz in Metern
+// Schilder an der Regalkante unter einem Gerät: Text, Ort und Breite in Metern
 export const SIGNS = {
-  router: { text: 'Thread Border Router', at: [1.15, 1.43, 0.2], size: 0.34 },
-  bridge: { text: 'Hue Bridge', at: [1.52, 1.27, 0.2], size: 0.2 },
+  router: { text: 'Thread Border Router', at: [1.15, 1.115, 0.39], size: 0.3 },
+  bridge: { text: 'Hue Bridge', at: [1.52, 1.115, 0.39], size: 0.17 },
 };
 
 // Stimmung je Schritt: 0 sonnig, 1 grau. Sie wird nie dunkel, nur kühler und blasser.
@@ -208,6 +222,8 @@ export function targets(act, step, t, arrival, landed) {
       return { ...quiet, fan: after(1, landed[1].wlan) && !after(2, landed[2].thread) ? 1 : 0 };
     case 'grenze':
       return { ...quiet, mood: 0.88, fan: after(2, landed[2].ein) ? 1 : 0 };
+    case 'tuer':
+      return { ...quiet, mood: 0.42 };
     case 'wg':
       return { ...quiet, mood: 0.42, fan: after(4, landed[4].befehl) && !after(6, landed[6].befehl) ? 1 : 0, internet: after(5, 1.9) ? 0 : 1 };
     case 'bruecke':
@@ -255,6 +271,10 @@ export function phoneState(act, step, t, landed, name) {
       const an = after(4, name === 'handy' ? landed[4].befehl : landed[4].bericht) && !after(6, name === 'handy' ? landed[6].bericht : landed[6].befehl);
       const da = name === 'handy' ? after(1, landed[1].a) : after(3, landed[3].b);
       return [wort(da, 'da'), wort(step === eigener && t > 0.7, 'tipp'), wort(an, 'an'), wort(name === 'handy' && step === 2, 'koppeln'), wort(after(5, 1.9), 'offline')].join(' ');
+    }
+    case 'tuer': { // die Anzeige wechselt, sobald im Flur der Schritt zu sehen war
+      const wechsel = [0, 3.0, 1.2, 1.9, 3.4, 1.9, 1.9, 1.2][step];
+      return `p${step > 0 && t < wechsel ? step - 1 : step}`;
     }
     case 'antwort':
       return [wort(after(1, landed[1].lampe), 'an'), wort(after(1, landed[1].levoit), 'an2'), wort(after(1, landed[1].tapo), 'an3'),

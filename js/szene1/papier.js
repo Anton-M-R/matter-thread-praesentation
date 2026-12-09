@@ -55,6 +55,8 @@ const ZETTEL = {
   code: { kopf: 'Einrichtungscode', farbe: '#7F7F7F', zeilen: ['Code', '2741-883-0196'] },
   fabricA: { kopf: 'Hausausweis', farbe: '#ED7D31', zeilen: ['Apple Home', 'Fabric A'] },
   fabricB: { kopf: 'Hausausweis', farbe: '#70AD47', zeilen: ['Google Home', 'Fabric B'] },
+  zertifikat: { kopf: 'Geräte-Zertifikat', farbe: '#5B6B7F', zeilen: ['ACME Steckdose S1', 'signiert: ACME'] },
+  hausausweis: { kopf: 'Hausausweis', farbe: '#ED7D31', zeilen: ['Mein Zuhause', 'Gerät 8FC7'] },
 };
 export const ZW = 0.105, ZH = 0.074; // Zettel in Metern
 
@@ -81,6 +83,13 @@ function zettelTextur({ kopf, farbe, zeilen }) {
       zeilen.slice(1).forEach((z, i) => g.fillText(z, w / 2, 372 + i * 96, w - 70));
     }
   });
+}
+
+// Ein einzelnes Blatt mit dem Text eines Zettels, zum Beispiel ein Ausweis. breite in Metern.
+export function createZettel(name, breite = ZW) {
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(breite, breite * ZH / ZW), papier(zettelTextur(ZETTEL[name])));
+  mesh.castShadow = true;
+  return mesh;
 }
 
 // ---------- Umschlag ----------

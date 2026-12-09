@@ -14,6 +14,7 @@ import { createTraces, label } from './spuren.js';
 import { createPhone, createCard } from './handy.js';
 import { createPost } from './nachbearbeitung.js';
 import { createShipments } from './sendungen.js';
+import { createFlur } from './flur.js';
 
 const ASSETS = new URL('../../assets/szene1/', import.meta.url).href;
 const FOV = 50;
@@ -167,6 +168,7 @@ export async function createSzene1(canvas, slides) {
   const cameras = { 3: HEUTE[3].camera[0].pose.position, 4: HEUTE[4].camera[0].pose.position, wide: TOTALE.position };
   const traces = createTraces(graphics, room, cameras, post.depth, post.resolution);
   const shipments = createShipments(scene, room, camera);
+  const flur = createFlur(scene, room, camera);
   // Schilder über einzelnen Geräten, im Stil der Cloud-Schilder aus Szene 1
   const signs = Object.entries(SIGNS).map(([name, { text, at, size }]) => {
     const sign = label({}, text, new THREE.Vector3(...at), size, Math.max(512, text.length * 50));
@@ -373,6 +375,7 @@ export async function createSzene1(canvas, slides) {
     const points = locatePhones();
     traces.update(traceStep(act, step), stepTime, instantly ? 1e3 : dt, time, points.handy?.top ?? null, post.resolution.y);
     const moving = shipments.update(act, step, stepTime, time, points);
+    flur.update(act === 'tuer' ? step : -1, stepTime, time);
     sun.shadow.needsUpdate = moving; // Papier wirft Schatten, solange es im Bild ist
     for (const [name, phone] of Object.entries(phones)) phone.state(phoneState(act, step, stepTime, shipments.landed[act], name));
     card.state(phoneState(act, step, stepTime, shipments.landed[act], 'karte'));
@@ -466,13 +469,14 @@ export async function createSzene1(canvas, slides) {
     next = THREE.MathUtils.clamp(next, 0, ACTS[nextAct].steps.length - 1);
     if (nextAct === act && next === step && !leaving) return;
     const sameAct = nextAct === act;
-    const follows = sameAct && next === step + 1 && ((running && !leaving) || frozen);
-    const stepBack = sameAct && next === step - 1 && frozen; // aus dem Rahmen einen Klick zurück: das Bild wächst wieder auf
+    const alive = (running && !leaving) || frozen || (act === 'heute' && step === 0); // Szene 1 wartet bei Schritt 0 hinter der Folie
+    const follows = sameAct && alive && next === step + 1;
+    const stepBack = sameAct && frozen && next === step - 1; // aus dem Rahmen einen Klick zurück: das Bild wächst wieder auf
     if (frozen && !follows && !stepBack) { // Sprung aus einem eingefrorenen Bild: wie ein neuer Einstieg
       settle();
       frozen = false;
     }
-    const wasRunning = (running && !leaving) || frozen;
+    const wasRunning = sameAct && ((running && !leaving) || frozen); // ein anderer Akt beginnt immer neu
     leaving = false;
     if (!wasRunning) { // Einstieg aus der Folie oder mitten in die Szene
       slideTexture.image = drawSlide(slides);
@@ -485,8 +489,9 @@ export async function createSzene1(canvas, slides) {
     act = nextAct;
     step = next;
     stepTime = follows ? 0 : 1e3;
-    // Eingefroren: sofort im Rahmen. "back" ohne Klick davor: der Besuch ist schon vorbei.
-    if (def().frozen || (def().back !== undefined && !follows)) return freeze(wasRunning && !frozen);
+    // Eingefroren: Nach dem nächsten Klick wandert das Bild in den Rahmen, sonst steht es sofort dort.
+    // "back" ohne Klick davor: der Besuch ist schon vorbei.
+    if (def().frozen || (def().back !== undefined && !follows)) return freeze(follows && wasRunning && !frozen);
     setPhones(true);
     if (frozen) return unfreeze();
     if (!wasRunning && !follows) update(0, true);

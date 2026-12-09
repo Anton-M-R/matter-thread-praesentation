@@ -56,4 +56,4 @@ Kerze, Dampf, Staub im Licht, Pflanze und Baum bewegen sich leicht, Levoit-Lüft
 ## Offen
 
 - Was hängt am Tapo-Stecker? Bis dahin: Tischventilator.
-- Idee, nur wenn Zeit bleibt: dieselbe Szene am Ende des Vortrags mit Matter. Sonne und Kerze kehren zurück.
+- Dieselbe Szene am Ende des Vortrags mit Matter ist gebaut: Akt „antwort“ in `szenen-im-zimmer.md`.

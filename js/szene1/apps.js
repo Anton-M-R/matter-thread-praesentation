@@ -12,6 +12,16 @@ export const APPS = {
   apple: `${kopf('Apple Home', 'orange')}${gruppe('WG')}${kachel('k1 neu', 'Steckdose', 'Ventilator')}
     <div class="a-dialog"><b>Mit anderer App koppeln</b>Code für das nächste System<strong>2741-883-0196</strong></div>`,
   google: `${kopf('Google Home', 'gruen')}${gruppe('WG')}${kachel('k1 neu', 'Steckdose', 'Ventilator')}`,
+  // Einrichtung einer neuen Steckdose: Tafel p0 bis p7, der Zustand wählt eine aus
+  einrichten: `${kopf('Gerät hinzufügen', 'klein')}
+    <div class="a-tafel a-p0"><div class="a-sucher"></div>QR-Code scannen</div>
+    <div class="a-tafel a-p1"><em>✓</em><b>Code erkannt</b>3497-011-2332</div>
+    <div class="a-tafel a-p2"><b>Gerät gefunden</b>„Steckdose“<br>über Bluetooth</div>
+    <div class="a-tafel a-p3"><svg viewBox="0 0 100 100"><use href="#i-schloss"/></svg><b>Verbindung verschlüsselt</b></div>
+    <div class="a-tafel a-p4"><em>✓</em><b>Gerät ist echt</b>ACME ✓ &nbsp;→&nbsp; CSA ✓<br>von der CSA zertifiziert</div>
+    <div class="a-tafel a-p5"><b>Hausausweis ausgestellt</b>Mein Zuhause<br>Gerät 8FC7</div>
+    <div class="a-tafel a-p6"><svg viewBox="0 0 100 100"><use href="#i-schluessel"/></svg><b>Thread-Zugang übertragen</b></div>
+    <div class="a-tafel a-p7"><em>✓</em><b>Steckdose ist bereit</b></div>`,
   alle: `${kopf('Zuhause')}${gruppe('Arbeitszimmer')}${kachel('k1', 'Stehlampe', 'über Hue Bridge')}${kachel('k2', 'Luftreiniger', 'Matter')}${kachel('k3', 'Steckdose', 'Ventilator')}`,
 };
 

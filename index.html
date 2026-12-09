@@ -217,8 +217,8 @@
         <div class="form grau" style="left:900px;top:316px;width:292px;height:56px">IPv6 + UDP</div>
         <div class="form gold" style="left:900px;top:436px;width:292px;height:56px">WLAN</div>
         <div class="fragment fade-out" data-fragment-index="2"><div class="form gruen fragment" data-fragment-index="1" style="left:900px;top:436px;width:292px;height:56px">Thread</div></div>
-        <div class="form gold fragment" data-fragment-index="2" style="left:900px;top:436px;width:142px;height:56px">WLAN</div>
-        <div class="form gruen fragment" data-fragment-index="2" style="left:1050px;top:436px;width:142px;height:56px">Thread</div>
+        <div class="form gold fragment" data-fragment-index="2" style="left:900px;top:436px;width:146px;height:56px">WLAN</div>
+        <div class="form gruen fragment" data-fragment-index="2" style="left:1046px;top:436px;width:146px;height:56px">Thread</div>
         <div class="text mitte fragment" data-fragment-index="2" style="left:900px;top:260px;width:292px;font-size:24px;color:#2F528F;--verzug:5.0s"><b>dieselbe Sprache</b></div>
         <div class="text mitte fragment" data-fragment-index="2" style="left:900px;top:380px;width:292px;font-size:24px;color:#595959;--verzug:5.4s"><b>dieselbe Adresse</b></div>
         <div class="text mitte fragment" data-fragment-index="2" style="left:900px;top:500px;width:292px;font-size:24px;color:#548235;--verzug:5.8s"><b>nur die Straße wechselt</b></div>
@@ -535,90 +535,25 @@ endpoint::generic_switch::create(node, &amp;switch_config, ENDPOINT_FLAG_NONE, n
         </aside>
       </section>
 
-      <section id="einrichtung" class="office">
+      <section id="einrichtung" class="office" data-akt="tuer">
         <h2>Wie kommt ein Gerät ins Netz?</h2>
-        <!-- Schrittleiste -->
-        <div class="schritt" style="left:88px;top:188px">1 QR-Code</div>
-        <div class="schritt" style="left:247px;top:188px">2 Bluetooth</div>
-        <div class="schritt" style="left:406px;top:188px">3 Geheimcode</div>
-        <div class="schritt" style="left:565px;top:188px">4 Ausweis</div>
-        <div class="schritt" style="left:724px;top:188px">5 Hausausweis</div>
-        <div class="schritt" style="left:883px;top:188px">6 Schlüssel</div>
-        <div class="schritt" style="left:1042px;top:188px">7 Fertig</div>
-        <div class="schritt aktiv fragment" data-fragment-index="0" style="left:88px;top:188px">1 QR-Code</div>
-        <div class="schritt aktiv fragment" data-fragment-index="1" style="left:247px;top:188px">2 Bluetooth</div>
-        <div class="schritt aktiv fragment" data-fragment-index="2" style="left:406px;top:188px">3 Geheimcode</div>
-        <div class="schritt aktiv fragment" data-fragment-index="3" style="left:565px;top:188px">4 Ausweis</div>
-        <div class="schritt aktiv fragment" data-fragment-index="4" style="left:724px;top:188px">5 Hausausweis</div>
-        <div class="schritt aktiv fragment" data-fragment-index="5" style="left:883px;top:188px">6 Schlüssel</div>
-        <div class="schritt aktiv fragment" data-fragment-index="6" style="left:1042px;top:188px">7 Fertig</div>
-
-        <!-- Handy und Steckdose sind 3D-Modelle. Alles, was zwischen ihnen passiert, hängt an ihren Kanten. -->
-        <!-- Bluetooth funkt, bis das Gerät im Thread-Netz ist. Die Röhre ist der sichere Kanal vom Handy zur Steckdose. -->
-        <div class="fragment fade-out" data-fragment-index="6">
-          <div class="punkt-anker" data-anker="stecker">
-            <div class="welle fragment" data-fragment-index="1" style="left:0;top:0;--d:340px;--c:#5B9BD5;--dauer:2.4s;--mal:infinite"></div>
-            <div class="welle fragment" data-fragment-index="1" style="left:0;top:0;--d:340px;--c:#5B9BD5;--dauer:2.4s;--mal:infinite;--verzug:0.8s"></div>
-            <div class="welle fragment" data-fragment-index="1" style="left:0;top:0;--d:340px;--c:#5B9BD5;--dauer:2.4s;--mal:infinite;--verzug:1.6s"></div>
-          </div>
-          <div class="roehre fragment wisch" data-fragment-index="2" style="--verzug:0.5s" data-von-anker="display@1.04,0.5" data-nach-anker="steckerLinks" data-nach-versatz="-8,0">
-            <svg class="icon fragment zoom" data-fragment-index="2" style="--verzug:1.3s"><use href="#i-schloss"/></svg>
-          </div>
-        </div>
-
-        <!-- Handy -->
-        <div class="bildschirm b3d" data-bildschirm="display" style="width:220px;height:485px">
-          <div class="panel"><b>Gerät hinzufügen</b><div class="sucher"></div><span>QR-Code scannen</span></div>
-          <div class="panel fragment" data-fragment-index="0" style="--verzug:1.4s"><b>Code erkannt</b><span class="gross" style="color:#548235">✓</span><span>3497-011-2332</span></div>
-          <div class="panel fragment" data-fragment-index="1" style="--verzug:1.2s"><b>Gerät gefunden</b><span>„Steckdose“<br>über Bluetooth</span></div>
-          <div class="panel fragment" data-fragment-index="2" style="--verzug:1.3s"><svg class="mini"><use href="#i-schloss"/></svg><b>Verbindung verschlüsselt</b></div>
-          <div class="panel fragment" data-fragment-index="3" style="--verzug:3.2s"><span class="gross" style="color:#548235">✓</span><b>Gerät ist echt</b><span>von der CSA zertifiziert</span></div>
-          <div class="panel fragment" data-fragment-index="4" style="--verzug:1.9s"><b>Hausausweis ausgestellt</b></div>
-          <div class="panel fragment" data-fragment-index="5" style="--verzug:1.9s"><b>Thread-Zugang übertragen</b></div>
-          <div class="panel fragment" data-fragment-index="6" style="--verzug:1.8s"><span class="gross" style="color:#548235">✓</span><b>Steckdose ist bereit</b></div>
-        </div>
-
-        <div class="text mitte" data-anker="steckerUnten" data-versatz="0,36" style="width:180px;font-size:18px">neue Steckdose</div>
-
-        <!-- Klick 1: QR-Code scannen. Die Sichtlinien gehen von der Kamera oben am Handy zum Aufkleber. -->
-        <div class="fragment fade-out" data-fragment-index="1">
-          <i class="linie grau gestrichelt fragment" data-fragment-index="0" data-von-anker="display@1.0,-0.01" data-nach-anker="qroben"></i>
-          <i class="linie grau gestrichelt fragment" data-fragment-index="0" data-von-anker="display@1.0,-0.01" data-nach-anker="qrunten"></i>
-        </div>
-        <div class="punkt-anker" data-anker="qroben"><div class="scan fragment" data-fragment-index="0" style="left:-16px;top:0;width:32px;--weg:46px;--verzug:0.4s"></div></div>
-
-        <!-- Klick 3: beide kennen den Code. Aus ihm entsteht die Röhre. -->
-        <div class="fragment fade-out" data-fragment-index="3">
-          <div class="form gold fragment zoom" data-fragment-index="2" data-anker="display@1.04,0.5" data-versatz="90,-38" style="width:150px;height:28px;font-size:16px">3497-011-2332</div>
-          <div class="form gold fragment zoom" data-fragment-index="2" data-anker="steckerLinks" data-versatz="-98,-38" style="width:150px;height:28px;font-size:16px">3497-011-2332</div>
-        </div>
-
-        <!-- Klick 4: das Gerät schickt seinen Ausweis durch die Röhre. Das Handy prüft die Kette. -->
-        <div class="fragment fade-out" data-fragment-index="4">
-          <div class="paket ausweis ueber fragment" data-fragment-index="3" style="--dauer:1.8s" data-von-anker="steckerLinks" data-ueber-anker="display@1.04,0.5" data-ueber-versatz="110,0" data-nach-anker="display@1.04,0.5" data-nach-versatz="110,86"><b>Geräte-Zertifikat</b><span>ACME Steckdose S1</span><span>signiert: ACME</span></div>
-          <i class="pfeil grau fragment" data-fragment-index="3" style="--verzug:1.9s" data-von-anker="display@1.04,0.5" data-von-versatz="204,86" data-nach-anker="display@1.04,0.5" data-nach-versatz="238,86"></i>
-          <div class="form leer klein fragment zoom" data-fragment-index="3" data-anker="display@1.04,0.5" data-versatz="306,86" style="width:130px;height:40px;color:#548235;border-color:#548235;--verzug:2.2s"><b>ACME ✓</b></div>
-          <i class="pfeil grau fragment" data-fragment-index="3" style="--verzug:2.5s" data-von-anker="display@1.04,0.5" data-von-versatz="378,86" data-nach-anker="display@1.04,0.5" data-nach-versatz="412,86"></i>
-          <div class="form leer klein fragment zoom" data-fragment-index="3" data-anker="display@1.04,0.5" data-versatz="480,86" style="width:130px;height:40px;color:#548235;border-color:#548235;--verzug:2.8s"><b>CSA ✓</b></div>
-        </div>
-
-        <!-- Klick 5 und 6: Hausausweis und Schlüssel reisen durch die Röhre und bleiben an der Steckdose -->
-        <div class="paket ausweis ueber fragment" data-fragment-index="4" style="--c:#ED7D31;--dauer:1.8s" data-von-anker="display@1.04,0.5" data-ueber-anker="steckerLinks" data-ueber-versatz="-40,0" data-nach-anker="steckerOben" data-nach-versatz="0,-46"><b>Hausausweis</b><span>Mein Zuhause</span><span>Gerät 8FC7</span></div>
-        <div class="fragment fade-out" data-fragment-index="6">
-          <div class="paket nackt ueber fragment" data-fragment-index="5" style="--dauer:1.8s" data-von-anker="display@1.04,0.5" data-ueber-anker="steckerLinks" data-ueber-versatz="-40,0" data-nach-anker="steckerLinks" data-nach-versatz="-54,54"><svg class="mini" style="--f:#BF9000"><use href="#i-schluessel"/></svg></div>
-          <div class="text mitte fragment" data-fragment-index="5" data-anker="steckerLinks" data-versatz="-54,92" style="width:120px;font-size:15px;--verzug:1.8s">Thread-Zugang</div>
-        </div>
-
-        <!-- Klick 7: Bluetooth aus. Der Border Router erscheint als 3D-Modell. Die Steckdose hängt über ihn im Netz, das Handy erreicht sie über WLAN. -->
-        <div class="text mitte fragment" data-fragment-index="6" data-anker="router" data-versatz="0,48" style="width:160px;font-size:15px;--verzug:0.3s">Border Router</div>
-        <i class="linie gruen fragment" data-fragment-index="6" style="height:4px;--verzug:0.4s" data-von-anker="steckerEcke" data-nach-anker="router" data-abstand="0,62">
-          <span class="schild" style="color:#548235;--bei:36%">Thread</span>
-          <svg class="mini schild fragment" data-fragment-index="6" style="--f:#ED7D31;--bei:70%;--verzug:1.4s"><use href="#i-schloss"/></svg>
-        </i>
-        <i class="linie fragment" data-fragment-index="6" style="height:4px;--verzug:0.9s" data-von-anker="router" data-nach-anker="display@1.04,0.9" data-abstand="62,0">
-          <span class="schild" style="color:#2F528F;--bei:36%">WLAN</span>
-          <svg class="mini schild fragment" data-fragment-index="6" style="--f:#ED7D31;--bei:70%;--verzug:1.4s"><use href="#i-schloss"/></svg>
-        </i>
+        <!-- Der Flur vor der Wohnungstür (js/szene1/flur.js, Akt "tuer"). Die neue Steckdose steht auf ihrem Paket auf der Fußmatte. -->
+        <!-- Alles geht durch den Briefschlitz: Zertifikat hinein, Hausausweis und Schlüssel heraus. Bei Klick 7 geht die Tür auf. -->
+        <img id="bild-tuer" class="bild" alt="">
+        <div class="schritt" style="left:900px;top:196px;width:292px">1 QR-Code</div>
+        <div class="schritt aktiv fragment" data-fragment-index="0" style="left:900px;top:196px;width:292px">1 QR-Code</div>
+        <div class="schritt" style="left:900px;top:251px;width:292px">2 Bluetooth</div>
+        <div class="schritt aktiv fragment" data-fragment-index="1" style="left:900px;top:251px;width:292px">2 Bluetooth</div>
+        <div class="schritt" style="left:900px;top:306px;width:292px">3 Geheimcode</div>
+        <div class="schritt aktiv fragment" data-fragment-index="2" style="left:900px;top:306px;width:292px">3 Geheimcode</div>
+        <div class="schritt" style="left:900px;top:361px;width:292px">4 Ausweis</div>
+        <div class="schritt aktiv fragment" data-fragment-index="3" style="left:900px;top:361px;width:292px">4 Ausweis</div>
+        <div class="schritt" style="left:900px;top:416px;width:292px">5 Hausausweis</div>
+        <div class="schritt aktiv fragment" data-fragment-index="4" style="left:900px;top:416px;width:292px">5 Hausausweis</div>
+        <div class="schritt" style="left:900px;top:471px;width:292px">6 Schlüssel</div>
+        <div class="schritt aktiv fragment" data-fragment-index="5" style="left:900px;top:471px;width:292px">6 Schlüssel</div>
+        <div class="schritt" style="left:900px;top:526px;width:292px">7 Fertig</div>
+        <div class="schritt aktiv fragment" data-fragment-index="6" style="left:900px;top:526px;width:292px">7 Fertig</div>
         <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [4] Abschn. 5.1, 5.4, 4.13.1, 6.2, 11.22, 6.4, 11.8, 4.13.2</div>
         <aside class="notes">
           <p>Start: „Wie kommt so ein Gerät überhaupt ins Netz? Eine neue Steckdose, frisch ausgepackt. Sie kennt weder mein WLAN noch mein Thread-Netz. Der Ring blinkt blau: Ich bin neu.“</p>
