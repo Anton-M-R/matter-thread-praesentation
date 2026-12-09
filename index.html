@@ -123,7 +123,7 @@
       <!-- ===================== B. Die Idee ===================== -->
 
       <section id="wer" class="office">
-        <h2>Wer steht hinter Matter?</h2>
+        <h2>Warum Matter?</h2>
         <!-- eine Verpackung im Laden, als Office-Würfel -->
         <svg class="icon" style="left:88px;top:196px;width:300px;height:364px" viewBox="0 0 300 364">
           <path d="M1 40 40 1h259l-39 39z" fill="#F2F2F2" stroke="#7F7F7F" stroke-width="2"/>
@@ -225,22 +225,22 @@
 
         <div class="form" style="left:260px;top:255px;width:200px;height:60px">Matter</div>
         <div class="form grau" style="left:260px;top:321px;width:200px;height:60px">IPv6 + UDP</div>
-        <div class="form gruen" style="left:260px;top:387px;width:200px;height:60px">Thread</div>
+        <div class="form gold" style="left:260px;top:387px;width:200px;height:60px">WLAN</div>
         <div class="form" style="left:820px;top:255px;width:200px;height:60px">Matter</div>
         <div class="form grau" style="left:820px;top:321px;width:200px;height:60px">IPv6 + UDP</div>
-        <div class="form gruen" style="left:820px;top:387px;width:200px;height:60px">Thread</div>
-        <div class="form gold fragment" data-fragment-index="1" style="left:260px;top:387px;width:200px;height:60px">WLAN</div>
-        <div class="form gold fragment" data-fragment-index="1" style="left:820px;top:387px;width:200px;height:60px">WLAN</div>
+        <div class="form gold" style="left:820px;top:387px;width:200px;height:60px">WLAN</div>
+        <div class="form gruen fragment" data-fragment-index="1" style="left:260px;top:387px;width:200px;height:60px">Thread</div>
+        <div class="form gruen fragment" data-fragment-index="1" style="left:820px;top:387px;width:200px;height:60px">Thread</div>
 
         <i class="linie grau" data-von="360,447" data-nach="360,520"></i>
         <i class="linie grau" data-von="920,447" data-nach="920,520"></i>
-        <i class="linie gruen strasse" style="height:6px;margin-top:-3px" data-von="360,520" data-nach="920,520"></i>
-        <i class="linie strasse fragment" data-fragment-index="1" style="height:6px;margin-top:-3px;color:#BF9000" data-von="360,520" data-nach="920,520"></i>
-        <div class="text mitte" style="left:490px;top:536px;width:300px;font-size:22px;color:#548235"><b>Funk: Thread</b></div>
-        <div class="text mitte hinterlegt fragment" data-fragment-index="1" style="left:490px;top:536px;width:300px;font-size:22px;color:#BF9000"><b>Funk: WLAN</b></div>
+        <i class="linie strasse" style="height:6px;margin-top:-3px;color:#BF9000" data-von="360,520" data-nach="920,520"></i>
+        <i class="linie gruen strasse fragment" data-fragment-index="1" style="height:6px;margin-top:-3px" data-von="360,520" data-nach="920,520"></i>
+        <div class="text mitte" style="left:490px;top:536px;width:300px;font-size:22px;color:#BF9000"><b>Funk: WLAN</b></div>
+        <div class="text mitte hinterlegt fragment" data-fragment-index="1" style="left:490px;top:536px;width:300px;font-size:22px;color:#548235"><b>Funk: Thread</b></div>
 
-        <div class="reise fragment" data-fragment-index="0"><span class="b-funk">Thread</span><span class="b-ip">an fd00::12</span><span class="b-matter">Toggle</span></div>
-        <div class="reise fragment" data-fragment-index="1"><span class="b-funk wlan">WLAN</span><span class="b-ip">an fd00::12</span><span class="b-matter">Toggle</span></div>
+        <div class="reise fragment" data-fragment-index="0"><span class="b-funk wlan">WLAN</span><span class="b-ip">an fd00::12</span><span class="b-matter">Toggle</span></div>
+        <div class="reise fragment" data-fragment-index="1"><span class="b-funk">Thread</span><span class="b-ip">an fd00::12</span><span class="b-matter">Toggle</span></div>
 
         <i class="linie grau gestrichelt fragment" data-fragment-index="2" data-von="464,285" data-nach="816,285"></i>
         <i class="linie grau gestrichelt fragment" data-fragment-index="2" data-von="464,351" data-nach="816,351"></i>
@@ -251,9 +251,9 @@
         <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [4] Abschn. 2.2, 4.1.1.2 · [6]</div>
         <aside class="notes">
           <p>Start: „Links ein Handy, rechts eine Lampe. Beide haben jetzt denselben Stapel.“</p>
-          <p>Klick 1: „Das Handy schickt ‚Toggle‘. Auf dem Weg nach unten wird die Nachricht verpackt: erst IPv6 und UDP mit der Adresse der Lampe, dann ein Thread-Funkrahmen. Bei der Lampe wird alles wieder ausgepackt.“ (Warten, bis die Lampe angeht.)</p>
-          <p>Klick 2: „Jetzt dieselbe Nachricht über WLAN. Nur die äußerste Hülle ist anders. Der Matter-Teil und die Adresse bleiben genau gleich.“</p>
-          <p>Klick 3: „Matter ist also die Sprache, IPv6 die Adresse, Thread oder WLAN die Straße. Thread ist kein Konkurrent von Matter. Thread ist eine Straße, auf der Matter fahren kann.“</p>
+          <p>Klick 1: „Das Handy schickt ‚Toggle‘. Auf dem Weg nach unten wird die Nachricht verpackt: erst IPv6 und UDP mit der Adresse der Lampe, dann ein WLAN-Funkrahmen. Bei der Lampe wird alles wieder ausgepackt.“ (Warten, bis die Lampe angeht.)</p>
+          <p>Klick 2: „Jetzt dieselbe Nachricht über Thread. Nur die äußerste Hülle ist anders. Der Matter-Teil und die Adresse bleiben genau gleich.“</p>
+          <p>Klick 3: „Matter ist also die Sprache, IPv6 die Adresse, WLAN oder Thread die Straße. Thread ist kein Konkurrent von Matter. Thread ist eine Straße, auf der Matter fahren kann.“</p>
         </aside>
       </section>
 
