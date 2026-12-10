@@ -89,6 +89,17 @@
   </svg>
   <div class="reveal">
     <div class="slides">
+      <!-- Titelfolie im Office-Layout "Titelfolie". Hier begrüßen wir, die Frage ans Publikum kommt auf der nächsten Folie. -->
+      <section id="titel" class="office">
+        <h1 style="position:absolute;left:160px;top:196px;width:960px;margin:0;text-align:center;font-size:80px">Matter &amp; Thread</h1>
+        <div class="text mitte" style="left:160px;top:306px;width:960px;font-size:32px">Kommt jetzt Ordnung ins Smart Home?</div>
+        <div class="text mitte" style="left:160px;top:452px;width:960px">Anton Metzner · Ali Abbas Erkol</div>
+        <div class="text mitte grau" style="left:160px;top:488px;width:960px;font-size:20px">Vernetzte Systeme</div>
+        <aside class="notes">
+          <p>Begrüßung und kurze Einführung. Danach weiter zur Frage ans Publikum.</p>
+        </aside>
+      </section>
+
       <!-- Szene 1: Mein Smart Home. Jedes Fragment ist ein Klick aus szene-1-smart-home.md, Klick 9 ist die Folie danach. -->
       <section id="szene-1" data-akt="heute">
         <h1>Wer von euch hat Smart-Home-Geräte zuhause?</h1>
@@ -560,7 +571,7 @@ endpoint::generic_switch::create(node, &amp;switch_config, ENDPOINT_FLAG_NONE, n
           <p>Klick 1: „Also fragt sie nach. Sie liest den Descriptor, den Steckbrief, den jeder Endpoint hat. Die Lampe antwortet: Ich bin ein Dimmable Light, ich habe OnOff und LevelControl. Daraus baut die App selbst einen Schalter und einen Regler.“</p>
           <p>Klick 2: „Der Taster sagt: Ich bin ein Generic Switch, mit dem Cluster Switch. Er meldet Drücken und Loslassen. Die App zeigt, wann er zuletzt gedrückt wurde.“</p>
           <p>Klick 3: „Der Sensor ist ein Temperature Sensor mit TemperatureMeasurement. Die App zeigt einfach die Zahl. In Wirklichkeit liest die App das alles einmal bei der Einrichtung, mit einer einzigen Anfrage. Danach kennt sie das Gerät.“</p>
-          <p>Klick 4: „Und so wenig Code braucht ein Gerät, um sich so zu beschreiben. Eine Zeile, und der Taster ist ein Generic Switch. Den Rest liefert das SDK.“ (Nicht verraten: Das ist eine Zeile aus der ersten Version der Fernbedienung, <code>klicker/matter/schalter</code>. Die Auflösung kommt auf der Folie „Womit blättere ich hier eigentlich?“.)</p>
+          <p>Klick 4: „Und so wenig Code braucht ein Gerät, um sich so zu beschreiben. Eine Zeile, und der Taster ist ein Generic Switch. Den Rest liefert das SDK.“ (Nicht verraten: Die Fernbedienung in der Hand beschreibt sich mit derselben Art Zeile, <code>klicker/matter/schalter</code>. Die Auflösung kommt auf der Folie „Womit blättere ich hier eigentlich?“.)</p>
           <p>Fußnote: „Was ein Dimmable Light können muss, legt die CSA in der Spezifikation fest. Die gibt es kostenlos, und das Datenmodell liegt auch maschinenlesbar im Open-Source-Projekt connectedhomeip.“</p>
         </aside>
       </section>
@@ -747,7 +758,7 @@ endpoint::generic_switch::create(node, &amp;switch_config, ENDPOINT_FLAG_NONE, n
       <section id="klicker" class="office">
         <h2>Womit blättere ich hier eigentlich?</h2>
         <!-- Die Fernbedienung des Vortrags: zwei XIAO ESP32-C6 und der Laptop als 3D-Modelle. Jeder Klick hier ist ein echter Tastendruck, die Folie zeigt seinen Weg. -->
-        <!-- Alle Werte stehen so im Code: klicker/schalter, klicker/funkmodul, klicker/sdkconfig.defaults, klicker/laptop/klicker.py. -->
+        <!-- Alle Werte stehen so im Code: klicker/matter/schalter, klicker/matter/funkmodul, klicker/matter/matter_gruppe.cpp, klicker/laptop/klicker.py. -->
         <div class="text mitte" data-anker="fern" data-versatz="0,138" style="width:300px">Fernbedienung</div>
         <div class="text mitte grau" data-anker="fern" data-versatz="0,164" style="width:320px;font-size:17px">ESP32-C6 mit Taster an D1</div>
         <div class="text mitte" data-anker="funk" data-versatz="40,104" style="width:300px">Funkmodul</div>
@@ -755,68 +766,37 @@ endpoint::generic_switch::create(node, &amp;switch_config, ENDPOINT_FLAG_NONE, n
         <div class="text mitte" data-anker="laptop" data-versatz="0,108" style="width:300px">Laptop</div>
         <i class="linie grau" style="height:3px;margin-top:-1.5px" data-von-anker="funkKabel" data-nach-anker="laptop" data-abstand="4,150"><span class="schild" style="color:#595959">USB</span></i>
 
-        <!-- Klick 1 und 2: je ein Tastendruck. Das UDP-Paket fliegt über Thread zum Funkmodul, die Zeile KLICK über USB zum Laptop. -->
+        <!-- Klick 1 und 2: je ein Tastendruck. Der Matter-Befehl Toggle fliegt über Thread zum Funkmodul, die Zeile KLICK über USB zum Laptop. -->
         <i class="linie gruen strasse fragment" data-fragment-index="0" style="height:4px;margin-top:-2px" data-von-anker="fern" data-nach-anker="funk" data-abstand="120,96"><span class="schild">Thread</span></i>
         <div class="punkt-anker" data-anker="fernTaster">
           <div class="welle fragment" data-fragment-index="0" style="left:0;top:0;--d:90px;--c:#2F6FD0;--dauer:0.6s"></div>
           <div class="welle fragment" data-fragment-index="1" style="left:0;top:0;--d:90px;--c:#2F6FD0;--dauer:0.6s"></div>
         </div>
-        <div class="paket gruen fragment" data-fragment-index="0" style="--verzug:0.3s;--dauer:1.3s" data-von-anker="fern" data-nach-anker="funk" data-abstand="120,96">UDP an ff03::1 · Port 4711</div>
+        <div class="paket gruen fragment" data-fragment-index="0" style="--verzug:0.3s;--dauer:1.3s" data-von-anker="fern" data-nach-anker="funk" data-abstand="120,96">Matter · Toggle an Gruppe 1</div>
         <div class="paket fragment" data-fragment-index="0" style="--verzug:1.6s;--dauer:0.8s;background:#595959;border-color:#404040" data-von-anker="funkKabel" data-nach-anker="laptop" data-abstand="4,150">KLICK</div>
-        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:0.3s;--dauer:1.3s" data-von-anker="fern" data-nach-anker="funk" data-abstand="120,96">UDP an ff03::1 · Port 4711</div>
+        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:0.3s;--dauer:1.3s" data-von-anker="fern" data-nach-anker="funk" data-abstand="120,96">Matter · Toggle an Gruppe 1</div>
         <div class="paket fragment" data-fragment-index="1" style="--verzug:1.6s;--dauer:0.8s;background:#595959;border-color:#404040" data-von-anker="funkKabel" data-nach-anker="laptop" data-abstand="4,150">KLICK</div>
         <div class="text mitte code fragment" data-fragment-index="0" data-anker="laptop" data-versatz="0,134" style="width:330px;font-size:16px;--verzug:2.6s">„weiter“ → Reveal.next()</div>
 
-        <!-- Klick 2: der Code des Tastendrucks und die festen Netzdaten -->
-        <div class="fragment fade-out" data-fragment-index="2">
-          <div class="fenster fragment" data-fragment-index="1" style="left:88px;top:520px;width:690px;height:136px;--verzug:0.4s">
-            <div class="leiste"><i></i><i></i><i></i><span>schalter.c · Fernbedienung, gekürzt</span></div>
-            <div class="code" style="position:absolute;left:14px;top:36px;font-size:15px;line-height:1.55"><span style="color:#2F528F">otMessageInfo</span> ziel = {.mPeerPort = THREAD_NETZ_PORT};  <span style="color:#7F7F7F">// Port 4711</span>
-otIp6AddressFromString(<span style="color:#C55A11">"ff03::1"</span>, &amp;ziel.mPeerAddr);    <span style="color:#7F7F7F">// an alle im Netz</span>
-<span style="color:#2F528F">otMessage</span> *nachricht = otUdpNewMessage(ot, NULL);
-otUdpSend(ot, &amp;sender, nachricht, &amp;ziel);</div>
-          </div>
-          <div class="clusterkarte fragment zoom" data-fragment-index="1" style="left:806px;top:520px;width:386px;font-size:18px;--verzug:0.8s">
-            <div class="ck-kopf" style="padding:7px 14px">Thread-Netz „Klicker“</div>
-            <div class="ck-zeile" style="padding:6px 14px"><span class="ck-art">Funk</span>Kanal 25 · PAN-ID 0x4B4C</div>
-            <div class="ck-zeile" style="padding:6px 14px"><span class="ck-art">Funkmodul</span>Leader, baut das Netz auf</div>
-            <div class="ck-zeile" style="padding:6px 14px"><span class="ck-art">Fernbed.</span>Kind, wird nie Router</div>
-          </div>
+        <!-- Klick 2: der Code der Fernbedienung und was die beiden Geräte für Matter sind -->
+        <div class="fenster fragment" data-fragment-index="1" style="left:88px;top:520px;width:640px;height:136px;--verzug:0.4s">
+          <div class="leiste"><i></i><i></i><i></i><span>app_main.cpp · Fernbedienung, gekürzt</span></div>
+          <div class="code" style="position:absolute;left:14px;top:36px;font-size:15px;line-height:1.55">endpoint::<span style="color:#2F528F">on_off_light_switch</span>::create(node, &amp;config, …);
+<span style="color:#7F7F7F">// Tastendruck: Toggle an die Gruppe des Funkmoduls</span>
+OnOff::Commands::<span style="color:#2F528F">Toggle</span>::Type toggle;
+InvokeGroupCommandRequest(…, fabric, <span style="color:#C55A11">MATTER_GRUPPE</span>, toggle);</div>
         </div>
-
-        <!-- Klick 3: Die erste Version war ein Matter-Gerät. Ihr Code steht auf der Folie "Was kann dieses Gerät?", ihr Taster im Paket-Inspektor. -->
-        <div class="fragment" data-fragment-index="2" style="--verzug:0.4s">
-          <div class="text" style="left:88px;top:528px;width:120px;font-size:18px"><b>Version 1</b><br>Matter</div>
-          <div class="form klein grau" style="left:210px;top:522px;width:140px;height:50px;font-size:17px;line-height:1.1">Fernbedienung<br><span style="font-size:13px">Generic Switch</span></div>
-          <div class="form klein grau" style="left:375px;top:522px;width:140px;height:50px;font-size:17px;line-height:1.1">Funkmodul</div>
-          <i class="pfeil grau" data-von="353,547" data-nach="372,547"></i>
-          <div class="form klein grau" style="left:540px;top:522px;width:140px;height:50px;font-size:17px;line-height:1.1">Border Router</div>
-          <i class="pfeil grau" data-von="518,547" data-nach="537,547"></i>
-          <div class="form klein grau" style="left:705px;top:522px;width:140px;height:50px;font-size:17px;line-height:1.1">Matter-<br>Controller</div>
-          <i class="pfeil grau" data-von="683,547" data-nach="702,547"></i>
-          <div class="form klein grau" style="left:870px;top:522px;width:140px;height:50px;font-size:17px;line-height:1.1">Folie</div>
-          <i class="pfeil grau" data-von="848,547" data-nach="867,547"></i>
-          <div style="position:absolute;left:532px;top:512px;width:321px;height:68px;border:2px dashed #7F7F7F;box-sizing:border-box"></div>
-          <div class="text hinterlegt" style="left:654px;top:502px;font-size:15px;color:#595959;padding:0 6px">Docker</div>
-          <div class="marke nein" style="left:1032px;top:525px">✗</div>
-          <div class="text" style="left:1088px;top:527px;width:110px;font-size:17px;line-height:1.15">lief nicht stabil</div>
-          <div class="text" style="left:88px;top:608px;width:120px;font-size:18px"><b>Version 2</b><br>nur Thread</div>
-          <div class="form klein" style="left:210px;top:602px;width:140px;height:50px;font-size:17px;line-height:1.1">Fernbedienung<br><span style="font-size:13px">UDP-Paket</span></div>
-          <div class="form klein" style="left:375px;top:602px;width:140px;height:50px;font-size:17px;line-height:1.1">Funkmodul</div>
-          <i class="pfeil grau" data-von="353,627" data-nach="372,627"></i>
-          <div class="form klein" style="left:540px;top:602px;width:140px;height:50px;font-size:17px;line-height:1.1">Skript</div>
-          <i class="pfeil grau" data-von="518,627" data-nach="537,627"></i>
-          <div class="form klein" style="left:705px;top:602px;width:140px;height:50px;font-size:17px;line-height:1.1">Folie</div>
-          <i class="pfeil grau" data-von="683,627" data-nach="702,627"></i>
-          <div class="marke ja" style="left:867px;top:605px">✓</div>
-          <div class="text" style="left:923px;top:607px;width:270px;font-size:17px;line-height:1.15">zwei Geräte, kein Docker,<br>läuft seit Folie 1</div>
+        <div class="clusterkarte fragment zoom" data-fragment-index="1" style="left:752px;top:520px;width:440px;font-size:18px;--verzug:0.8s">
+          <div class="ck-kopf" style="padding:7px 14px">Zwei Matter-Geräte in einem Thread-Netz</div>
+          <div class="ck-zeile" style="padding:6px 14px"><span class="ck-art">Fernbed.</span>On/Off Light Switch · Thread-Kind</div>
+          <div class="ck-zeile" style="padding:6px 14px"><span class="ck-art">Funkmodul</span>On/Off Plug-in Unit · Thread-Leader</div>
+          <div class="ck-zeile" style="padding:6px 14px"><span class="ck-art">Einrichtung</span>keine: Schlüssel stehen fest im Code</div>
         </div>
-        <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [9] · [7] IPv6 Addressing</div>
+        <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [9] · [4] Kap. 4, Group Communication</div>
         <aside class="notes">
           <p>Start: „Eine Sache habe ich euch noch nicht gezeigt. Wer hat gemerkt, womit ich die ganze Zeit weiterblättere?“ (Fernbedienung hochhalten.)</p>
-          <p>Klick 1: „Das ist ein ESP32-C6 mit einem Taster. Jeder Druck schickt ein UDP-Paket ins Thread-Netz. Am Laptop steckt ein zweiter ESP32-C6. Er empfängt das Paket und schreibt ‚KLICK‘ auf USB. Ein kleines Skript sagt dem Deck: weiter.“</p>
-          <p>Klick 2: „Das ist der ganze Code für den Tastendruck. Die Adresse ff03::1 erreicht alle Geräte im Thread-Netz, die nicht schlafen. Das Netz hat genau zwei Geräte. Das Funkmodul ist der Leader. Die Fernbedienung ist sein Kind, also ein Endgerät wie der Fensterkontakt, nur dass sie nicht schläft.“</p>
-          <p>Klick 3: „Ehrlich gesagt ist das der zweite Versuch. Die erste Version war ein echtes Matter-Gerät. Ihren Code habt ihr bei ‚Was kann dieses Gerät?‘ gesehen, ihren Taster im Paket-Inspektor. Sie brauchte einen Border Router und einen Matter-Controller, beide in Docker auf dem Laptop. Das lief, aber nicht stabil genug für einen Vortrag. Für zwei Geräte reicht Thread allein.“</p>
+          <p>Klick 1: „Das ist ein ESP32-C6 mit einem Taster. Für Matter ist er ein Lichtschalter. Jeder Druck schickt den Befehl Toggle über Thread. Denselben Befehl hat vorhin das Handy an die Steckdose geschickt. Am Laptop steckt ein zweiter ESP32-C6. Für Matter ist er eine Steckdose. Er schaltet aber nichts, sondern schreibt ‚KLICK‘ auf USB. Ein kleines Skript sagt dem Deck: weiter.“</p>
+          <p>Klick 2: „Das ist der Code. Die erste Zeile kennt ihr von ‚Was kann dieses Gerät?‘, nur steht hier Lichtschalter statt Taster. Beim Tastendruck geht Toggle als Gruppennachricht raus. Das Funkmodul ist das einzige Mitglied der Gruppe. Das Thread-Netz hat genau zwei Geräte. Das Funkmodul ist der Leader. Die Fernbedienung ist sein Kind, also ein Endgerät wie der Fensterkontakt, nur dass sie nicht schläft. Eines habe ich abgekürzt: Es gab keine Einrichtung mit QR-Code. Zertifikate und Schlüssel stehen fest im Code. Mit echter Einrichtung bräuchte ich einen Controller und einen Border Router.“</p>
         </aside>
       </section>
 
@@ -855,7 +835,7 @@ otUdpSend(ot, &amp;sender, nachricht, &amp;ziel);</div>
         <aside class="notes">
           <p>Start: „Zurück zur Frage vom Anfang. Das waren die Probleme aus meinem Zimmer.“</p>
           <p>Klick 1: „Ein Gerät läuft in jeder App. Alle sprechen dieselbe Sprache. Es läuft lokal, auch ohne Internet. Und darunter liegt immer IPv6, egal über welchen Funk.“</p>
-          <p>Klick 2: „Zwei Dinge bleiben. Alte Geräte kommen nur über eine Bridge dazu. Und wer selbst baut, merkt schnell, wie viel Technik Matter braucht. Das habt ihr an meiner Fernbedienung gesehen.“</p>
+          <p>Klick 2: „Zwei Dinge bleiben. Alte Geräte kommen nur über eine Bridge dazu. Und wer selbst baut, merkt schnell, wie viel Technik Matter braucht. Meine Fernbedienung ist nur so einfach, weil ich die Einrichtung übersprungen habe.“</p>
           <p>Klick 3: „Meine Antwort: Ja, bei Sprache und Netz kommt Ordnung. Aufgeräumt ist aber noch nicht alles.“</p>
         </aside>
       </section>
