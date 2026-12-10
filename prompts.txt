@@ -1,5 +1,5 @@
 Prompts zur Präsentation "Matter & Thread: kommt jetzt Ordnung ins Smart Home?" (Vernetzte Systeme)
-Quelle: lokale T3-Code-Datenbank. Stand: 2026-12-10, 12:16 Uhr. Zeiten in deutscher Zeit.
+Quelle: lokale T3-Code-Datenbank. Stand: 2026-12-10, 14:03 Uhr. Zeiten in deutscher Zeit.
 Gesamter Kontext: Neben diesen Prompts bekamen die Agenten meine globalen Anweisungen (AGENTS.md) und Skills.
 Beides liegt in https://github.com/Anton-M-R/agent-skills
 Prompt-Nummer: [T<Thread> #<Prompt>].
@@ -16,13 +16,14 @@ Thread 1: Matter und Thread Folienklicker
       └─ Thread 5: Smart Home Präsentationseinstieg gestalten
 Thread 6: Präsentation Vernetzte Systeme finden
   └─ Thread 7: Präsentation mit 3D-Welten aufwerten
+Thread 8: Handout zur Vernetzte-Systeme-Präsentation
 
 ANTWORTZEITEN
 Gemessen: Start bis Ende jedes Laufs laut T3-Datenbank. Abgebrochene Läufe zählen bis zum Abbruch.
 Sub-Agenten innerhalb eines Laufs sind in seiner Dauer enthalten. Die Zeit zum Schreiben der Prompts ist nicht enthalten.
 
                                      Läufe         Dauer
-  ALLE THREADS                         131   11 h 22 min
+  ALLE THREADS                         134   11 h 39 min
   Thread 1                              47    2 h 00 min
   Thread 2                              17    1 h 21 min
   Thread 3                              15   16 min 01 s
@@ -30,21 +31,22 @@ Sub-Agenten innerhalb eines Laufs sind in seiner Dauer enthalten. Die Zeit zum S
   Thread 5                              10    3 h 10 min
   Thread 6                              31    1 h 41 min
   Thread 7                               9    2 h 40 min
+  Thread 8                               3   17 min 34 s
 
-Einige Läufe liefen gleichzeitig in verschiedenen Threads. Ohne Überschneidung: 11 h 03 min.
+Einige Läufe liefen gleichzeitig in verschiedenen Threads. Ohne Überschneidung: 11 h 21 min.
 Mittlere Dauer (Median): 57 s. Längster Lauf: 1 h 36 min.
 Nicht in der Tabelle: die Gemini-Reviews in Thread 3 als eigene Kind-Threads, zusammen 18 min 33 s.
 
 TOKENS UND GESCHÄTZTE API-KOSTEN
-Gezählt: Haupt-Agenten, Sub-Agenten und Review-Agenten aller 7 Threads.
-Stand: 2026-12-10, 12:16 Uhr. Beim Zählen lief kein Thread.
+Gezählt: Haupt-Agenten, Sub-Agenten und Review-Agenten aller 8 Threads.
+Stand: 2026-12-10, 14:03 Uhr. Beim Zählen lief kein Thread.
 Kosten: Listenpreise der APIs in US-Dollar. Die Abos selbst kosten anders.
 
                                          Gesamt      Input   Cache-Lesen Cache-Schreiben     Output      Kosten
-ALLE MODELLE                        361.440.096    400.346   351.791.170       6.657.925  2.590.655    237,67 $
+ALLE MODELLE                        369.521.829    400.448   359.579.446       6.869.936  2.671.999    245,88 $
 
 Nach Modell
-  Claude Fable 5.2                  242.807.185      1.532   237.118.523       4.082.652  1.604.478    174,28 $
+  Claude Fable 5.2                  250.888.918      1.634   244.906.799       4.294.663  1.685.822    182,48 $
   Claude Opus 5.5                   115.760.471      1.174   112.503.194       2.406.184    849.919     58,75 $
   GPT-6.2 Astra                       2.130.175     95.906     2.013.312               0     20.957      2,41 $
   Gemini 4 Neon                         416.320    301.708        28.970               0     85.642      2,19 $
@@ -71,6 +73,8 @@ Nach Thread
     Claude Haiku 5.5 (Sub-Agent)        107.901         14        30.060          64.702     13.125      0,01 $
   Thread 7                          110.650.456        500   108.690.056       1.339.006    620.894     68,00 $
     Claude Fable 5.2 (Haupt-Agent)  110.650.456        500   108.690.056       1.339.006    620.894     68,00 $
+  Thread 8                            8.081.733        102     7.788.276         212.011     81.344      8,20 $
+    Claude Fable 5.2 (Haupt-Agent)    8.081.733        102     7.788.276         212.011     81.344      8,20 $
 
 Preise je 1 Mio. Tokens (Input / Cache-Lesen / Cache-Schreiben 5 min / Cache-Schreiben 1 h / Output):
   Claude Fable 5.2   8 / 0.2 / 10 / 16 / 40
@@ -653,4 +657,32 @@ Ist der pr auch mit dem schon aktualisiert?
 
 Summe Thread 7: Tokens: 110.650.456 (Output 620.894) | ca. 68,00 $ | Dauer 2 h 40 min
 
-Summe: 96 Prompts in 7 Threads.
+==============================================================================
+THREAD 8: Handout zur Vernetzte-Systeme-Präsentation
+ID: 0afb47dd-3d9d-4b00-8372-53540cc278a6
+Neuer Thread ohne Kontext-Link. Handout zur Präsentation (max. 2 A4-Seiten).
+==============================================================================
+
+[T8 #1] 2026-12-10 13:42 | Claude Fable 5.2 | Level: high
+Tokens: 332.378 (Output 5.063) | ca. 1,10 $ | Dauer 57 s
+Wir müssen tatsächlich noch ein handout machen für die vernetzesysteme präsi. Wie würdest du die am ehesten aufbauen/sortieren um weiterhin dieses easy to follow format zu haben wo man es schnell versteht aber technisch alles relevante hat? (max 2 a4 seiten)
+
+[T8 #2] 2026-12-10 13:44 | Claude Fable 5.2 | Level: high
+Tokens: 7.032.210 (Output 75.068) | ca. 6,87 $ | Dauer 16 min 17 s
+Kannst du mir ein erstes handout generieren, damit ich einen überblick über die idee bekomme
+
+[T8 #3] 2026-12-10 13:48 | Claude Fable 5.2 | Level: high | Nachtrag während des laufenden Laufs
+Tokens: im Lauf oben enthalten
+Ich möchte aber auch wieder bilder von den 3d elementen haben. Die machen es visueller
+
+[T8 #4] 2026-12-10 14:00 | Claude Fable 5.2 | Level: high | Nachtrag während des laufenden Laufs
+Tokens: im Lauf oben enthalten
+kannst du das zig am ende bei matter auf viele oder ähnlicher wechseln
+
+[T8 #5] 2026-12-10 14:02 | Claude Fable 5.2 | Level: high
+Tokens: 717.145 (Output 1.213) | ca. 0,23 $ | Dauer 20 s
+Ok. Commit es auf main und push es
+
+Summe Thread 8: Tokens: 8.081.733 (Output 81.344) | ca. 8,20 $ | Dauer 17 min 34 s
+
+Summe: 101 Prompts in 8 Threads.
