@@ -10,6 +10,19 @@ const folie = (id) => document.getElementById(id);
 const puls = (t, von, bis) => rampe(t, von, 0.12) * (1 - rampe(t, bis, 0.25));
 
 export function setupModelle(Reveal) {
+  // Warum Thread? Klick 1: Das Fenster geht auf, die Meldung erreicht den Router über WLAN nach 2,2 s.
+  // Klick 4: dieselbe Meldung über Thread, sie kommt nach 1,8 s an.
+  createEbene(folie('warum-thread'), Reveal, [
+    createFenster([60, 170, 320, 270], {
+      abstand: 160,
+      offen: (f, tf) => (f > 0 ? 1 : f === 0 ? Math.min(tf / 0.95, 1) : 0),
+      led: (f, tf) => (f === 0 ? puls(tf, 0.95, 2.2) : f === 3 ? puls(tf, 0.6, 1.8) : 0),
+    }),
+    createRouter([470, 200, 220, 170], {
+      aktiv: (f, tf) => (f === 0 ? puls(tf, 2.2, 2.8) : f === 3 ? puls(tf, 1.8, 2.4) : 0),
+    }),
+  ]);
+
   // Wie reist eine Nachricht? Die Lampe geht an, wenn das Paket nach 7,6 s oben ankommt. Das zweite Toggle schaltet sie wieder aus.
   createEbene(folie('reise'), Reveal, [
     createHandy([30, 215, 220, 300], { yaw: 0.3 }),
@@ -99,7 +112,7 @@ export function setupModelle(Reveal) {
     createStecker([925, 226, 300, 265]),
   ]);
 
-  // Der Fensterkontakt funkt nur kurz. Klick 1: Fenster auf, der Kontakt sendet. Klick 2: er holt die wartende Nachricht ab.
+  // Der Fensterkontakt funkt nur kurz. Klick 1: Fenster auf, der Kontakt sendet. Klick 2: er holt die wartende Bestätigung ab.
   // Die LED des Kontakts brennt genau so lange, wie die Spur unten auf "Funk an" steht.
   createEbene(folie('thread-batterie'), Reveal, [
     createFenster([80, 168, 340, 280], {
