@@ -1,80 +1,16 @@
 """Baut das Zimmer für Szene 1 und speichert es als szene1.blend.
 
-Aufruf: Blender -b -P blender/szene1_build.py [-- --preview bild.png]
+Aufruf: Blender -b -P blender/szene1_build.py [-- --preview bild.png [--blick "x,y,z;x,y,z"]]
+--blick: Kamera und Ziel in den Koordinaten von three.js (Y oben), ohne Angabe die Totale.
 
 Koordinaten (Blender, Z oben): Rückwand bei y = 0, das Zimmer liegt bei y < 0.
 "f" in den Kommentaren ist der Abstand vor der Rückwand (y = -f).
 """
-import math
 import pathlib
-import random
 import sys
 
-import bmesh
-import bpy
-import numpy as np
-from mathutils import Matrix, Vector
-
-HERE = pathlib.Path(__file__).parent
-PH = HERE / "polyhaven"
-GEN = HERE / "gen"
-GEN.mkdir(exist_ok=True)
-
-W, D, H = 5.8, 5.2, 2.6          # Zimmer: Breite, Tiefe, Höhe
-WALL = 0.30                       # Tiefe der Fensterlaibung
-BWIN = (-2.0, -0.65, 0.95, 2.25)  # Fenster Rückwand: x0, x1, z0, z1
-LWIN = (1.9, 3.3, 0.95, 2.25)     # Fenster linke Wand: f0, f1, z0, z1
-SUN_DIR = Vector((0.55, -0.60, -0.58)).normalized()  # Richtung der Sonnenstrahlen
-
-bpy.ops.wm.read_factory_settings(use_empty=True)
-scene = bpy.context.scene
-col = scene.collection
-rnd = random.Random(7)
-
-
-# ---------------------------------------------------------------- Materialien
-
-def image(path, non_color=False):
-    img = bpy.data.images.load(str(path), check_existing=True)
-    if non_color:
-        img.colorspace_settings.name = "Non-Color"
-    return img
-
-
-def material(name, color=(0.8, 0.8, 0.8), rough=0.5, metal=0.0, tex=None, diff=True,
-             normal=1.0, emission=None, strength=1.0, uv=1.0):
-    """Principled-Material. tex: Ordner in polyhaven/ mit diff.jpg, nor.jpg, arm.jpg. uv: Kachelgröße in m."""
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    m["uv"] = uv
-    nt = m.node_tree
-    b = nt.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (*color, 1)
-    b.inputs["Roughness"].default_value = rough
-    b.inputs["Metallic"].default_value = metal
-    if emission:
-        b.inputs["Emission Color"].default_value = (*emission, 1)
-        b.inputs["Emission Strength"].default_value = strength
-    if tex:
-        d = PH / tex if isinstance(tex, str) else tex
-        if diff:
-            t = nt.nodes.new("ShaderNodeTexImage")
-            t.image = image(d / "diff.jpg") if (d / "diff.jpg").exists() else image(d)
-            nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
-        if (d / "arm.jpg").exists():
-            arm = nt.nodes.new("ShaderNodeTexImage")
-            arm.image = image(d / "arm.jpg", True)
-            sep = nt.nodes.new("ShaderNodeSeparateColor")
-            nt.links.new(arm.outputs["Color"], sep.inputs["Color"])
-            nt.links.new(sep.outputs["Green"], b.inputs["Roughness"])
-            nt.links.new(sep.outputs["Blue"], b.inputs["Metallic"])
-            n = nt.nodes.new("ShaderNodeTexImage")
-            n.image = image(d / "nor.jpg", True)
-            nm = nt.nodes.new("ShaderNodeNormalMap")
-            nm.inputs["Strength"].default_value = normal
-            nt.links.new(n.outputs["Color"], nm.inputs["Color"])
-            nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
-    return m
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from bau import *  # noqa: E402,F403
 
 
 def perforation_texture():
@@ -118,168 +54,8 @@ def substrate_texture():
     return GEN / "substrat.png"
 
 
-M = dict(
-    wall=material("Wand", (0.86, 0.84, 0.80), 0.9, tex="painted_plaster_wall", diff=False, normal=0.6, uv=1.6),
-    ceiling=material("Decke", (0.88, 0.88, 0.87), 0.95),
-    floor=material("Boden", tex="laminate_floor_02", uv=2.6),
-    rug=material("Teppich", (0.78, 0.72, 0.62), 1.0, tex="wool_boucle", diff=False, normal=1.5, uv=0.5),
-    paint=material("Lack_Weiss", (0.88, 0.88, 0.86), 0.35),
-    oak=material("Eiche", tex="oak_veneer_01", uv=1.5),
-    steel=material("Stahl_Schwarz", (0.03, 0.03, 0.035), 0.45, 1.0),
-    chrome=material("Chrom", (0.75, 0.75, 0.76), 0.25, 1.0),
-    alu=material("Alu", (0.78, 0.79, 0.80), 0.4, 1.0),
-    black=material("Kunststoff_Schwarz", (0.025, 0.025, 0.028), 0.42),
-    dark=material("Kunststoff_Grau", (0.10, 0.10, 0.11), 0.5),
-    white=material("Kunststoff_Weiss", (0.88, 0.88, 0.87), 0.38),
-    red=material("Kunststoff_Rot", (0.55, 0.04, 0.07), 0.4),
-    screen=material("Bildschirm", (0.0, 0.0, 0.0), 0.15, emission=(1, 1, 1), strength=1.0),
-    glass=material("Glas", (0.9, 0.95, 0.95), 0.02),
-    shade=material("Lampenschirm", (0.90, 0.84, 0.72), 0.9, tex="rough_linen", diff=False, normal=1.0, uv=0.4),
-    bulb=material("Hue_Birne", (1, 1, 1), 0.4, emission=(1.0, 0.85, 0.65), strength=20.0),
-    echo=material("Echo_Stoff", (0.20, 0.21, 0.23), 0.95, tex="cotton_jersey", diff=False, normal=2.0, uv=0.08),
-    ring=material("Echo_Ring", (0.02, 0.02, 0.02), 0.3),
-    ceramic=material("Keramik", (0.12, 0.25, 0.34), 0.18),
-    plate=material("Keramik_Hell", (0.82, 0.80, 0.75), 0.25),
-    tea=material("Tee", (0.30, 0.10, 0.02), 0.03),
-    wax=material("Wachs", (0.90, 0.86, 0.76), 0.55),
-    wick=material("Docht", (0.02, 0.02, 0.02), 0.9),
-    canvas=material("Zelt_Stoff", (0.025, 0.025, 0.028), 0.85, tex="rough_linen", diff=False, normal=1.2, uv=0.25),
-    mylar=material("Zelt_Folie", (0.80, 0.80, 0.80), 0.32, 1.0),
-    substrate=material("Substrat", rough=0.95, tex=substrate_texture(), uv=0.3),
-    cap=material("Pilz_Hut", (0.62, 0.42, 0.26), 0.5),
-    stem=material("Pilz_Stiel", (0.93, 0.9, 0.83), 0.75),
-    pcb=material("Platine", (0.02, 0.10, 0.05), 0.5),
-    blade=material("Ventilator_Fluegel", (0.55, 0.60, 0.65), 0.3),
-    led_green=material("LED_Gruen", (0, 0, 0), 0.3, emission=(0.1, 1.0, 0.2), strength=6.0),
-    led_blue=material("LED_Blau", (0, 0, 0), 0.3, emission=(0.2, 0.5, 1.0), strength=6.0),
-    led_red=material("LED_Rot", (0, 0, 0), 0.3, emission=(1.0, 0.1, 0.05), strength=6.0),
-    display=material("Display", (0.01, 0.01, 0.012), 0.1),
-    led_strip=material("LED_Leiste", (0, 0, 0), 0.3, emission=(1.0, 0.85, 0.95), strength=8.0),
-    grass=material("Gras", tex="leafy_grass", uv=2.0),
-)
+M["substrate"] = material("Substrat", rough=0.95, tex=substrate_texture(), uv=0.3)
 M["perf"] = material("Levoit_Lochblech", rough=0.4, tex=perforation_texture(), uv=1.0)
-
-
-# ------------------------------------------------------------------ Geometrie
-
-def finish(bm, name, mat, angle=35.0):
-    limit = math.radians(angle)
-    for f in bm.faces:
-        f.smooth = True
-    for e in bm.edges:
-        if len(e.link_faces) == 2 and e.calc_face_angle() > limit:
-            e.smooth = False
-    me = bpy.data.meshes.new(name)
-    bm.to_mesh(me)
-    bm.free()
-    ob = bpy.data.objects.new(name, me)
-    col.objects.link(ob)
-    me.materials.append(mat)
-    return ob
-
-
-def box(name, lo, hi, mat, bevel=0.002):
-    lo, hi = Vector(lo), Vector(hi)
-    bm = bmesh.new()
-    bmesh.ops.create_cube(bm, size=1.0)
-    bmesh.ops.scale(bm, vec=hi - lo, verts=bm.verts)
-    bmesh.ops.translate(bm, vec=(lo + hi) / 2, verts=bm.verts)
-    if bevel:
-        bevel = min(bevel, min(hi - lo) * 0.45)
-        bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=2, profile=0.5, affect="EDGES")
-    return finish(bm, name, mat)
-
-
-def lathe(name, profile, mat, loc=(0, 0, 0), segs=48, angle=35.0):
-    """Rotationskörper um die Z-Achse. profile: Liste aus (Radius, Höhe)."""
-    bm = bmesh.new()
-    rings = []
-    for r, z in profile:
-        if r < 1e-6:
-            rings.append([bm.verts.new((0, 0, z))])
-        else:
-            rings.append([bm.verts.new((r * math.cos(2 * math.pi * i / segs), r * math.sin(2 * math.pi * i / segs), z))
-                          for i in range(segs)])
-    for a, b in zip(rings, rings[1:]):
-        if len(a) == 1 and len(b) == 1:
-            continue
-        for i in range(segs):
-            j = (i + 1) % segs
-            if len(a) == 1:
-                bm.faces.new((a[0], b[i], b[j]))
-            elif len(b) == 1:
-                bm.faces.new((a[i], a[j], b[0]))
-            else:
-                bm.faces.new((a[i], a[j], b[j], b[i]))
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bmesh.ops.translate(bm, vec=Vector(loc), verts=bm.verts)
-    return finish(bm, name, mat, angle)
-
-
-def cyl(name, a, b, r, mat, segs=24, r2=None):
-    """Zylinder von Punkt a nach Punkt b."""
-    a, b = Vector(a), Vector(b)
-    h = (b - a).length
-    ob = lathe(name, [(0, 0), (r, 0), (r if r2 is None else r2, h), (0, h)], mat, segs=segs)
-    rot = Vector((0, 0, 1)).rotation_difference(b - a).to_matrix().to_4x4()
-    ob.data.transform(Matrix.Translation(a) @ rot)
-    return ob
-
-
-def sphere(name, c, radius, mat, scale=(1, 1, 1), segs=24):
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=segs, v_segments=segs // 2, radius=radius)
-    bmesh.ops.scale(bm, vec=scale, verts=bm.verts)
-    bmesh.ops.translate(bm, vec=Vector(c), verts=bm.verts)
-    return finish(bm, name, mat, 80)
-
-
-def cable(name, points, r, mat):
-    cu = bpy.data.curves.new(name, "CURVE")
-    cu.dimensions = "3D"
-    cu.bevel_depth = r
-    cu.bevel_resolution = 2
-    sp = cu.splines.new("NURBS")
-    sp.points.add(len(points) - 1)
-    for p, co in zip(sp.points, points):
-        p.co = (*co, 1)
-    sp.use_endpoint_u = True
-    sp.order_u = 3
-    tmp = bpy.data.objects.new(name, cu)
-    col.objects.link(tmp)
-    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bpy.data.objects.remove(tmp)
-    ob = bpy.data.objects.new(name, me)
-    col.objects.link(ob)
-    me.materials.append(mat)
-    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    return ob
-
-
-def join(parts, name):
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in parts:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]
-    if len(parts) > 1:
-        bpy.ops.object.join()
-    parts[0].name = name
-    parts[0].data.name = name
-    return parts[0]
-
-
-def place(ob, loc, rot_z=0.0, scale=1.0):
-    ob.matrix_world = Matrix.Translation(loc) @ Matrix.Rotation(rot_z, 4, "Z") @ Matrix.Scale(scale, 4)
-    return ob
-
-
-def anchor(name, loc, parent=None):
-    """Leerer Punkt, an dem three.js später einen Effekt aufhängt."""
-    e = bpy.data.objects.new(name, None)
-    col.objects.link(e)
-    e.location = loc
-    e.parent = parent
-    return e
 
 
 # ---------------------------------------------------------------------- Raum
@@ -379,26 +155,60 @@ def room():
     outside(box("Aussen_Boden", (-60, -60, -0.45), (60, 60, -0.4), M["grass"], bevel=0))
 
 
-def window(name, width, height, to_world):
-    """Fenster in lokalen Koordinaten: x entlang der Breite, y nach außen, z ab Brüstung."""
+def casement(name, width, height, to_world):
+    """Fenster mit zwei Flügeln. Der rechte geht nach innen auf: Sein Ursprung liegt an den Bändern, three.js dreht ihn.
+    Am festen linken Flügel sitzt der Fensterkontakt, am rechten sein Magnet."""
     w, h = width, height
     fr, dp0, dp1 = 0.06, 0.08, 0.15
-    parts = [
-        box("f", (0, dp0, 0), (fr, dp1, h), M["paint"], 0.004),
-        box("f", (w - fr, dp0, 0), (w, dp1, h), M["paint"], 0.004),
-        box("f", (0, dp0, 0), (w, dp1, fr), M["paint"], 0.004),
-        box("f", (0, dp0, h - fr), (w, dp1, h), M["paint"], 0.004),
-        box("f", (w / 2 - 0.055, dp0 - 0.012, fr * 0.5), (w / 2 + 0.055, dp1, h - fr * 0.5), M["paint"], 0.004),
+    p, s0, s1 = 0.05, dp0 - 0.02, dp0 + 0.035  # Flügelprofil: Breite, vorn, hinten
+    m = w / 2
+
+    def sash(x0, x1):
+        z0, z1 = fr - 0.01, h - fr + 0.01
+        return [
+            box("f", (x0, s0, z0), (x0 + p, s1, z1), M["paint"], 0.004), box("f", (x1 - p, s0, z0), (x1, s1, z1), M["paint"], 0.004),
+            box("f", (x0 + p, s0, z0), (x1 - p, s1, z0 + p), M["paint"], 0.004), box("f", (x0 + p, s0, z1 - p), (x1 - p, s1, z1), M["paint"], 0.004),
+        ]
+
+    def pane(name, x0, x1):
+        glass = box(name, (x0 + p * 0.5, 0.105, fr), (x1 - p * 0.5, 0.109, h - fr), M["glass"], 0)
+        glass["nolm"] = 1
+        glass.hide_render = True  # Glas kommt erst in three.js dazu, in Cycles würde es das Licht schlucken
+        return glass
+
+    left = (fr - 0.01, m - 0.02)
+    right = (m + 0.02, w - fr + 0.01)
+    frame = join([
+        box("f", (0, dp0, 0), (fr, dp1, h), M["paint"], 0.004), box("f", (w - fr, dp0, 0), (w, dp1, h), M["paint"], 0.004),
+        box("f", (fr, dp0, 0), (w - fr, dp1, fr), M["paint"], 0.004), box("f", (fr, dp0, h - fr), (w - fr, dp1, h), M["paint"], 0.004),
+        box("f", (m - 0.03, dp0, fr), (m + 0.03, dp1, h - fr), M["paint"], 0.004),
         box("f", (-0.04, -0.04, -0.028), (w + 0.04, dp0 + 0.02, 0.0), M["paint"], 0.006),  # Fensterbank
-        cyl("f", (w / 2 + 0.02, dp0 - 0.012, h * 0.45), (w / 2 + 0.02, dp0 - 0.05, h * 0.45), 0.012, M["alu"]),
-        box("f", (w / 2 + 0.008, dp0 - 0.062, h * 0.45 - 0.11), (w / 2 + 0.032, dp0 - 0.046, h * 0.45 + 0.012), M["alu"], 0.005),
-    ]
-    frame = join(parts, name)
+        *sash(*left),
+    ], name)
     frame.matrix_world = to_world
-    glass = box(name + "_Glas", (fr * 0.5, 0.11, fr * 0.5), (w - fr * 0.5, 0.114, h - fr * 0.5), M["glass"], 0)
-    glass.matrix_world = to_world
-    glass["nolm"] = 1
-    glass.hide_render = True  # Glas kommt erst in three.js dazu, in Cycles würde es das Licht schlucken
+    pane(name + "_Glas", *left).matrix_world = to_world
+
+    # Fensterkontakt: Gehäuse mit LED am festen Flügel, es ragt bis an den Spalt
+    kz = h * 0.8
+    box("Kontakt", (m - 0.05, s0 - 0.017, kz - 0.036), (m + 0.014, s0, kz + 0.036), M["white"], 0.005).matrix_world = to_world
+    led = box("Kontakt_LED", (m - 0.006, s0 - 0.0176, kz + 0.02), (m + 0.002, s0 - 0.0166, kz + 0.026), M["led_green"], 0)
+    led.matrix_world = to_world
+    led["nolm"] = 1
+
+    # Der rechte Flügel, mit Griff und Magnet, in Koordinaten ab seinen Bändern
+    hinge = Vector((right[1], s0, 0))
+    wing = join([
+        *sash(*right),
+        cyl("f", (right[0] + p / 2, s0, h * 0.45), (right[0] + p / 2, s0 - 0.04, h * 0.45), 0.012, M["alu"]),
+        box("f", (right[0] + p / 2 - 0.012, s0 - 0.052, h * 0.45 - 0.11), (right[0] + p / 2 + 0.012, s0 - 0.036, h * 0.45 + 0.012), M["alu"], 0.005),
+        box("f", (m + 0.022, s0 - 0.013, kz - 0.022), (m + 0.036, s0, kz + 0.022), M["white"], 0.004),
+    ], name + "_Fluegel")
+    glass = pane(name + "_Fluegel_Glas", *right)
+    for ob in (wing, glass):
+        ob.data.transform(Matrix.Translation(-hinge))
+        ob.matrix_world = to_world @ Matrix.Translation(hinge)
+    glass.parent = wing
+    glass.matrix_parent_inverse = wing.matrix_world.inverted()
 
 
 def radiator():
@@ -545,9 +355,20 @@ def cylinder_uv(ob, around, per_m):
 
 
 def router(x, f, z):
-    parts = [box("r", (x - 0.11, -f - 0.075, z), (x + 0.11, -f + 0.075, z + 0.034), M["white"], 0.007)]
-    for dx in (-0.085, 0.085):
-        parts.append(cyl("r", (x + dx, -f + 0.07, z + 0.02), (x + dx * 1.15, -f + 0.085, z + 0.19), 0.006, M["white"], segs=12))
+    parts = [box("r", (x - 0.11, -f - 0.075, z + 0.004), (x + 0.11, -f + 0.075, z + 0.034), M["white"], 0.007)]
+    for dx in (-0.09, 0.09):  # Füße
+        for dy in (-0.055, 0.055):
+            parts.append(cyl("r", (x + dx, -f + dy, z), (x + dx, -f + dy, z + 0.006), 0.008, M["dark"], segs=12))
+    for i in range(7):  # Lüftungsschlitze im Deckel
+        y = -f - 0.032 + i * 0.011
+        parts.append(box("r", (x - 0.07, y, z + 0.0336), (x + 0.07, y + 0.0035, z + 0.0345), M["dark"], 0))
+    # dunkles Band an der Front, in dem die LEDs sitzen
+    parts.append(box("r", (x - 0.092, -f - 0.0755, z + 0.0105), (x + 0.036, -f - 0.074, z + 0.0225), M["black"], 0))
+    for dx in (-0.085, 0.085):  # Antennen mit Gelenk
+        parts.append(cyl("r", (x + dx - 0.011, -f + 0.078, z + 0.022), (x + dx + 0.011, -f + 0.078, z + 0.022), 0.0085, M["white"], segs=16))
+        parts.append(cyl("r", (x + dx, -f + 0.078, z + 0.022), (x + dx * 1.15, -f + 0.092, z + 0.19), 0.0065, M["white"], segs=12, r2=0.0045))
+    for dx in (-0.03, 0.0, 0.03, 0.06):  # Buchsen an der Rückseite
+        parts.append(box("r", (x + dx - 0.008, -f + 0.0745, z + 0.01), (x + dx + 0.008, -f + 0.0755, z + 0.024), M["cable_yellow"] if dx < 0.05 else M["black"], 0))
     join(parts, "Router")
     for i, key in enumerate(("Power", "Internet", "WLAN", "LAN", "Info")):
         cx = x - 0.07 + i * 0.022
@@ -565,19 +386,69 @@ def hue_bridge(x, f, z):
 
 
 def raspberry(x, f, z):
-    join([
+    parts = [
         box("p", (x - 0.048, -f - 0.033, z), (x + 0.048, -f + 0.033, z + 0.012), M["red"], 0.004),
         box("p", (x - 0.048, -f - 0.033, z + 0.012), (x + 0.048, -f + 0.033, z + 0.03), M["white"], 0.004),
-    ], "Raspberry_Pi")
+        # Netzwerkbuchse und zwei USB-Blöcke an der rechten Schmalseite
+        box("p", (x + 0.04, -f - 0.027, z + 0.006), (x + 0.0495, -f - 0.011, z + 0.02), M["chrome"], 0.0006),
+        box("p", (x + 0.04, -f - 0.006, z + 0.006), (x + 0.0495, -f + 0.008, z + 0.022), M["chrome"], 0.0006),
+        box("p", (x + 0.04, -f + 0.012, z + 0.006), (x + 0.0495, -f + 0.026, z + 0.022), M["chrome"], 0.0006),
+    ]
+    for i in range(5):  # Lüftungsschlitze im Deckel
+        parts.append(box("p", (x - 0.03 + i * 0.009, -f - 0.012, z + 0.0296), (x - 0.026 + i * 0.009, -f + 0.016, z + 0.0304), M["dark"], 0))
+    join(parts, "Raspberry_Pi")
     for i, (key, mat) in enumerate((("Gruen", M["led_green"]), ("Rot", M["led_red"]))):
         led = box("Pi_LED_" + key, (x - 0.036 + i * 0.008, -f - 0.0338, z + 0.006), (x - 0.032 + i * 0.008, -f - 0.0325, z + 0.009), mat, 0)
         led["nolm"] = 1
 
 
+def loose(ob):
+    """Kleinteile ohne Lightmap. Sie werfen beim Backen trotzdem Schatten auf ihre Umgebung."""
+    ob["nolm"] = 1
+    return ob
+
+
+def shelf_cables(z):
+    """Kabel hinter den Geräten im Regal: Strom, Netzwerk, dazu die Steckdosenleiste am Boden."""
+    back = -0.045  # hinter der Regalkante geht es nach unten
+    # Router: Strom, gelbes Netzwerkkabel zur Bridge, graues zum Raspberry Pi, graues zur Telefondose
+    loose(cable("Kabel_Router_Strom", [(1.21, -0.125, z + 0.018), (1.215, -0.07, z + 0.008), (1.22, back, z - 0.04), (1.24, back, 0.7), (1.4, -0.07, 0.12), (1.5, -0.075, 0.06)], 0.0026, M["black"]))
+    loose(cable("Kabel_Router_Bridge", [(1.12, -0.125, z + 0.018), (1.125, -0.08, z + 0.004), (1.25, -0.05, z + 0.0035), (1.42, -0.06, z + 0.0035), (1.5, -0.1, z + 0.004), (1.51, -0.155, z + 0.012)], 0.0028, M["cable_yellow"]))
+    loose(cable("Kabel_Router_Pi", [(1.15, -0.125, z + 0.018), (1.16, -0.085, z + 0.004), (1.3, -0.035, z + 0.0035), (1.7, -0.03, z + 0.0035), (1.9, -0.06, z + 0.004), (1.92, -0.17, z + 0.006), (1.85, -0.19, z + 0.013)], 0.0026, M["cable_grey"]))
+    loose(cable("Kabel_Router_Wand", [(1.09, -0.125, z + 0.018), (1.085, -0.07, z + 0.008), (1.08, back, z - 0.05), (1.06, -0.03, 0.75), (1.03, -0.02, 0.42), (1.0, -0.014, 0.32)], 0.0024, M["cable_grey"]))
+    loose(box("Telefondose", (0.965, -0.012, 0.265), (1.035, 0, 0.335), M["white"], 0.004))
+    # Bridge und Raspberry Pi: je ein dünnes weißes Netzteilkabel
+    loose(cable("Kabel_Bridge_Strom", [(1.54, -0.155, z + 0.012), (1.55, -0.09, z + 0.004), (1.56, back, z - 0.03), (1.57, back, 0.6), (1.6, -0.07, 0.12), (1.62, -0.075, 0.06)], 0.002, M["white"]))
+    loose(cable("Kabel_Pi_Strom", [(1.8, -0.167, z + 0.012), (1.8, -0.1, z + 0.004), (1.79, back, z - 0.03), (1.78, back, 0.6), (1.75, -0.07, 0.12), (1.74, -0.075, 0.06)], 0.002, M["white"]))
+    # Steckdosenleiste am Boden hinter dem Regal, mit Schalter und drei Netzteilen
+    parts = [box("l", (1.42, -0.105, 0), (1.86, -0.048, 0.04), M["white"], 0.006)]
+    for cx, mat in ((1.5, M["black"]), (1.62, M["white"]), (1.74, M["white"])):
+        parts.append(box("l", (cx - 0.02, -0.097, 0.04), (cx + 0.02, -0.056, 0.085), mat, 0.005))
+    join(parts, "Steckdosenleiste")
+    switch = box("Leiste_Schalter", (1.435, -0.09, 0.04), (1.462, -0.063, 0.046), M["led_red"], 0.002)
+    switch["nolm"] = 1
+    loose(cable("Kabel_Leiste", [(1.86, -0.076, 0.02), (1.95, -0.08, 0.012), (2.08, -0.06, 0.012), (2.14, -0.03, 0.1), (2.14, -0.02, 0.26), (2.14, -0.012, 0.3)], 0.0035, M["white"]))
+    join([box("s", (2.1, -0.011, 0.26), (2.18, 0, 0.34), M["white"], 0.004), box("s", (2.118, -0.05, 0.278), (2.162, -0.011, 0.322), M["white"], 0.008)], "Steckdose_Unten")
+
+
+def wall_plate(x, z, kind):
+    """Einsatz in einem Schalterrahmen: 'dose' ist eine freie Schuko-Dose, 'schalter' eine Wippe."""
+    if kind == "schalter":
+        return [box("s", (x - 0.027, -0.0165, z - 0.027), (x + 0.027, -0.011, z + 0.027), M["white"], 0.002)]
+    parts = [cyl("s", (x, -0.011, z), (x, -0.0125, z), 0.021, M["socket"], segs=32)]
+    for dx in (-0.0095, 0.0095):
+        parts.append(cyl("s", (x + dx, -0.0125, z), (x + dx, -0.013, z), 0.0026, M["black"], segs=10))
+    for dz in (-0.019, 0.019):  # Schutzkontakte
+        parts.append(box("s", (x - 0.004, -0.014, z + dz - 0.0015), (x + 0.004, -0.0125, z + dz + 0.0015), M["chrome"], 0))
+    return parts
+
+
 def socket_and_fan(x, table_top, f):
     sz = 1.05  # Steckdose über dem Beistelltisch
+    # Dreierrahmen: links der Lichtschalter, in der Mitte die Dose mit dem Zwischenstecker, rechts eine freie Dose
     join([
-        box("s", (x - 0.04, -0.011, sz - 0.04), (x + 0.04, 0, sz + 0.04), M["white"], 0.004),
+        box("s", (x - 0.111, -0.011, sz - 0.04), (x + 0.111, 0, sz + 0.04), M["white"], 0.004),
+        *wall_plate(x - 0.071, sz, "schalter"), *wall_plate(x + 0.071, sz, "dose"),
     ], "Steckdose")
     box("Tapo", (x - 0.026, -0.058, sz - 0.03), (x + 0.026, -0.011, sz + 0.03), M["white"], 0.009)
     led = box("Tapo_LED", (x - 0.003, -0.0588, sz + 0.016), (x + 0.003, -0.0578, sz + 0.019), M["led_green"], 0)
@@ -726,29 +597,12 @@ def tent(x, f, rot):
     place(ob, (x, -f, 0), rot)
 
 
-# ---------------------------------------------------------------- Poly Haven
-
-def polyhaven(name, loc, rot_z=0.0, scale=1.0, lightmap=True):
-    before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(PH / name / f"{name}.gltf"))
-    new = [o for o in bpy.data.objects if o not in before]
-    root = bpy.data.objects.new("PH_" + name, None)
-    col.objects.link(root)
-    for o in new:
-        if o.parent is None:
-            o.parent = root
-        if not lightmap and o.type == "MESH":
-            o["nolm"] = 1
-    place(root, loc, rot_z, scale)
-    return root
-
-
 # ------------------------------------------------------------------- Aufbau
 
 room()
 blockers()
 garden()
-window("Fenster_Hinten", BWIN[1] - BWIN[0], BWIN[3] - BWIN[2], Matrix.Translation((BWIN[0], 0, BWIN[2])))
+casement("Fenster_Hinten", BWIN[1] - BWIN[0], BWIN[3] - BWIN[2], Matrix.Translation((BWIN[0], 0, BWIN[2])))
 window("Fenster_Links", LWIN[1] - LWIN[0], LWIN[3] - LWIN[2],
        Matrix.Translation((-W / 2, -LWIN[0], LWIN[2])) @ Matrix.Rotation(-math.pi / 2, 4, "Z") @ Matrix.Scale(-1, 4, (0, 1, 0)))
 radiator()
@@ -765,9 +619,11 @@ levoit(-1.45, 0.80)
 SHELF_S = 0.5
 polyhaven("steel_frame_shelves_03", (1.38, -0.19, 0), 0, SHELF_S)
 SHELF_TOP = 2.312 * SHELF_S
+BOARD, BOARD_MID, BOARD_LOW = 0.885, 0.545, 0.335  # die Böden rechts unter der obersten Platte
 router(1.15, 0.2, SHELF_TOP)
 hue_bridge(1.52, 0.2, SHELF_TOP)
 raspberry(1.80, 0.2, SHELF_TOP)
+shelf_cables(SHELF_TOP)
 polyhaven("potted_plant_04", (0.98, -0.2, SHELF_TOP), 0.4, 1.0, lightmap=False)
 polyhaven("book_encyclopedia_set_01", (0.91, -0.2, 0.665), 0, 0.8)
 
@@ -779,6 +635,20 @@ polyhaven("mid_century_lounge_chair", (-1.95, -3.35, 0), math.radians(215), 1.0)
 polyhaven("potted_plant_01", (-2.45, -1.35, 0), 1.0, 1.0, lightmap=False)
 polyhaven("potted_plant_02", (2.35, -2.55, 0), 2.2, 1.0, lightmap=False)
 polyhaven("hanging_picture_frame_02", (-0.1, -0.002, 1.78), 0, 1.0)
+
+# Kleinkram: Er gibt den Nahaufnahmen am Regal, am Schreibtisch und an der Steckdose etwas zu sehen
+prop("standing_picture_frame_01", (1.945, -0.12, SHELF_TOP), math.radians(72), 0.17)
+prop("concrete_cat_statue", (1.655, -0.09, SHELF_TOP), math.radians(20), 0.15)
+prop("gaming_console", (1.6, -0.2, BOARD), math.radians(4), 0.3)
+prop("gamepad", (1.87, -0.22, BOARD), math.radians(-25), 0.15)
+prop("Camera_01", (1.56, -0.2, BOARD_LOW), math.radians(15), 0.14)
+prop("wicker_basket_02", (1.7, -0.19, BOARD_MID), math.radians(8), 0.36)
+prop("rubber_duck_toy", (-0.56, -0.2, DESK[4]), math.radians(-30), 0.065)
+prop("desk_lamp_arm_01", (-0.72, -0.24, DESK[4]), math.radians(-35), 0.62)
+prop("binder_notebook", (0.34, -0.66, DESK[4]), math.radians(12), 0.3)
+prop("throw_pillows_01", (-1.95, -3.3, 0.42), math.radians(215), 0.55)
+prop("postcard_set_01", (2.17, -0.004, 1.5), 0, 0.42)
+prop("hanging_picture_frame_03", (W / 2 - 0.004, -0.82, 1.22), math.radians(-90), 0.5)
 polyhaven("wall_clock", (1.4, 0.0, 1.95), 0, 1.0)
 
 # Texeldichte der Lightmap: der Schreibtisch ist am Anfang ganz nah, die Decke braucht wenig
@@ -786,26 +656,8 @@ for name, density in {"Raum_Decke": 0.5, "Schreibtisch_Platte": 2.0, "Monitor": 
                       "Kerze": 2.5, "Kerze_Teller": 2.5, "Echo": 2.5, "Echo_Deckel": 2.5}.items():
     bpy.data.objects[name]["lmscale"] = density
 
-# UV0 für alle eigenen Objekte: Würfelprojektion in Weltkoordinaten, Kachelgröße aus dem Material
-bpy.context.view_layer.update()
-for ob in list(scene.objects):
-    if ob.type != "MESH" or ob.data.uv_layers:
-        continue
-    me = ob.data
-    if ob.name == "Levoit":
-        cylinder_uv(ob, 150, 220)
-        continue
-    uv = me.uv_layers.new(name="UVMap")
-    mw = ob.matrix_world
-    rot = mw.to_3x3()
-    for poly in me.polygons:
-        n = rot @ poly.normal
-        ax = max(range(3), key=lambda i: abs(n[i]))
-        s = me.materials[poly.material_index].get("uv", 1.0)
-        for li in poly.loop_indices:
-            p = mw @ me.vertices[me.loops[li].vertex_index].co
-            uv.data[li].uv = ((p.y, p.z) if ax == 0 else (p.x, p.z) if ax == 1 else (p.x, p.y))
-            uv.data[li].uv /= s
+cylinder_uv(bpy.data.objects["Levoit"], 150, 220)
+uv0()
 
 # ---------------------------------------------------------- Licht und Kamera
 
@@ -831,29 +683,7 @@ hue = bpy.data.objects.new("Hue_Licht", hue_light)
 col.objects.link(hue)
 hue.location = (-2.5, -0.55, 1.49)
 
-cam_data = bpy.data.cameras.new("Totale")
-cam_data.sensor_fit = "VERTICAL"
-cam_data.angle_y = math.radians(50)
-cam = bpy.data.objects.new("Totale", cam_data)
-col.objects.link(cam)
-cam.location = (0.2, -4.95, 1.42)
-cam.rotation_euler = (Vector((0.2, 0, 1.12)) - cam.location).to_track_quat("-Z", "Y").to_euler()
-scene.camera = cam
+cam = camera("Totale", (0.2, -4.95, 1.42), (0.2, 0, 1.12))
 
 bpy.ops.wm.save_as_mainfile(filepath=str(HERE / "szene1.blend"))
-
-if "--preview" in sys.argv:
-    out = sys.argv[sys.argv.index("--preview") + 1]
-    scene.render.engine = "CYCLES"
-    prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = "METAL"
-    prefs.get_devices()
-    for d in prefs.devices:
-        d.use = True
-    scene.cycles.device = "GPU"
-    scene.cycles.samples = 96
-    scene.cycles.use_denoising = True
-    scene.render.resolution_x, scene.render.resolution_y = 1280, 720
-    scene.view_settings.view_transform = "AgX"
-    scene.render.filepath = out
-    bpy.ops.render.render(write_still=True)
+preview(cam)

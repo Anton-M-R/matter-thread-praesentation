@@ -1,7 +1,8 @@
 // Bildaufbau: Szene, Tiefenschärfe, Grafik (Datenspuren und Schilder, immer scharf), Bloom, Tonemapping, Farbkorrektur.
+// Geteiltes Bild: Zwei Kameras zeichnen dieselbe Szene nebeneinander, jede in ihre Hälfte.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { Pass } from 'three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
@@ -74,8 +75,28 @@ export function createPost(renderer, scene, graphics, camera) {
   dof.uniforms.tDepth.value = depth;
   dof.uniforms.uNear.value = camera.near;
   dof.uniforms.uFar.value = camera.far;
-  const overlay = new RenderPass(graphics, camera);
-  overlay.clear = false;
+  // Zeichnet in ein Ziel: mit einer Kamera auf die ganze Fläche oder mit zweien in je eine Hälfte
+  let views = null;
+  const draw = (target, content) => {
+    const { width, height } = target;
+    for (const [i, view] of (views ?? [camera]).entries()) {
+      const w = views ? width / 2 : width;
+      target.viewport.set(i * w, 0, w, height);
+      target.scissor.set(i * w, 0, w, height);
+      target.scissorTest = Boolean(views);
+      renderer.setRenderTarget(target);
+      renderer.render(content, view);
+    }
+    target.viewport.set(0, 0, width, height);
+    target.scissorTest = false;
+  };
+  const overlay = new Pass(); // die Grafik kommt auf das Bild nach der Tiefenschärfe
+  overlay.needsSwap = false;
+  overlay.render = (_, writeBuffer, readBuffer) => {
+    renderer.autoClear = false;
+    draw(readBuffer, graphics);
+    renderer.autoClear = true;
+  };
   const grade = new ShaderPass(GRADE);
   composer.addPass(dof);
   composer.addPass(overlay);
@@ -99,9 +120,10 @@ export function createPost(renderer, scene, graphics, camera) {
       dof.uniforms.uFocus.value = distance;
       dof.uniforms.uBlur.value = blur * resolution.y / 1080;
     },
-    render(dt) {
-      renderer.setRenderTarget(sceneTarget);
-      renderer.render(scene, camera);
+    // split: zwei Kameras für die linke und die rechte Hälfte, sonst zeichnet die Kamera der Szene das ganze Bild
+    render(dt, split = null) {
+      views = split;
+      draw(sceneTarget, scene);
       renderer.setRenderTarget(null);
       composer.render(dt);
     },

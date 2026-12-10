@@ -54,6 +54,29 @@ canvas.szene {
 .reveal img.bild.da {
   visibility: visible;
 }
+/* Auf einer Inhaltsfolie steht das Bild links unter dem Titel */
+.reveal section.office img.bild {
+  position: absolute;
+  left: 95px;
+  top: 196px;
+  height: 424px;
+  margin: 0;
+}
+
+/* Foliennummer über einer Szene (js/deck.js). Auf der weißen Folie sieht sie aus wie die Office-Foliennummer. */
+.szenennummer {
+  position: fixed;
+  z-index: 60;
+  transform: translateX(-100%);
+  padding: 0.1em 0.7em;
+  margin-left: 0.7em;
+  border-radius: 1em;
+  background: rgba(255, 255, 255, 0.85);
+  color: #595959;
+  font-family: "Calibri", "Carlito", sans-serif;
+  line-height: 1.2;
+  pointer-events: none;
+}
 
 /* Das Handy am Bildrand der Szene */
 .handy {
@@ -284,3 +307,132 @@ canvas.szene {
 /* Ein Wert, der durch einen neuen ersetzt wird: beide liegen übereinander, der neue deckt ab. */
 .reveal section.office .wert { display: inline-grid; }
 .reveal section.office .wert > * { grid-area: 1 / 1; background: #fff; }
+
+/* ---------- Apps auf dem Handy der Szene (js/szene1/apps.js). 1 vh ist die Einheit, das Handy ist 56 vh hoch. ---------- */
+.handy .app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4.4vh;
+  background: linear-gradient(#17171c, #0d0d10);
+  color: #fff;
+  font: 600 1.6vh/1.25 -apple-system, "Helvetica Neue", Arial, sans-serif;
+  text-align: left;
+}
+.handy [hidden] { display: none; }
+.handy .a-zeit { position: absolute; left: 2.4vh; top: 1.5vh; font-size: 1.35vh; }
+.handy .a-titel { margin: 6.2vh 1.9vh 0; font-size: 3vh; font-weight: 700; }
+.handy .a-gruppe { margin: 1.8vh 1.9vh 0.8vh; color: #8e8e96; font-size: 1.15vh; letter-spacing: 0.08em; text-transform: uppercase; }
+.handy .a-kachel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1vh;
+  margin: 0 1.3vh 0.9vh;
+  padding: 1.3vh 1.4vh;
+  border-radius: 1.9vh;
+  background: #22222a;
+}
+.handy .a-kachel small { display: block; color: #8e8e96; font-weight: 400; font-size: 1.2vh; }
+.handy .a-bild { flex: none; width: 3.3vh; height: 3.3vh; border-radius: 50%; background: #3b3b46; transition: background 0.3s, box-shadow 0.3s; }
+.handy .a-schalter { flex: none; position: relative; margin-left: auto; width: 4.7vh; height: 2.8vh; border-radius: 1.4vh; background: #3b3b46; transition: background 0.25s; }
+.handy .a-schalter::after {
+  content: ""; position: absolute; left: 0.3vh; top: 0.3vh; width: 2.2vh; height: 2.2vh; border-radius: 50%;
+  background: #fff; transition: transform 0.25s;
+}
+/* Ein Fingertipp auf dem Schalter */
+.handy .a-tipp { position: absolute; right: 1.5vh; top: 50%; width: 4.6vh; height: 4.6vh; margin-top: -2.3vh; border-radius: 50%; background: #fff; opacity: 0; }
+@keyframes a-tipp { 0% { opacity: 0.55; transform: scale(0.4); } 100% { opacity: 0; transform: scale(1.7); } }
+.handy[data-zustand~="tipp"] .k1 .a-tipp { animation: a-tipp 0.7s ease-out; }
+.handy[data-zustand~="an"] .k1 .a-schalter { background: #34c759; }
+.handy[data-zustand~="an"] .k1 .a-schalter::after { transform: translateX(1.9vh); }
+.handy[data-zustand~="an"] .k1 .a-bild { background: #ffd166; box-shadow: 0 0 1.6vh rgba(255, 209, 102, 0.7); }
+.handy .a-titel.orange { color: #ff9f4a; }
+.handy .a-titel.klein { font-size: 2.3vh; }
+.handy .a-titel.gruen { color: #7ed957; }
+/* "neu": Die Kachel erscheint erst, wenn das Gerät in der App angekommen ist (Zustand "da") */
+.handy .a-kachel.neu { opacity: 0; transform: scale(0.85); transition: opacity 0.35s, transform 0.35s; }
+.handy[data-zustand~="da"] .a-kachel.neu { opacity: 1; transform: none; }
+.handy .a-leer { position: absolute; left: 0; right: 0; top: 18vh; text-align: center; color: #8e8e96; font-weight: 400; transition: opacity 0.3s; }
+.handy[data-zustand~="da"] .a-leer { opacity: 0; }
+.handy .a-dialog {
+  position: absolute; left: 1.3vh; right: 1.3vh; bottom: 3vh; padding: 1.6vh 1.2vh; border-radius: 1.9vh;
+  background: #f2f2f7; color: #6b6b72; font-weight: 400; font-size: 1.25vh; text-align: center;
+  opacity: 0; transform: translateY(3vh); transition: opacity 0.35s, transform 0.35s;
+}
+.handy .a-dialog b { display: block; color: #000; font-size: 1.5vh; margin-bottom: 0.5vh; }
+.handy .a-dialog strong { display: block; margin-top: 0.8vh; color: #000; font-size: 2.1vh; letter-spacing: 0.02em; }
+.handy[data-zustand~="koppeln"] .a-dialog { opacity: 1; transform: none; }
+.handy .a-offline { position: absolute; right: 2.2vh; top: 1.5vh; color: #ff6b5e; font-size: 1.2vh; opacity: 0; transition: opacity 0.3s; }
+.handy[data-zustand~="offline"] .a-offline { opacity: 1; }
+
+/* Tafeln der Einrichtung: Der Zustand p0 bis p7 zeigt genau eine */
+.handy .a-tafel {
+  position: absolute; left: 1.4vh; right: 1.4vh; top: 15vh;
+  display: flex; flex-direction: column; align-items: center; gap: 0.9vh;
+  color: #b8b8c0; font-weight: 400; font-size: 1.55vh; text-align: center;
+  opacity: 0; transform: translateY(1.5vh); transition: opacity 0.3s, transform 0.3s;
+}
+.handy .a-tafel b { color: #fff; font-size: 1.95vh; }
+.handy .a-tafel em { font-style: normal; font-size: 5vh; line-height: 1; color: #34c759; }
+.handy .a-tafel svg { width: 6vh; height: 6vh; --f: #ffd166; }
+.handy .a-sucher {
+  position: relative; overflow: hidden; width: 15vh; height: 15vh; margin-bottom: 1vh;
+  border: 0.5vh solid #fff; border-radius: 2vh; background: #fff center 18% / 78% no-repeat;
+}
+/* der Strich des Scanners fährt über den Code */
+.handy .a-sucher i { position: absolute; left: 0; right: 0; top: 0; height: 0.5vh; background: #34c759; box-shadow: 0 0 1.5vh #34c759; animation: a-scan 1.3s ease-in-out infinite alternate; }
+@keyframes a-scan { to { top: calc(100% - 0.5vh); } }
+.handy[data-zustand~="p0"] .a-p0, .handy[data-zustand~="p1"] .a-p1, .handy[data-zustand~="p2"] .a-p2, .handy[data-zustand~="p3"] .a-p3,
+.handy[data-zustand~="p4"] .a-p4, .handy[data-zustand~="p5"] .a-p5, .handy[data-zustand~="p6"] .a-p6, .handy[data-zustand~="p7"] .a-p7 { opacity: 1; transform: none; }
+
+/* ---------- Office-Karte über der Szene (createCard in js/szene1/handy.js) ---------- */
+.szenenkarte {
+  position: fixed;
+  z-index: 60;
+  right: 3.5vw;
+  top: 6vh;
+  width: 46vh;
+  background: #fff;
+  border: 0.18vh solid #A6A6A6;
+  box-shadow: 0 0.4vh 1.6vh rgba(0, 0, 0, 0.3);
+  color: #000;
+  font: 400 2.5vh/1.2 "Calibri", "Carlito", sans-serif;
+  text-align: left;
+  transition: opacity 0.4s, transform 0.4s;
+  pointer-events: none;
+}
+.szenenkarte.weg { opacity: 0; transform: translateY(-3vh); }
+.szenenkarte .k-kopf { background: #70AD47; color: #fff; padding: 1.2vh 1.8vh; font-weight: 700; }
+.szenenkarte .k-zeile { display: flex; align-items: center; gap: 1vh; padding: 1.1vh 1.8vh; border-top: 0.13vh solid #E7E6E6; }
+.szenenkarte .k-zeile > span { flex: none; width: 11.5vh; color: #7F7F7F; font-size: 2vh; }
+.szenenkarte .k-balken { display: block; height: 0.65vh; margin-top: 0.4vh; background: #4472C4; transform-origin: left; transition: transform 0.8s; }
+.szenenkarte[data-zustand~="thread"] .k-balken { transform: scaleX(0.4); }
+.szenenkarte .k-wechsel { display: grid; }
+.szenenkarte .k-wechsel b { grid-area: 1 / 1; font-weight: 400; transition: opacity 0.4s; }
+.szenenkarte .k-wechsel b + b { opacity: 0; color: #548235; font-weight: 700; }
+.szenenkarte[data-zustand~="thread"] .k-wechsel b { opacity: 0; }
+.szenenkarte[data-zustand~="thread"] .k-wechsel b + b { opacity: 1; }
+/* Spur des Funks auf der Folie "Der Fensterkontakt funkt nur kurz": unten in der Mitte */
+.szenenkarte[data-karte="funk"] { right: auto; left: 50%; top: auto; bottom: 4.5vh; width: 78vh; margin-left: -39vh; padding: 0.6vh 1.6vh 0.4vh; }
+.szenenkarte[data-karte="funk"].weg { transform: translateY(3vh); }
+.szenenkarte svg { display: block; width: 100%; }
+.szenenkarte svg text { font-size: 21px; fill: #404040; }
+.szenenkarte .k-achse { fill: none; stroke: #BFBFBF; stroke-width: 2; }
+.szenenkarte .k-spur { fill: none; stroke: #70AD47; stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.szenenkarte text.k-s1, .szenenkarte text.k-s2 { opacity: 0; transition: opacity 0.5s 1.4s; }
+.szenenkarte[data-zustand~="s1"] .k-s1 { stroke-dashoffset: 0; opacity: 1; }
+.szenenkarte[data-zustand~="s2"] .k-s2 { stroke-dashoffset: 0; opacity: 1; }
+.szenenkarte[data-zustand~="s1"] path.k-s1 { transition: stroke-dashoffset 10.5s linear; }
+.szenenkarte[data-zustand~="s2"] path.k-s2 { transition: stroke-dashoffset 7.5s linear; }
+/* Geteiltes Bild auf der Folie "Stern und Mesh im Vergleich": zwei Namen und eine Linie in der Mitte */
+.szenenkarte[data-karte="teilung"] { left: 0; right: 0; top: 0; width: auto; height: 100vh; background: none; border: 0; box-shadow: none; }
+.szenenkarte[data-karte="teilung"] b { position: absolute; top: 4vh; width: 50%; text-align: center; color: #fff; font-size: 4.6vh; text-shadow: 0 0.2vh 1vh rgba(0, 0, 0, 0.7); }
+.szenenkarte[data-karte="teilung"] b + b { left: 50%; }
+.szenenkarte[data-karte="teilung"] i { position: absolute; left: 50%; top: 0; bottom: 0; width: 0.5vh; margin-left: -0.25vh; background: #fff; box-shadow: 0 0 1.2vh rgba(0, 0, 0, 0.5); }
+/* Telefonbuch auf der Folie "Wie finden sich Geräte?" */
+.szenenkarte[data-karte="buch"] { width: 40vh; }
+.szenenkarte[data-karte="buch"] .k-zeile { opacity: 0; transition: opacity 0.4s, background 0.3s; }
+.szenenkarte[data-zustand~="r1"] .k-b1, .szenenkarte[data-zustand~="r2"] .k-b2, .szenenkarte[data-zustand~="r3"] .k-b3, .szenenkarte[data-zustand~="r4"] .k-b4 { opacity: 1; }
+.szenenkarte[data-zustand~="treffer"] .k-b1 { background: #FBE5D6; font-weight: 700; }

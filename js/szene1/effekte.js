@@ -1,4 +1,5 @@
-// Die lebendigen Elemente: Kerzenflamme, Rauch, Dampf, Nebel, Staub im Sonnenstrahl, blinkende LEDs, Blätter.
+// Die lebendigen Elemente: Kerzenflamme, Rauch, Dampf, Nebel, Staub im Sonnenstrahl und in der Luft,
+// blinkende LEDs, Blätter, die Wanduhr.
 import * as THREE from 'three';
 
 const hash = (n) => {
@@ -207,6 +208,52 @@ function dust(fromBeam, sun, count) {
   return points;
 }
 
+// Staub in der Luft des ganzen Zimmers. Nah vor der Kamera werden die Körner zu großen, blassen Scheiben:
+// Das gibt Nahaufnahmen Tiefe, ohne dass man den Staub bewusst sieht.
+function airDust(count) {
+  const positions = new Float32Array(count * 3);
+  const seeds = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    positions.set([-2.8 + 5.6 * hash(i * 3 + 11), 0.15 + 2.3 * hash(i * 3 + 12), 0.1 + 5.0 * hash(i * 3 + 13)], i * 3);
+    seeds[i] = hash(i + 0.25);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+  const material = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uColor: { value: new THREE.Color() } },
+    vertexShader: /* glsl */ `
+      uniform float uTime, uScale;
+      attribute float aSeed;
+      varying float vAlpha;
+      void main() {
+        float a = aSeed * 90.0;
+        vec3 p = position + 0.12 * vec3(sin(uTime * 0.07 + a), sin(uTime * 0.05 + a * 1.3), cos(uTime * 0.06 + a * 0.7));
+        p.y += 0.03 * sin(uTime * 0.31 + a * 2.0);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        float d = -mv.z;
+        float size = max((0.0016 + 0.0022 * aSeed) * uScale / d, 1.0);
+        float bokeh = smoothstep(1.2, 0.25, d);                 // nah an der Kamera: unscharf, also groß und blass
+        gl_PointSize = size * (1.0 + 5.0 * bokeh);
+        vAlpha = (0.5 + 0.5 * sin(uTime * (0.4 + aSeed) + a)) / (1.0 + 22.0 * bokeh) * smoothstep(0.12, 0.3, d);
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      varying float vAlpha;
+      void main() {
+        float r = length(gl_PointCoord - 0.5) * 2.0;
+        gl_FragColor = vec4(uColor * vAlpha * smoothstep(1.0, 0.55, r), 1.0);
+      }`,
+  });
+  const points = new THREE.Points(geometry, material);
+  points.frustumCulled = false;
+  return points;
+}
+
 // Leichte Bewegung für Blätter: verschiebt die Punkte umso mehr, je höher sie sitzen
 export function sway(material, uTime, amount) {
   material.onBeforeCompile = (shader) => {
@@ -248,10 +295,30 @@ export function createEffects(scene, room, sunDir, treeShadow, info) {
   scaled.push(motes.material.uniforms.uScale);
   const sunColors = [[light.material.uniforms.uColor, 0.022], [motes.material.uniforms.uColor, 0.06]];
 
-  // Die WLAN-LED des Routers flackert wie bei Datenverkehr
-  const wlan = room.getObjectByName('Router_LED_WLAN');
-  wlan.material = wlan.material.clone();
+  // Staub in der Luft: schwach, in der Farbe des Himmelslichts
+  const air = airDust(1400);
+  scene.add(air);
+  timed.push(air.material.uniforms.uTime);
+  scaled.push(air.material.uniforms.uScale);
+
+  // LEDs flackern wie bei Datenverkehr: WLAN und Netzwerk am Router, die grüne LED am Raspberry Pi
+  const own = (name) => {
+    const o = room.getObjectByName(name);
+    o.material = o.material.clone();
+    return o.material;
+  };
+  const wlan = own('Router_LED_WLAN');
+  const lan = own('Router_LED_LAN');
+  const pi = own('Pi_LED_Gruen');
   const wlanOn = 3;
+
+  // Die Wanduhr läuft: Der Sekundenzeiger springt, der Minutenzeiger wandert mit
+  const hands = ['second', 'minute'].map((name) => {
+    const hand = room.getObjectByName(`wall_clock_${name}_hand`);
+    return { hand, start: hand.quaternion.clone() };
+  });
+  const turn = new THREE.Quaternion();
+  const AXIS = new THREE.Vector3(0, 0, 1); // die Uhr hängt an der Rückwand
 
   return {
     uTime,
@@ -270,7 +337,12 @@ export function createEffects(scene, room, sunDir, treeShadow, info) {
       smoke.material.uniforms.uOpacity.value = 0.3 * smoking;
       steam.material.uniforms.uOpacity.value = 0.16 * state.steam;
       candleLight.intensity = 0.05 * state.candle * (0.8 + 0.2 * Math.sin(time * 9.0) * Math.sin(time * 5.3 + 1.0));
-      wlan.material.emissiveIntensity = hash(Math.floor(time * 9)) > 0.35 ? wlanOn : wlanOn * 0.1;
+      wlan.emissiveIntensity = hash(Math.floor(time * 9)) > 0.35 ? wlanOn : wlanOn * 0.1;
+      lan.emissiveIntensity = hash(Math.floor(time * 13) + 40) > 0.5 ? wlanOn : wlanOn * 0.15;
+      pi.emissiveIntensity = hash(Math.floor(time * 6) + 90) > 0.6 ? wlanOn : wlanOn * 0.05;
+      air.material.uniforms.uColor.value.setRGB(0.9, 0.95, 1.0).multiplyScalar(0.05 + 0.1 * (1 - state.mood));
+      const seconds = Math.floor(time) + Math.min((time % 1) / 0.12, 1); // jede Sekunde ein kurzer Sprung
+      hands.forEach(({ hand, start }, i) => hand.quaternion.copy(start).premultiply(turn.setFromAxisAngle(AXIS, (-seconds * Math.PI) / (i ? 1800 : 30))));
     },
   };
 }

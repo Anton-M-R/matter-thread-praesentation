@@ -7,6 +7,7 @@ export const HUE = {
   warm: new THREE.Color(1.0, 0.72, 0.42).multiplyScalar(0.09),
   violet: new THREE.Color(0.32, 0.2, 1.0).multiplyScalar(0.12),
   amber: new THREE.Color(1.0, 0.3, 0.06).multiplyScalar(0.15),
+  aus: new THREE.Color(0, 0, 0),
 };
 
 // Anzeige oben auf dem Luftreiniger: Ring und drei Balken für die Lüfterstufe
@@ -65,6 +66,12 @@ export function createDevices(scene, room) {
   blur.position.z = 0.012;
   blades.add(blur);
   const tapoLed = own('Tapo_LED');
+  // Der ganze Ventilator schwenkt langsam hin und her, solange er läuft. Der runde Fuß verrät die Drehung nicht.
+  const fan = get('Ventilator');
+  const fanStart = fan.quaternion.clone();
+  const swing = new THREE.Quaternion();
+  const UP = new THREE.Vector3(0, 1, 0);
+  let swingPhase = 0;
 
   // Echo: der Lichtring bekommt ein eigenes Material mit umlaufendem Licht
   const ring = get('Echo_Ring');
@@ -97,7 +104,11 @@ export function createDevices(scene, room) {
   let angle = 0;
   return {
     update(state, time, dt, pointScale) {
-      glow.copy(state.hue).multiplyScalar(1 / Math.max(state.hue.r, state.hue.g, state.hue.b));
+      // Ist die Lampe aus, zeigt der Schirm seinen hellen Stoff
+      const strength = Math.max(state.hue.r, state.hue.g, state.hue.b);
+      const on = Math.min(strength / 0.05, 1);
+      glow.copy(state.hue).multiplyScalar(on / Math.max(strength, 1e-4));
+      shade.color.setScalar(0.5 - 0.46 * on);
       shade.emissive.copy(glow).multiplyScalar(1.6);
       bulb.emissive.copy(glow);
 
@@ -108,6 +119,8 @@ export function createDevices(scene, room) {
 
       angle += state.fan * 16 * dt;
       blades.rotation.z = angle; // im GLB zeigt die Achse des Ventilators entlang z
+      swingPhase += state.fan * 0.55 * dt;
+      fan.quaternion.copy(fanStart).premultiply(swing.setFromAxisAngle(UP, 0.5 * Math.sin(swingPhase)));
       blur.material.opacity = 0.3 * state.fan;
       tapoLed.emissiveIntensity = 0.15 + 2.85 * state.fan;
 

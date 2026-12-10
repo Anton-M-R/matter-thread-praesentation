@@ -11,14 +11,14 @@ Lightmaps (ein gemeinsamer UV-Atlas "LM", je Lichtquelle ein Bild, three.js misc
 import json
 import math
 import pathlib
-import subprocess
 import sys
 
 import bpy
-import numpy as np
 from mathutils import Vector
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE))
+from backen import bake_channel, bake_setup, portal, select, setup_cycles, unwrap  # noqa: E402
 GEN = HERE / "gen"
 OUT = HERE.parent / "assets" / "szene1"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -33,14 +33,7 @@ RES, SPP, ONLY = int(opt("--res", 2048)), int(opt("--spp", 256)), opt("--nur", "
 
 bpy.ops.wm.open_mainfile(filepath=str(HERE / "szene1.blend"))
 scene = bpy.context.scene
-scene.render.engine = "CYCLES"
-prefs = bpy.context.preferences.addons["cycles"].preferences
-prefs.compute_device_type = "METAL"
-prefs.get_devices()
-for d in prefs.devices:
-    d.use = True
-scene.cycles.device = "GPU"
-scene.cycles.use_denoising = True
+setup_cycles(scene)
 
 room = list(scene.collection.objects)
 garden = list(bpy.data.collections["Aussen"].objects)
@@ -71,71 +64,9 @@ def lights(sky=(0, 0, 0), sky_strength=0.0, sun_energy=0.0, hue_energy=0.0, tent
     hue.data.energy = hue_energy
 
 
-def select(objects):
-    bpy.ops.object.select_all(action="DESELECT")
-    for o in objects:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = objects[0]
-
-
-# ------------------------------------------------------------- Lightmap-UVs
-
-def unwrap():
-    for o in targets:
-        o.data.uv_layers.active = o.data.uv_layers.new(name="LM")
-    select(targets)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0, scale_to_bounds=False)
-    bpy.ops.uv.average_islands_scale()
-    bpy.ops.object.mode_set(mode="OBJECT")
-    for o in targets:  # Texeldichte: Objektgröße ausgleichen, kleine Dinge im Blickpunkt feiner auflösen
-        s = o.matrix_world.to_scale().x * o.get("lmscale", 1.0)
-        if abs(s - 1) > 1e-3:
-            uv = np.empty(len(o.data.loops) * 2, np.float32)
-            o.data.uv_layers["LM"].data.foreach_get("uv", uv)
-            o.data.uv_layers["LM"].data.foreach_set("uv", uv * s)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=4 / RES, shape_method="AABB")
-    bpy.ops.object.mode_set(mode="OBJECT")
-
-
 # ------------------------------------------------------------------ Backen
 
-def box3(a):
-    """Summe über 3 x 3 Texel."""
-    p = np.pad(a, ((1, 1), (0, 0), (0, 0)))
-    a = p[:-2] + p[1:-1] + p[2:]
-    p = np.pad(a, ((0, 0), (1, 1), (0, 0)))
-    return p[:, :-2] + p[:, 1:-1] + p[:, 2:]
-
-
-def clean(rgb, mask, smooth):
-    """Cycles entrauscht beim Backen nicht. Deshalb hier: weichzeichnen, aber nur innerhalb einer UV-Insel,
-    und danach die Ränder der Inseln nach außen ziehen, damit an den Nähten nichts Schwarzes durchscheint."""
-    m = mask[..., None].astype(np.float32)
-    # Randtexel liegen halb neben der Fläche und sind unzuverlässig: verwerfen, außer bei sehr schmalen Inseln
-    inner = (box3(m) > 8.5).astype(np.float32)
-    m = np.maximum(inner, m * (box3(inner) < 0.5))
-    for _ in range(smooth * RES // 2048):
-        rgb = np.where(m > 0, box3(rgb * m) / np.maximum(box3(m), 1e-6), rgb)
-    for _ in range(6):
-        near = box3(m)
-        rgb = np.where((m == 0) & (near > 0), box3(rgb * m) / np.maximum(near, 1e-6), rgb)
-        m = np.minimum(m + near, 1)
-    return rgb
-
-
 def bake_lightmaps():
-    img = bpy.data.images.new("LM", RES, RES, float_buffer=True, alpha=True)
-    nodes = []
-    for m in {m for o in targets for m in o.data.materials if m}:
-        n = m.node_tree.nodes.new("ShaderNodeTexImage")
-        n.image = img
-        m.node_tree.nodes.active = n
-        nodes.append((m, n))
-
     # Der Lampenschirm lässt beim Backen Licht durch
     shade = bpy.data.objects["Hue_Schirm"]
     shade_mat = shade.data.materials[0]
@@ -159,37 +90,12 @@ def bake_lightmaps():
             clear = m.node_tree.nodes.new("ShaderNodeBsdfTransparent")
             m.node_tree.links.new(clear.outputs["BSDF"], out)
 
-    # Alle Ziele zu einem Objekt verbinden: sonst baut Cycles die Szene für jedes Objekt neu auf
-    select(targets)
-    bpy.ops.object.duplicate()
-    bpy.ops.object.join()
-    baker = bpy.context.active_object
-    for o in targets:
-        o.hide_render = True
-
-    # Portale lenken das Himmelslicht durch die Fenster. Das Bild rauscht dann viel weniger.
+    img, baker, done = bake_setup(scene, targets, RES)
     portals = []
-    for name in ("Fenster_Hinten_Glas", "Fenster_Links_Glas"):
+    for name in ("Fenster_Hinten_Glas", "Fenster_Hinten_Fluegel_Glas", "Fenster_Links_Glas"):
         glass = bpy.data.objects[name]
-        mw = glass.matrix_world
-        corners = [mw @ Vector(c) for c in glass.bound_box]
-        lo = Vector(map(min, *corners))
-        hi = Vector(map(max, *corners))
-        inward = (mw.to_3x3() @ Vector((0, -1, 0))).normalized()
-        data = bpy.data.lights.new("Portal", "AREA")
-        data.shape = "RECTANGLE"
-        data.size = max(hi.x - lo.x, hi.y - lo.y) + 0.06
-        data.size_y = hi.z - lo.z + 0.06
-        data.cycles.is_portal = True
-        portal = bpy.data.objects.new("Portal", data)
-        scene.collection.objects.link(portal)
-        portal.location = (lo + hi) / 2
-        portal.rotation_euler = inward.to_track_quat("-Z", "Y").to_euler()
-        portals.append(portal)
+        portals.append(portal(scene, glass, (glass.matrix_world.to_3x3() @ Vector((0, -1, 0))).normalized()))
 
-    scene.cycles.use_adaptive_sampling = False
-    scene.cycles.sample_clamp_indirect = 8.0
-    scene.render.bake.margin = 0
     result = {}
     # je Kanal: Lichter, Pässe, Vielfaches der Samples, Durchgänge des Weichzeichners.
     # Das indirekte Sonnenlicht rauscht am stärksten und hat keine harten Kanten: viele Samples, stark glätten.
@@ -200,35 +106,12 @@ def bake_lightmaps():
         ("zelt", dict(tent_energy=10.0), {"DIRECT", "INDIRECT"}, 0.5, 10),
     ):
         lights(**setup)
-        scene.cycles.samples = int(SPP * samples)
         sun.data.color = hue.data.color = tent.data.color = (1, 1, 1)
-        select([baker])
-        bpy.ops.object.bake(type="DIFFUSE", pass_filter=passes, uv_layer="LM", use_clear=True)
-        px = np.empty(RES * RES * 4, np.float32)
-        img.pixels.foreach_get(px)
-        px = px.reshape(RES, RES, 4)
-        rgb = clean(px[:, :, :3], px[:, :, 3] > 0.5, smooth)
-        scale = float(np.percentile(rgb, 99.95)) * 1.1
-        enc = np.clip(rgb / scale, 0, 1) ** (1 / 2.2)  # 8 Bit, Gamma 2.2: three.js rechnet mit scale zurück
-        out = bpy.data.images.new("LM_" + name, RES, RES, alpha=False)
-        out.colorspace_settings.name = "Non-Color"
-        out.pixels.foreach_set(np.dstack([enc, np.ones((RES, RES, 1), np.float32)]).astype(np.float32).ravel())
-        png = GEN / f"lm_{name}.png"
-        out.filepath_raw = str(png)
-        out.file_format = "PNG"
-        out.save()
-        subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "93", str(png), "--out", str(OUT / f"lm_{name}.jpg")],
-                       check=True, capture_output=True)
-        result[name] = dict(file=f"lm_{name}.jpg", scale=round(scale, 5))
-        print("LIGHTMAP", name, "scale", scale, "mean", float(rgb.mean()))
+        result[name] = bake_channel(scene, img, baker, name, passes, int(SPP * samples), smooth, RES, GEN, OUT)
 
-    bpy.data.objects.remove(baker)
-    for portal in portals:
-        bpy.data.objects.remove(portal)
-    for o in targets:
-        o.hide_render = False
-    for m, n in nodes:
-        m.node_tree.nodes.remove(n)
+    done()
+    for p in portals:
+        bpy.data.objects.remove(p)
     shade.data.materials[0] = shade_mat
     for m, socket in panes:
         m.node_tree.links.new(socket, m.node_tree.nodes["Material Output"].inputs["Surface"])
@@ -306,7 +189,7 @@ def export_glb():
 if ONLY in ("", "garten"):
     render_garden()
 if ONLY in ("", "licht", "glb"):
-    unwrap()
+    unwrap(targets, RES)
 if ONLY in ("", "licht"):
     bake_lightmaps()
 if ONLY in ("", "licht", "glb"):
