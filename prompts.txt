@@ -1,5 +1,5 @@
 Prompts zur Präsentation "Matter & Thread: kommt jetzt Ordnung ins Smart Home?" (Vernetzte Systeme)
-Quelle: lokale T3-Code-Datenbank. Stand: 2026-12-10, 14:03 Uhr. Zeiten in deutscher Zeit.
+Quelle: lokale T3-Code-Datenbank. Stand: 2026-12-10, 14:04 Uhr. Zeiten in deutscher Zeit.
 Gesamter Kontext: Neben diesen Prompts bekamen die Agenten meine globalen Anweisungen (AGENTS.md) und Skills.
 Beides liegt in https://github.com/Anton-M-R/agent-skills
 Prompt-Nummer: [T<Thread> #<Prompt>].
@@ -17,13 +17,14 @@ Thread 1: Matter und Thread Folienklicker
 Thread 6: Präsentation Vernetzte Systeme finden
   └─ Thread 7: Präsentation mit 3D-Welten aufwerten
 Thread 8: Handout zur Vernetzte-Systeme-Präsentation
+Thread 9: Prompts zur Vernetzte-Systeme-Präsi
 
 ANTWORTZEITEN
 Gemessen: Start bis Ende jedes Laufs laut T3-Datenbank. Abgebrochene Läufe zählen bis zum Abbruch.
 Sub-Agenten innerhalb eines Laufs sind in seiner Dauer enthalten. Die Zeit zum Schreiben der Prompts ist nicht enthalten.
 
                                      Läufe         Dauer
-  ALLE THREADS                         134   11 h 39 min
+  ALLE THREADS                         144   11 h 50 min
   Thread 1                              47    2 h 00 min
   Thread 2                              17    1 h 21 min
   Thread 3                              15   16 min 01 s
@@ -32,22 +33,24 @@ Sub-Agenten innerhalb eines Laufs sind in seiner Dauer enthalten. Die Zeit zum S
   Thread 6                              31    1 h 41 min
   Thread 7                               9    2 h 40 min
   Thread 8                               3   17 min 34 s
+  Thread 9                              10   11 min 17 s
 
-Einige Läufe liefen gleichzeitig in verschiedenen Threads. Ohne Überschneidung: 11 h 21 min.
-Mittlere Dauer (Median): 57 s. Längster Lauf: 1 h 36 min.
+Einige Läufe liefen gleichzeitig in verschiedenen Threads. Ohne Überschneidung: 11 h 25 min.
+Der Lauf zum letzten Prompt in Thread 9 lief beim Zählen noch. Er ist nicht mitgezählt.
+Mittlere Dauer (Median): 56 s. Längster Lauf: 1 h 36 min.
 Nicht in der Tabelle: die Gemini-Reviews in Thread 3 als eigene Kind-Threads, zusammen 18 min 33 s.
 
 TOKENS UND GESCHÄTZTE API-KOSTEN
-Gezählt: Haupt-Agenten, Sub-Agenten und Review-Agenten aller 8 Threads.
-Stand: 2026-12-10, 14:03 Uhr. Beim Zählen lief kein Thread.
+Gezählt: Haupt-Agenten, Sub-Agenten und Review-Agenten aller 9 Threads.
+Stand: 2026-12-10, 14:04 Uhr. Beim Zählen lief nur der Lauf zum letzten Prompt in Thread 9. Er ist nicht mitgezählt.
 Kosten: Listenpreise der APIs in US-Dollar. Die Abos selbst kosten anders.
 
                                          Gesamt      Input   Cache-Lesen Cache-Schreiben     Output      Kosten
-ALLE MODELLE                        369.521.829    400.448   359.579.446       6.869.936  2.671.999    245,88 $
+ALLE MODELLE                        381.559.520    400.624   371.176.330       7.250.042  2.732.524    252,45 $
 
 Nach Modell
   Claude Fable 5.2                  250.888.918      1.634   244.906.799       4.294.663  1.685.822    182,48 $
-  Claude Opus 5.5                   115.760.471      1.174   112.503.194       2.406.184    849.919     58,75 $
+  Claude Opus 5.5                   127.798.162      1.350   124.100.078       2.786.290    910.444     65,32 $
   GPT-6.2 Astra                       2.130.175     95.906     2.013.312               0     20.957      2,41 $
   Gemini 4 Neon                         416.320    301.708        28.970               0     85.642      2,19 $
   Claude Haiku 5.5                      325.945         26       127.171         169.089     29.659      0,04 $
@@ -75,6 +78,8 @@ Nach Thread
     Claude Fable 5.2 (Haupt-Agent)  110.650.456        500   108.690.056       1.339.006    620.894     68,00 $
   Thread 8                            8.081.733        102     7.788.276         212.011     81.344      8,20 $
     Claude Fable 5.2 (Haupt-Agent)    8.081.733        102     7.788.276         212.011     81.344      8,20 $
+  Thread 9                           12.037.691        176    11.596.884         380.106     60.525      6,57 $
+    Claude Opus 5.5 (Haupt-Agent)    12.037.691        176    11.596.884         380.106     60.525      6,57 $
 
 Preise je 1 Mio. Tokens (Input / Cache-Lesen / Cache-Schreiben 5 min / Cache-Schreiben 1 h / Output):
   Claude Fable 5.2   8 / 0.2 / 10 / 16 / 40
@@ -685,4 +690,56 @@ Ok. Commit es auf main und push es
 
 Summe Thread 8: Tokens: 8.081.733 (Output 81.344) | ca. 8,20 $ | Dauer 17 min 34 s
 
-Summe: 101 Prompts in 8 Threads.
+==============================================================================
+THREAD 9: Prompts zur Vernetzte-Systeme-Präsi
+ID: a1853cd7-4c32-4ec6-8362-e9c060ecdf70
+Neuer Thread ohne Kontext-Link. Liest die Threads 1 bis 8 aus und schreibt diese Datei.
+==============================================================================
+
+[T9 #1] 2026-12-10 10:14 | Claude Opus 5.5 | Level: high
+Tokens: 2.005.840 (Output 14.104) | ca. 1,57 $ | Dauer 2 min 31 s
+Ich will das du alle threads findest welche für die vernetzte systeme präsi genutzt wurden. Dann möchte ich, dass du alle meine prompts sammelst zusammen mit dem model was ich genutzt habe mit dem level. Und dann möchte ich, dass du alle prompts in einer prompts.txt datei sammels. Dabei soll es auf threads / aufbauenden kontext sortiert sein zusammen mit dem model.
+
+[T9 #2] 2026-12-10 10:20 | Claude Opus 5.5 | Level: high
+Tokens: 3.437.607 (Output 15.463) | ca. 1,68 $ | Dauer 2 min 24 s
+Kannst du auch die komplette token anzahl sammeln und die gesamt tokens anzeigen und das auch nochmal runtergebrochen auf modell, plus geschätze api kosten
+
+[T9 #3] 2026-12-10 10:25 | Claude Opus 5.5 | Level: high
+Tokens: 2.947.099 (Output 10.629) | ca. 1,00 $ | Dauer 1 min 43 s
+Kannst du die daten auch mit in die prompts datei mit hinzufügen.
+
+Und kannst du checken ob meine ganzen skill und agents file sachen in meinem github repo drinnen sind.
+
+[T9 #4] 2026-12-10 10:50 | Claude Opus 5.5 | Level: high
+Tokens: 1.041.574 (Output 2.881) | ca. 0,33 $ | Dauer 47 s
+Kannst du schauen, wie viel api kosten so ein claude max plan im durchschnitt für fable und opus im monat zur verfügung gibt (ca.)
+
+--- 2026-12-10 11:54  /compact (Kontext komprimiert) ---
+
+[T9 #5] 2026-12-10 11:54 | Claude Opus 5.5 | Level: high
+Tokens: 759.194 (Output 3.999) | ca. 0,60 $ | Dauer 44 s
+Kannst du dann jetzt nochmal alle daten aktualisieren und die prompts datei auf main dann pushen
+
+[T9 #6] 2026-12-10 12:14 | Claude Opus 5.5 | Level: high
+Tokens: 231.460 (Output 2.318) | ca. 0,12 $ | Dauer 24 s
+Wie lange haben eigentlich alle antworten gesamt gebraucht?
+
+[T9 #7] 2026-12-10 12:15 | Claude Opus 5.5 | Level: high
+Tokens: 619.033 (Output 5.998) | ca. 0,36 $ | Dauer 55 s
+Jo füge das auch noch hinzu
+
+[T9 #8] 2026-12-10 13:44 | Claude Opus 5.5 | Level: high
+Tokens: 281.918 (Output 1.067) | ca. 0,60 $ | Dauer 15 s
+Oh kannst du oben im prompts txt teil nochmal auf mein agents repo verweisen für den gesamt kontext
+
+[T9 #9] 2026-12-10 14:03 | Claude Opus 5.5 | Level: high
+Tokens: 713.966 (Output 4.066) | ca. 0,32 $ | Dauer 42 s
+Ich hatte jetzt noch ein thread fürs handout. Kannst du die prompts txt datei anpassen dafür
+
+[T9 #10] 2026-12-10 14:04 | Claude Opus 5.5 | Level: high | Lauf läuft noch
+Tokens und Dauer: nicht gemessen, der Lauf lief beim Zählen noch.
+Und bitte pack dein thread auch mit drauf mit den prompts. Aber mach dir keine sorgen über diesen letzten prompt. Du kannst sagen der ist da aber die messungen müssen nicht da sein
+
+Summe Thread 9: Tokens: 12.037.691 (Output 60.525) | ca. 6,57 $ | Dauer 11 min 17 s
+
+Summe: 111 Prompts in 9 Threads.
