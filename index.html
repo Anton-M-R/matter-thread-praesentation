@@ -168,6 +168,70 @@
         </aside>
       </section>
 
+      <section id="warum-thread" class="office">
+        <h2>Warum Thread?</h2>
+        <!-- Erst WLAN, dann Thread. Fenster und Router sind 3D-Modelle. Klick 1 bis 3 zeigen die Probleme des WLAN,
+             Klick 4 wechselt die Straße auf Thread. Jede Antwort nennt den Fachbegriff, den der Thread-Teil erklärt. -->
+        <div class="text mitte" data-anker="fenster" data-versatz="0,128" style="width:300px">Fensterkontakt</div>
+        <span class="batterie" data-anker="fenster" data-versatz="0,162"><b></b></span>
+        <span class="batterie fragment" data-fragment-index="0" data-anker="fenster" data-versatz="0,162" style="--stand:0.15;--c:#C00000;--verzug:1.4s;transition-duration:1.5s"><b></b></span>
+        <span class="batterie fragment" data-fragment-index="3" data-anker="fenster" data-versatz="0,162" style="--verzug:0.8s"><b></b></span>
+        <div class="text mitte" data-anker="router" data-versatz="0,88" style="width:260px">WLAN-Router</div>
+
+        <!-- Die Straße: erst WLAN, ab Klick 4 Thread -->
+        <i class="linie strasse" style="height:4px;margin-top:-2px;color:#BF9000" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,86"><span class="schild" style="color:#BF9000">WLAN</span></i>
+        <i class="linie gruen strasse fragment" data-fragment-index="3" style="height:4px;margin-top:-2px" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,86"><span class="schild">Thread</span></i>
+
+        <!-- Klick 1: Das Fenster geht auf, die Meldung geht über WLAN zum Router. Klick 4: dieselbe Meldung über Thread. -->
+        <div class="punkt-anker" data-anker="kontakt">
+          <div class="welle fragment" data-fragment-index="0" style="left:0;top:0;--d:130px;--c:#BF9000;--dauer:0.7s;--verzug:0.95s"></div>
+          <div class="welle fragment" data-fragment-index="3" style="left:0;top:0;--d:130px;--c:#70AD47;--dauer:0.7s;--verzug:0.6s"></div>
+        </div>
+        <div class="paket gold fragment" data-fragment-index="0" style="--verzug:1.1s;--dauer:1.1s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,86">offen</div>
+        <div class="paket gruen fragment" data-fragment-index="3" style="--verzug:0.7s;--dauer:1.1s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,86">offen</div>
+
+        <!-- Klick 2 und 3: Sensor im Keller außer Reichweite, Router fällt aus. Mit Thread verschwinden beide. -->
+        <div class="fragment fade-out" data-fragment-index="3">
+          <div class="fragment" data-fragment-index="1">
+            <i class="linie grau gestrichelt" data-von-anker="router" data-nach="595,540" data-abstand="118,40"><span class="schild" style="color:#C00000;font-size:38px;font-weight:700;padding:0 6px;line-height:.9">×</span></i>
+            <svg class="icon" style="left:560px;top:540px;width:70px;height:70px"><use href="#i-thermometer"/></svg>
+            <div class="text mitte" style="left:515px;top:612px;width:160px;font-size:18px">Sensor im Keller</div>
+          </div>
+          <div class="kreuz fragment zoom" data-fragment-index="2" data-anker="router" style="width:110px;text-align:center">✕</div>
+        </div>
+
+        <!-- Rechts: die vier Probleme, ab Klick 4 die Antworten von Thread -->
+        <div class="form grau klein links fragment" data-fragment-index="0" style="left:790px;top:180px;width:340px;height:52px;--verzug:2.4s">Muss für den Router wach bleiben</div>
+        <div class="marke nein fragment zoom" data-fragment-index="0" style="left:1148px;top:184px;--verzug:2.6s">✗</div>
+        <div class="form grau klein links fragment" data-fragment-index="0" style="left:790px;top:270px;width:340px;height:52px;--verzug:2.9s">WLAN-Funk braucht viel Strom</div>
+        <div class="marke nein fragment zoom" data-fragment-index="0" style="left:1148px;top:274px;--verzug:3.1s">✗</div>
+        <div class="form grau klein links fragment" data-fragment-index="1" style="left:790px;top:360px;width:340px;height:52px;--verzug:0.6s">Jedes Gerät muss den Router erreichen</div>
+        <div class="marke nein fragment zoom" data-fragment-index="1" style="left:1148px;top:364px;--verzug:0.8s">✗</div>
+        <div class="form grau klein links fragment" data-fragment-index="2" style="left:790px;top:450px;width:340px;height:52px;--verzug:0.4s">Alles läuft über eine Zentrale</div>
+        <div class="marke nein fragment zoom" data-fragment-index="2" style="left:1148px;top:454px;--verzug:0.6s">✗</div>
+
+        <div class="form gruen klein links fragment" data-fragment-index="3" style="left:790px;top:180px;width:340px;height:52px;line-height:1.1;--verzug:1.8s">Schläft und ruft periodisch Nachrichten ab</div>
+        <div class="marke ja fragment zoom" data-fragment-index="3" style="left:1148px;top:184px;--verzug:2.0s">✓</div>
+        <div class="text grau fragment" data-fragment-index="3" style="left:804px;top:236px;width:380px;font-size:17px;--verzug:2.0s">→ schlafendes Endgerät</div>
+        <div class="form gruen klein links fragment" data-fragment-index="3" style="left:790px;top:270px;width:340px;height:52px;--verzug:2.2s">Sparsamer Funk, kleine Pakete</div>
+        <div class="marke ja fragment zoom" data-fragment-index="3" style="left:1148px;top:274px;--verzug:2.4s">✓</div>
+        <div class="text grau fragment" data-fragment-index="3" style="left:804px;top:326px;width:380px;font-size:17px;--verzug:2.4s">→ IEEE 802.15.4</div>
+        <div class="form gruen klein links fragment" data-fragment-index="3" style="left:790px;top:360px;width:340px;height:52px;--verzug:2.6s">Steckdosen reichen weiter</div>
+        <div class="marke ja fragment zoom" data-fragment-index="3" style="left:1148px;top:364px;--verzug:2.8s">✓</div>
+        <div class="text grau fragment" data-fragment-index="3" style="left:804px;top:416px;width:380px;font-size:17px;--verzug:2.8s">→ Multi-Hop-Routing</div>
+        <div class="form gruen klein links fragment" data-fragment-index="3" style="left:790px;top:450px;width:340px;height:52px;--verzug:3.0s">Mehrere Wege statt einer Zentrale</div>
+        <div class="marke ja fragment zoom" data-fragment-index="3" style="left:1148px;top:454px;--verzug:3.2s">✓</div>
+        <div class="text grau fragment" data-fragment-index="3" style="left:804px;top:506px;width:380px;font-size:17px;--verzug:3.2s">→ Mesh statt Stern</div>
+        <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [6] · [7] Thread Primer, Node Roles and Types</div>
+        <aside class="notes">
+          <p>Start: „Matter sorgt dafür, dass alle Systeme dieselbe Sprache sprechen. Bleibt die Frage, über welchen Funk. Nehmen wir ein Gerät mit Batterie, einen Fensterkontakt. Warum hängen wir ihn nicht einfach ins WLAN? Das haben wir doch schon.“</p>
+          <p>Klick 1: „Das Fenster geht auf, der Kontakt meldet es über WLAN. WLAN ist für viele Daten und für Geräte am Strom gebaut. Das kostet hier zweimal: Auch im Stromsparmodus muss ein WLAN-Gerät regelmäßig aufwachen, um mit dem Router verbunden zu bleiben. Und der WLAN-Funk selbst ist auf hohe Datenraten ausgelegt und braucht viel Strom. Die Batterie ist schnell leer.“</p>
+          <p>Klick 2: „Ein zweiter Sensor sitzt im Keller. Im WLAN muss jedes Gerät den Router selbst erreichen. Was zu weit weg ist, bleibt draußen.“</p>
+          <p>Klick 3: „Und alles läuft über diesen einen Router. Fällt er aus, ist jedes Gerät abgeschnitten, auch vom Gerät im Nachbarzimmer.“</p>
+          <p>Klick 4: „Thread setzt genau hier an. Der Kontakt wird ein schlafendes Endgerät: Er schläft und ruft periodisch wartende Nachrichten ab. Darunter liegt ein sparsamer Funk, IEEE 802.15.4: kleine Datenrate von 250 kbit/s, wenig Sendeleistung, kurze Pakete. Steckdosen arbeiten als Thread-Router und reichen Pakete über mehrere Funkstrecken weiter, das heißt Multi-Hop-Routing. Und statt eines Sterns um eine Zentrale entsteht ein Mesh mit mehreren Wegen. Wie das genau geht, zeige ich im Thread-Teil. WLAN bleibt trotzdem, für Kamera, Laptop und Handy. Wie Matter, WLAN und Thread zusammenpassen, zeigt die nächste Folie.“</p>
+        </aside>
+      </section>
+
       <section id="schichten" class="office">
         <h2>Wo sitzen Matter und Thread?</h2>
         <!-- heute: jedes Gerät mit eigenem Stapel -->
@@ -260,7 +324,7 @@
         <aside class="notes">
           <p>Start (1 Minute): „Die Steckdose aus dem Laden hängt jetzt zuhause und ist eingerichtet. Wie das geht, kommt später. Ich tippe auf Ein. Das Handy ist im WLAN, die Steckdose funkt mit Thread. Wie kommt der Befehl zu ihr?“</p>
           <p>Klick 1: „Den Inhalt kennt ihr von eben. Matter legt fest, was Ein bedeutet. Die gestrichelte Linie steht für den Weg, den wir jetzt untersuchen.“</p>
-          <p>Klick 2: „Thread ist ein Funknetz für kleine Geräte. Es transportiert IPv6-Pakete. Im Paket steht die Adresse unserer Steckdose. Warum bekommt sie überhaupt ein eigenes Funknetz?“</p>
+          <p>Klick 2: „Thread ist ein Funknetz für kleine Geräte. Es transportiert IPv6-Pakete. Im Paket steht die Adresse unserer Steckdose. Wie nutzt ein batteriebetriebener Sensor diesen Funkweg?“</p>
         </aside>
       </section>
 
@@ -268,6 +332,7 @@
         <h2>Der Fensterkontakt funkt nur kurz</h2>
         <!-- Fenster und Router sind 3D-Modelle. Der Kontakt sitzt rechts am Rahmen, alles Funken hängt an ihm (Anker "kontakt"). -->
         <div class="text mitte" data-anker="fenster" data-versatz="0,136" style="width:330px">Fensterkontakt mit Batterie<span class="batterie" style="position:relative;display:inline-block;vertical-align:-2px;margin-left:10px"><b></b></span></div>
+        <div class="text mitte grau fragment" data-fragment-index="1" data-anker="fenster" data-versatz="0,160" style="width:360px;font-size:17px;--verzug:1.4s">schlafendes Endgerät · Sleepy End Device</div>
         <div class="text mitte" data-anker="router" data-versatz="0,96" style="width:260px">Thread-Router</div>
 
         <!-- Der Kontakt schläft: vor Klick 1, nach dem Senden und nach dem Abholen -->
@@ -275,7 +340,7 @@
         <div class="fragment fade-out" data-fragment-index="1"><div class="fragment" data-fragment-index="0" style="--verzug:2.2s"><span class="schlaf" data-anker="kontakt" data-versatz="34,-26">zZ</span></div></div>
         <div class="fragment" data-fragment-index="1" style="--verzug:1.9s"><span class="schlaf" data-anker="kontakt" data-versatz="34,-26">zZ</span></div>
 
-        <!-- Klick 1: Das Fenster geht auf. Der Kontakt wacht auf und sendet. Danach kommt beim Router eine Nachricht für ihn an und bleibt liegen. -->
+        <!-- Klick 1: Das Fenster geht auf. Der Kontakt wacht auf und meldet es der Heizungssteuerung. Danach kommt deren Bestätigung beim Router an und bleibt liegen. -->
         <div class="punkt-anker" data-anker="kontakt">
           <div class="welle fragment" data-fragment-index="0" style="left:0;top:0;--d:150px;--c:#70AD47;--dauer:0.7s;--verzug:0.95s"></div>
           <div class="welle fragment" data-fragment-index="1" style="left:0;top:0;--d:150px;--c:#70AD47;--dauer:0.7s;--verzug:0.15s"></div>
@@ -283,13 +348,14 @@
         <i class="linie gruen fragment" data-fragment-index="0" style="--verzug:0.95s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,96"></i>
         <div class="paket gruen fragment" data-fragment-index="0" style="--verzug:1.1s;--dauer:1.3s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,96">Fenster offen</div>
         <div class="fragment fade-out" data-fragment-index="1" style="--verzug:0.6s">
-          <div class="paket bleibt fragment" data-fragment-index="0" style="--verzug:2.9s;--dauer:0.7s" data-von-anker="router" data-von-versatz="230,-112" data-nach-anker="router" data-nach-versatz="0,-112">Nachricht</div>
+          <div class="paket bleibt fragment" data-fragment-index="0" style="--verzug:2.9s;--dauer:0.7s" data-von-anker="router" data-von-versatz="230,-112" data-nach-anker="router" data-nach-versatz="0,-112">Bestätigung</div>
           <div class="text mitte grau fragment" data-fragment-index="0" data-anker="router" data-versatz="0,-142" style="width:200px;font-size:18px;--verzug:3.6s">wartet</div>
         </div>
 
-        <!-- Klick 2: Der Kontakt wacht kurz auf, fragt nach und bekommt die Nachricht -->
-        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:0.15s;--dauer:0.55s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,96">Anfrage</div>
-        <div class="paket fragment" data-fragment-index="1" style="--verzug:0.7s;--dauer:0.6s" data-von-anker="router" data-nach-anker="kontakt" data-abstand="96,22">Nachricht</div>
+        <!-- Klick 2: Der Kontakt wacht kurz auf, fragt per Data Poll nach und bekommt die Bestätigung. Die Sprechblase verschwindet mit Klick 3. -->
+        <div class="fragment fade-out" data-fragment-index="2"><div class="blase fragment" data-fragment-index="1" data-anker="kontakt" data-versatz="0,-80" style="--verzug:0.15s">Liegt etwas für mich bereit?</div></div>
+        <div class="paket gruen fragment" data-fragment-index="1" style="--verzug:0.15s;--dauer:0.55s" data-von-anker="kontakt" data-nach-anker="router" data-abstand="22,96">Data Poll</div>
+        <div class="paket fragment" data-fragment-index="1" style="--verzug:0.7s;--dauer:0.6s" data-von-anker="router" data-nach-anker="kontakt" data-abstand="96,22">Bestätigung</div>
 
         <!-- Die Spur zeichnet sich mit, während oben gefunkt wird -->
         <div class="fragment" data-fragment-index="0">
@@ -305,9 +371,9 @@
         <div class="text mitte fragment" data-fragment-index="2" style="left:310px;top:620px;width:660px">Thread-Funk · IEEE 802.15.4 · 2,4 GHz</div>
         <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [6] · [7] Node Roles and Types</div>
         <aside class="notes">
-          <p>Start (2 Minuten): „Denkt an einen batteriebetriebenen Fensterkontakt. Welche Information braucht die Heizungssteuerung von ihm?“ Kurz Antworten sammeln.</p>
-          <p>Klick 1: „Der Wechsel von geschlossen zu offen reicht. Der Sensor wacht auf, sendet und kann seinen Funk wieder abschalten. Beim Router wartet inzwischen eine Nachricht.“</p>
-          <p>Klick 2: „Auch zum Abholen wartender Nachrichten wacht er kurz auf. Das spart Batterie, weil der Empfänger sonst auch in der Stille Strom verbraucht.“</p>
+          <p>Start (2 Minuten): „Zurück zum Fensterkontakt vom Anfang, jetzt mit Thread. Welche Information braucht die Heizungssteuerung von ihm?“ Kurz Antworten sammeln.</p>
+          <p>Klick 1: „Der Wechsel von geschlossen zu offen reicht. Der Sensor wacht auf, schickt ‚Fenster offen‘ an die Heizungssteuerung und schaltet seinen Funk wieder ab. Die Heizungssteuerung bestätigt die Meldung. Der Kontakt schläft da schon, also hebt sein übergeordneter Router die Bestätigung für ihn auf.“</p>
+          <p>Klick 2: „Beim nächsten Aufwachen schickt der Kontakt einen Data Poll: Liegt etwas für mich bereit? Der Router antwortet mit der wartenden Bestätigung. Das spart Batterie, weil der Empfänger nicht dauernd lauschen muss. Ein Gerät, das so arbeitet, heißt in Thread Sleepy End Device, ein schlafendes Endgerät.“</p>
           <p>Klick 3: „Der Funkstandard unter Thread heißt IEEE 802.15.4. Er bietet eine geringe Datenrate. Ein Temperaturwert oder Schaltbefehl passt gut dazu. Was wäre bei einer Türkamera anders? Ihr Videostream liefert laufend große Datenmengen.“</p>
         </aside>
       </section>
@@ -417,12 +483,56 @@
           <div class="ck-zeile" style="padding:8px 12px"><span class="ck-art" style="width:74px">IPv6-Ziel</span><span>Adresse der Steckdose<i class="adresslaenge" aria-hidden="true"></i></span></div>
           <div class="ck-zeile" style="padding:8px 12px"><span class="ck-art" style="width:74px">Funknetz</span><span class="wert"><span>WLAN</span><span class="fragment" data-fragment-index="1">Thread · 6LoWPAN</span></span></div>
         </div>
-        <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [6] · [7] Border Router</div>
+        <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [6] · [7] Border Router · [11]</div>
         <aside class="notes">
           <p>Start (2 Minuten): „Zurück zum Klick auf dem Handy. Was fehlt zwischen den beiden Geräten?“</p>
           <p>Klick 1: „Der Thread Border Router hat Zugang zu beiden Netzen. Über das Heimnetz empfängt er das IPv6-Paket vom Handy. Auf der Thread-Seite kann er es direkt oder über weitere Router zustellen.“</p>
           <p>Klick 2: „Achtet auf die Karte: Am Border Router wechselt das Funknetz von WLAN zu Thread. Der Balken zeigt schematisch, wie viel Platz die Adressinformation im Funkrahmen braucht. Mit 6LoWPAN können Teile der IPv6-Adresse entfallen, die der Empfänger rekonstruieren kann. Zieladresse und Matter-Befehl bleiben gleich. Das Paket wechselt nur das Netz. Für diesen Weg innerhalb der Wohnung brauchen wir keine Cloud. Jetzt ist die Steckdose an.“</p>
           <p>Abschlussfrage: „Was funktioniert noch, wenn ich den einzigen Border Router ausstecke?“ Auflösen: „Der Weg vom Handy fällt weg. Ein direkt gekoppelter Thread-Schalter kann die Steckdose im weiterhin verbundenen Mesh erreichen.“</p>
+        </aside>
+      </section>
+
+      <section id="openthread" class="office">
+        <h2>Thread regelt, OpenThread setzt um</h2>
+        <!-- Links die Spezifikation als Dokument mit ihren Regeln. Klick 1: OpenThread als ein Beispiel für Code dazu. Klick 2: eine andere Implementierung, die im selben Netz funktioniert. -->
+        <svg class="icon" style="left:88px;top:240px;width:200px;height:260px" viewBox="0 0 200 260">
+          <path d="M1 1h157l41 41v217H1z" fill="#fff" stroke="#7F7F7F" stroke-width="2"/>
+          <path d="M158 1v41h41" fill="#F2F2F2" stroke="#7F7F7F" stroke-width="2"/>
+          <rect x="24" y="30" width="104" height="12" fill="#4472C4"/>
+          <g fill="#D9D9D9">
+            <rect x="24" y="72" width="152" height="8"/><rect x="24" y="92" width="140" height="8"/><rect x="24" y="112" width="152" height="8"/>
+            <rect x="24" y="132" width="110" height="8"/><rect x="24" y="162" width="152" height="8"/><rect x="24" y="182" width="146" height="8"/>
+            <rect x="24" y="202" width="152" height="8"/><rect x="24" y="222" width="90" height="8"/>
+          </g>
+        </svg>
+        <div class="text mitte" style="left:63px;top:510px;width:250px"><b>Thread-Spezifikation</b></div>
+        <div class="text mitte grau" style="left:63px;top:540px;width:250px;font-size:17px">Thread Group</div>
+        <div class="text" style="left:330px;top:238px;width:290px"><b>Regeln, kein Code</b></div>
+        <div class="form grau klein links" style="left:330px;top:284px;width:290px;height:52px">Welche Rollen gibt es?</div>
+        <div class="form grau klein links" style="left:330px;top:352px;width:290px;height:52px">Wie wird weitergeleitet?</div>
+        <div class="form grau klein links" style="left:330px;top:420px;width:290px;height:52px">Wie wird verschlüsselt?</div>
+        <div class="form grau klein links" style="left:330px;top:488px;width:290px;height:52px">Wie sieht ein Funkrahmen aus?</div>
+
+        <!-- Klick 1: OpenThread -->
+        <i class="pfeil gruen fragment" data-fragment-index="0" data-von="636,412" data-nach="712,222"><span class="schild">setzt um</span></i>
+        <div class="form gruen fragment" data-fragment-index="0" style="left:722px;top:186px;width:470px;height:72px;font-size:26px;line-height:1.15;--verzug:0.4s"><b>OpenThread</b><span style="font-size:18px">Open-Source-Implementierung</span></div>
+        <div class="form gruen klein links fragment" data-fragment-index="0" style="left:722px;top:272px;width:470px;height:48px;--verzug:0.8s">Von Google (Nest) veröffentlicht</div>
+        <div class="form gruen klein links fragment" data-fragment-index="0" style="left:722px;top:330px;width:470px;height:48px;--verzug:1.1s">Quellcode offen · BSD-Lizenz · GitHub</div>
+        <div class="form gruen klein links fragment" data-fragment-index="0" style="left:722px;top:388px;width:470px;height:62px;line-height:1.2;--verzug:1.4s">Läuft auf Chips vieler Hersteller<span style="font-size:16px">Nordic, NXP, Silicon Labs, Espressif …</span></div>
+        <div class="form gruen klein links fragment" data-fragment-index="0" style="left:722px;top:460px;width:470px;height:48px;--verzug:1.7s">Von der Thread Group zertifiziert</div>
+
+        <!-- Klick 2: Eine andere Implementierung folgt denselben Regeln und funktioniert im selben Netz -->
+        <i class="pfeil grau fragment" data-fragment-index="1" data-von="636,412" data-nach="712,598"></i>
+        <div class="form grau fragment" data-fragment-index="1" style="left:722px;top:564px;width:470px;height:68px;font-size:24px;line-height:1.15;--verzug:0.4s"><b>Andere Implementierung</b><span style="font-size:17px">eigener Code, dieselben Regeln</span></div>
+        <i class="pfeil beide grau fragment" data-fragment-index="1" style="--verzug:0.9s" data-von="957,514" data-nach="957,558"></i>
+        <div class="text fragment" data-fragment-index="1" style="left:982px;top:522px;width:120px;font-size:17px;--verzug:1.1s">ein Netz</div>
+        <div class="marke ja fragment zoom" data-fragment-index="1" style="left:1060px;top:514px;width:38px;height:38px;font-size:24px;--verzug:1.2s">✓</div>
+        <div class="fussnote" style="left:88px;top:668px;width:800px">Quellen: [6] Thread Stack Fundamentals · [10] OpenThread, README</div>
+        <aside class="notes">
+          <p>Start: „Bisher klang Thread wie ein Programm. Thread ist aber eine Spezifikation der Thread Group, also ein Dokument mit Regeln: welche Rollen es gibt, wie Pakete weitergeleitet und verschlüsselt werden, wie ein Funkrahmen aussieht. Code steht darin keiner. Wie die Straßenverkehrsordnung: Sie sagt, wie man fährt, aber sie baut kein Auto.“</p>
+          <p>Klick 1: „Den Code muss jemand schreiben. Ein bekanntes Beispiel ist OpenThread. Google hat die Thread-Umsetzung aus seinen Nest-Geräten als Open Source veröffentlicht, unter BSD-Lizenz auf GitHub. Jeder darf sie nutzen und verändern. Chiphersteller wie Nordic, NXP, Silicon Labs oder Espressif liefern sie mit ihren Entwicklungswerkzeugen aus. OpenThread ist von der Thread Group zertifiziert, hält sich also nachweislich an die Regeln.“ (Nicht verraten: Auch die Fernbedienung dieses Vortrags läuft mit OpenThread aus ESP-IDF.)</p>
+          <p>Klick 2: „Niemand muss OpenThread nehmen. Ein Hersteller kann Thread komplett selbst programmieren. Wenn beide Seiten die Spezifikation einhalten, funktionieren ihre Geräte trotzdem im selben Netz. Das ist der Unterschied: Die Regeln sind gemeinsam, der Code nicht.“</p>
+          <p>Übergang: „Jetzt wissen wir, wie ein Paket ankommt. Woher weiß eine App, dass sie eine Steckdose schalten kann?“</p>
         </aside>
       </section>
 
@@ -852,7 +962,7 @@ otUdpSend(ot, &amp;sender, nachricht, &amp;ziel);</div>
         <aside class="notes">
           <p>Start: „Eine Sache habe ich euch noch nicht gezeigt. Wer hat gemerkt, womit ich die ganze Zeit weiterblättere?“ (Fernbedienung hochhalten.)</p>
           <p>Klick 1: „Das ist ein ESP32-C6 mit einem Taster. Jeder Druck schickt ein UDP-Paket ins Thread-Netz. Am Laptop steckt ein zweiter ESP32-C6. Er empfängt das Paket und schreibt ‚KLICK‘ auf USB. Ein kleines Skript sagt dem Deck: weiter.“</p>
-          <p>Klick 2: „Das ist der ganze Code für den Tastendruck. Die Adresse ff03::1 erreicht alle Geräte im Thread-Netz, die nicht schlafen. Das Netz hat genau zwei Geräte. Das Funkmodul ist der Leader. Die Fernbedienung ist sein Kind, also ein Endgerät wie der Fensterkontakt.“</p>
+          <p>Klick 2: „Das ist der ganze Code für den Tastendruck. Die Adresse ff03::1 erreicht alle Geräte im Thread-Netz, die nicht schlafen. Das Netz hat genau zwei Geräte. Das Funkmodul ist der Leader. Die Fernbedienung ist sein Kind, also ein Endgerät wie der Fensterkontakt, nur dass sie nicht schläft.“</p>
           <p>Klick 3: „Ehrlich gesagt ist das der zweite Versuch. Die erste Version war ein echtes Matter-Gerät. Ihren Code habt ihr bei ‚Was kann dieses Gerät?‘ gesehen, ihren Taster im Paket-Inspektor. Sie brauchte einen Border Router und einen Matter-Controller, beide in Docker auf dem Laptop. Das lief, aber nicht stabil genug für einen Vortrag. Für zwei Geräte reicht Thread allein.“</p>
         </aside>
       </section>
@@ -903,7 +1013,7 @@ otUdpSend(ot, &amp;sender, nachricht, &amp;ziel);</div>
         <div class="text" style="left:88px;top:200px;width:640px;font-size:28px">Anton Metzner · Ali Abbas Erkol</div>
         <div class="text grau" style="left:88px;top:246px;width:640px">Folien und Code der Fernbedienung:<br><span style="color:#2F528F">github.com/Anton-M-R/matter-thread-praesentation</span></div>
         <div class="text" style="left:88px;top:318px;width:640px;font-size:18px"><b>Quellen</b> <span class="grau" style="color:#7F7F7F">(abgerufen am 09.12.2026)</span></div>
-        <div class="text" style="left:88px;top:348px;width:700px;font-size:14.5px;line-height:1.36">[1] Apple Newsroom: „Amazon, Apple, Google, Zigbee Alliance and board members form working group to develop open standard for smart home devices“, 18.12.2019 · <span style="white-space:nowrap">apple.com/newsroom</span><br>[2] CSA: „The Zigbee Alliance Rebrands as Connectivity Standards Alliance“, 11.05.2021 · <span style="white-space:nowrap">csa-iot.org/newsroom</span><br>[3] CSA: „Matter Arrives Bringing A More Interoperable, Simple And Secure Internet Of Things to Life“, 04.10.2022 · <span style="white-space:nowrap">csa-iot.org/newsroom</span><br>[4] CSA: Matter Specification, Version 1.0, Core Specification, 28.09.2022 · <span style="white-space:nowrap">csa-iot.org</span><br>[5] CSA: Matter Application Cluster Specification und Device Library · Datenmodell: <span style="white-space:nowrap">github.com/project-chip/connectedhomeip</span><br>[6] Thread Group: „Thread Stack Fundamentals“, White Paper, Rev. 2.0, 13.07.2015 · <span style="white-space:nowrap">threadgroup.org</span><br>[7] OpenThread: Thread Primer und Border Router Guide · <span style="white-space:nowrap">openthread.io/guides</span><br>[8] Espressif: esp-matter, Beispiel generic_switch · <span style="white-space:nowrap">github.com/espressif/esp-matter</span><br>[9] Code der Fernbedienung: Ordner klicker/ im Repo oben</div>
+        <div class="text" style="left:88px;top:348px;width:700px;font-size:14.5px;line-height:1.36">[1] Apple Newsroom: „Amazon, Apple, Google, Zigbee Alliance and board members form working group to develop open standard for smart home devices“, 18.12.2019 · <span style="white-space:nowrap">apple.com/newsroom</span><br>[2] CSA: „The Zigbee Alliance Rebrands as Connectivity Standards Alliance“, 11.05.2021 · <span style="white-space:nowrap">csa-iot.org/newsroom</span><br>[3] CSA: „Matter Arrives Bringing A More Interoperable, Simple And Secure Internet Of Things to Life“, 04.10.2022 · <span style="white-space:nowrap">csa-iot.org/newsroom</span><br>[4] CSA: Matter Specification, Version 1.0, Core Specification, 28.09.2022 · <span style="white-space:nowrap">csa-iot.org</span><br>[5] CSA: Matter Application Cluster Specification und Device Library · Datenmodell: <span style="white-space:nowrap">github.com/project-chip/connectedhomeip</span><br>[6] Thread Group: „Thread Stack Fundamentals“, White Paper, Rev. 2.0, 13.07.2015 · <span style="white-space:nowrap">threadgroup.org</span><br>[7] OpenThread: Thread Primer und Border Router Guide · <span style="white-space:nowrap">openthread.io/guides</span><br>[8] Espressif: esp-matter, Beispiel generic_switch · <span style="white-space:nowrap">github.com/espressif/esp-matter</span><br>[9] Code der Fernbedienung: Ordner klicker/ im Repo oben<br>[10] OpenThread: Startseite, Plattformen, README und Plattform-Ports · <span style="white-space:nowrap">openthread.io</span> · <span style="white-space:nowrap">github.com/openthread</span><br>[11] Home Assistant: Thread-Integration · <span style="white-space:nowrap">home-assistant.io/integrations/thread</span></div>
         <aside class="notes">
           <p>„Danke fürs Zuhören. Welche Fragen habt ihr?“</p>
         </aside>
