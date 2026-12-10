@@ -1,5 +1,7 @@
 Prompts zur Präsentation "Matter & Thread: kommt jetzt Ordnung ins Smart Home?" (Vernetzte Systeme)
 Quelle: lokale T3-Code-Datenbank. Stand: 2026-12-10, 12:16 Uhr. Zeiten in deutscher Zeit.
+Gesamter Kontext: Neben diesen Prompts bekamen die Agenten meine globalen Anweisungen (AGENTS.md) und Skills.
+Beides liegt in https://github.com/Anton-M-R/agent-skills
 Prompt-Nummer: [T<Thread> #<Prompt>].
 Sortierung: Threads nach aufbauendem Kontext. In jedem Thread stehen die Prompts in zeitlicher Reihenfolge.
 Modell und Level sind die Werte, mit denen der Lauf zu dem Prompt gestartet wurde.
