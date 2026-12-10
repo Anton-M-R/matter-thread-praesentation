@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Handout: Matter &amp; Thread</title>
+<style>
+/* Handout im Office-Look der Folien. Zwei A4-Seiten.
+   Bilder: handout/bilder.py schneidet sie aus Aufnahmen der Folien. PDF: handout/bauen.py */
+@font-face { font-family: "Carlito"; src: url("../vendor/carlito/Carlito-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Carlito"; src: url("../vendor/carlito/Carlito-Bold.ttf"); font-weight: 700; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #fff; }
+body { font-family: "Calibri", "Carlito", sans-serif; font-size: 9.2pt; line-height: 1.25; color: #000; }
+.seite { width: 210mm; height: 297mm; padding: 9mm 13mm 7mm; overflow: hidden; page-break-after: always; display: flex; flex-direction: column; gap: 2.4mm; }
+p, ul, ol, h1, h2, h3, table, figure { margin: 0; }
+ul { padding-left: 3.4mm; }
+li { margin-bottom: 0.4mm; }
+.grau { color: #595959; }
+.fach { font-weight: 700; color: #2F528F; }
+
+/* Kopf */
+.kopf { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 1.2pt solid #4472C4; padding-bottom: 1.4mm; }
+.kopf h1 { font-size: 20pt; font-weight: 400; line-height: 1.05; }
+.kopf h1 small { display: block; font-size: 11.5pt; color: #595959; margin-top: 0.6mm; }
+.kopf .rechts { text-align: right; font-size: 8.6pt; color: #595959; }
+
+.kern { background: #DEEBF7; padding: 2mm 3.2mm; font-size: 12pt; }
+.kern small { display: block; font-size: 9pt; margin-top: 0.4mm; }
+
+/* Abschnitt: Frage der Folie als Überschrift */
+h2 { font-size: 11.2pt; font-weight: 700; color: #2F528F; margin-bottom: 0.9mm; }
+.band { background: #4472C4; color: #fff; font-weight: 700; font-size: 10.2pt; padding: 0.9mm 3mm; display: flex; justify-content: space-between; }
+.band span { font-weight: 400; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.drei { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; }
+.neben { display: grid; gap: 3.5mm; align-items: start; }
+.spalte { display: flex; flex-direction: column; gap: 2.4mm; }
+
+/* Bilder aus den Folien */
+img { display: block; width: 100%; border: 0.6pt solid #A6A6A6; }
+figcaption { font-size: 8.2pt; color: #595959; margin-top: 0.7mm; line-height: 1.2; }
+figure + ul, img + ul { margin-top: 1.2mm; }
+
+/* Tabellen wie in PowerPoint */
+table { border-collapse: collapse; width: 100%; font-size: 8.9pt; }
+th { background: #4472C4; color: #fff; text-align: left; font-weight: 700; }
+th, td { padding: 0.62mm 1.6mm; vertical-align: top; border: 0.6pt solid #fff; }
+tr:nth-child(odd) td { background: #CFD5EA; }
+tr:nth-child(even) td { background: #E9EBF5; }
+td.nr { width: 22mm; font-weight: 700; white-space: nowrap; }
+td.ja { color: #507E32; font-weight: 700; text-align: center; width: 6mm; }
+td.aber { color: #AE5A21; font-weight: 700; text-align: center; width: 6mm; }
+
+/* Schichtenbild aus Office-Formen */
+.form { background: #4472C4; border: 1pt solid #2F528F; color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 7.8pt; line-height: 1.05; height: 5.6mm; }
+.form.orange { background: #ED7D31; border-color: #AE5A21; }
+.form.gold { background: #FFC000; border-color: #BC8C00; color: #000; }
+.form.grau { background: #D9D9D9; border-color: #7F7F7F; color: #000; }
+.form.hell { background: #DAE3F3; color: #000; }
+.schichten { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; }
+.stapel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8mm; align-content: start; }
+.stapel .breit { grid-column: 1 / -1; }
+.stapel .unter { grid-column: 1 / -1; text-align: center; font-size: 8.2pt; color: #595959; }
+
+/* Schritte der Einrichtung als Bildstreifen */
+.streifen { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin-bottom: 1.4mm; }
+.streifen figure { position: relative; }
+.streifen img { aspect-ratio: 2.05; object-fit: cover; }
+.karte img { aspect-ratio: 2.4; object-fit: cover; }
+.streifen b { position: absolute; left: 0; top: 0; background: #4472C4; color: #fff; font-size: 8.4pt; padding: 0.2mm 1.6mm; }
+
+.karte h2 { margin-top: 1mm; }
+.fazitkopf { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1mm; }
+.fazitkopf h2 { margin: 0; }
+.antwort { background: #E2F0D9; padding: 0.7mm 3mm; font-size: 10.2pt; font-weight: 700; }
+.quellen { font-size: 7.4pt; line-height: 1.2; color: #595959; border-top: 0.6pt solid #7F7F7F; padding-top: 1mm; margin-top: auto; }
+svg text { font-family: "Calibri", "Carlito", sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- ================= Seite 1: Überblick und Thread ================= -->
+<div class="seite">
+  <div class="kopf">
+    <h1>Matter &amp; Thread<small>Kommt jetzt Ordnung ins Smart Home?</small></h1>
+    <div class="rechts">Handout · Vernetzte Systeme<br>Anton Metzner · Ali Abbas Erkol</div>
+  </div>
+
+  <div class="kern">
+    <b>Matter</b> ist die Sprache. <b>IPv6</b> ist die Adresse. <b>Thread</b>, WLAN und Ethernet sind die Straße.
+    <small>Thread ist kein Konkurrent von Matter. Thread ist eine Straße, auf der Matter fahren kann.</small>
+  </div>
+
+  <div class="zwei">
+    <div>
+      <h2>Wie reist eine Nachricht?</h2>
+      <figure>
+        <img src="bilder/reise.jpg" alt="Zwei Sendungen: Zettel Toggle im Umschlag IPv6, einmal im gelben WLAN-Blatt, einmal im grünen Thread-Blatt">
+        <figcaption>Derselbe Zettel (Matter-Befehl) steckt im selben Umschlag (IPv6-Adresse). Nur die äußere Hülle wechselt: WLAN oder Thread.</figcaption>
+      </figure>
+    </div>
+    <div>
+      <h2>Wo sitzen Matter und Thread?</h2>
+      <div class="schichten">
+        <div class="stapel">
+          <div class="form orange">Lampe</div><div class="form grau">Luftreiniger</div><div class="form gold">Steckdose</div>
+          <div class="form orange">App</div><div class="form grau">App</div><div class="form gold">App</div>
+          <div class="form orange">Bridge</div><div class="form grau">Cloud</div><div class="form gold">Cloud</div>
+          <div class="form orange">Zigbee</div><div class="form grau">WLAN</div><div class="form gold">WLAN</div>
+          <div class="unter">heute: jedes Gerät ein eigener Turm</div>
+        </div>
+        <div class="stapel">
+          <div class="form hell">Lampe</div><div class="form hell">Luftreiniger</div><div class="form hell">Steckdose</div>
+          <div class="form breit">Matter</div>
+          <div class="form breit">IPv6</div>
+          <div class="form">Thread</div><div class="form">WLAN</div><div class="form">Ethernet</div>
+          <div class="unter">mit Matter: ein gemeinsamer Stapel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2>Warum Matter?</h2>
+    <ul>
+      <li><b>Problem:</b> Jedes Gerät bringt eigene App, eigene Cloud oder Bridge und eigenen Funk mit. Ein Hersteller musste jedes System (Alexa, Google Home, Apple Home, SmartThings) einzeln einbauen und zertifizieren.</li>
+      <li><b>Lösung:</b> Ein gemeinsamer Standard der <span class="fach">Connectivity Standards Alliance (CSA)</span>. Ein Logo, und das Gerät läuft in allen Systemen.</li>
+      <li><b>2019</b> Amazon, Apple, Google und die Zigbee Alliance starten „Project CHIP“ (Connected Home over IP). <b>2021</b> Neuer Name: Matter. Die Allianz heißt jetzt CSA. <b>2022</b> Matter 1.0 erscheint.</li>
+    </ul>
+  </div>
+
+  <div class="band">Thread <span>die Straße für kleine Geräte mit Batterie</span></div>
+
+  <div>
+    <h2>Warum Thread?</h2>
+    <table>
+      <tr><th style="width:33%">Problem im WLAN</th><th style="width:49%">So löst es Thread</th><th>Fachbegriff</th></tr>
+      <tr><td>Ein Gerät muss für den Router wach bleiben.</td><td>Das Gerät schläft und ruft seine Nachrichten periodisch ab.</td><td class="fach">Sleepy End Device</td></tr>
+      <tr><td>Der WLAN-Funk braucht viel Strom.</td><td>Sparsamer Funk: 2,4 GHz, 250 kbit/s, kurze Pakete.</td><td class="fach">IEEE 802.15.4</td></tr>
+      <tr><td>Jedes Gerät muss selbst zum Router funken.</td><td>Geräte am Strom reichen Pakete über mehrere Strecken weiter.</td><td class="fach">Multi-Hop-Routing</td></tr>
+      <tr><td>Alles läuft über eine Zentrale.</td><td>Es gibt mehrere Wege. Fällt eine Strecke aus, bleibt eine andere.</td><td class="fach">Mesh statt Stern</td></tr>
+    </table>
+  </div>
+
+  <div class="zwei">
+    <div class="spalte">
+      <div>
+        <h2>Ein zweiter Funkweg durch die Küche</h2>
+        <img src="bilder/mesh.jpg" alt="Wohnung von oben: Fensterkontakt, Steckdose im Flur und zwei weitere Router. Die direkte Strecke ist rot, der Weg über die Küche grün.">
+        <ul>
+          <li><span class="fach">Router:</span> Geräte am Strom, zum Beispiel Steckdosen. Sie bleiben empfangsbereit und leiten Pakete weiter.</li>
+          <li><span class="fach">Endgerät:</span> Es hängt an genau einem Router und leitet keine fremden Pakete weiter.</li>
+          <li><span class="fach">Mesh:</span> Die Strecke vom Flur ins Wohnzimmer fällt aus (rot). Die Meldung läuft über die Küche (grün).</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Thread oder OpenThread?</h2>
+        <p><span class="fach">Thread</span> ist eine Spezifikation der Thread Group. Sie enthält Regeln, aber keinen Code: Rollen, Weiterleitung, Verschlüsselung, Funkrahmen. <span class="fach">OpenThread</span> ist eine Open-Source-Implementierung von Google (BSD-Lizenz, zertifiziert) für Chips von Nordic, NXP, Silicon Labs und Espressif. Geräte mit anderem Code funktionieren im selben Netz, wenn sie die Spezifikation einhalten.</p>
+      </div>
+    </div>
+    <div class="spalte">
+      <div>
+        <h2>Der Fensterkontakt funkt nur kurz</h2>
+        <img src="bilder/fenster.jpg" alt="Fenster geht auf, der Fensterkontakt schickt ein grünes Thread-Blatt los">
+        <svg viewBox="0 0 330 34" style="width:100%;display:block;margin-top:1mm">
+          <text x="0" y="10" font-size="8.5" fill="#595959">Funk an</text>
+          <text x="0" y="27" font-size="8.5" fill="#595959">Funk aus</text>
+          <polyline points="40,25 95,25 95,8 125,8 125,25 215,25 215,8 255,8 255,25 318,25" fill="none" stroke="#70AD47" stroke-width="1.8"/>
+          <text x="110" y="5" font-size="8.5" text-anchor="middle">sendet</text>
+          <text x="235" y="5" font-size="8.5" text-anchor="middle">fragt nach</text>
+          <text x="330" y="33" font-size="8" text-anchor="end" fill="#595959">Zeit →</text>
+        </svg>
+        <ul>
+          <li><span class="fach">Sleepy End Device:</span> Der Funk ist fast immer aus. Bei einem Ereignis sendet das Gerät sofort und schläft wieder.</li>
+          <li>Sein Router hebt die Antwort auf. Beim nächsten Aufwachen fragt das Gerät mit einem <span class="fach">Data Poll</span>: „Liegt etwas für mich bereit?“</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Vom WLAN ins Thread-Netz</h2>
+        <div class="neben" style="grid-template-columns: 31mm 1fr">
+          <img src="bilder/grenze.jpg" alt="Thread Border Router im Regal: Ein grünes Thread-Blatt fliegt von ihm weiter zur Steckdose">
+          <ul>
+            <li><span class="fach">Border Router:</span> Er hat Zugang zum Heimnetz und zum Thread-Netz und leitet IPv6-Pakete weiter. Adresse und Matter-Befehl bleiben gleich.</li>
+            <li><span class="fach">6LoWPAN</span> kürzt den IPv6-Kopf für den kleinen Funkrahmen.</li>
+            <li>Eine Cloud ist nicht nötig.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Seite 2: Matter und Fazit ================= -->
+<div class="seite">
+  <div class="band">Matter <span>die Sprache, die über IPv6 läuft</span></div>
+
+  <div>
+    <h2>Wie beschreibt Matter ein Gerät?</h2>
+    <div class="neben" style="grid-template-columns: 106mm 1fr">
+      <img src="bilder/datenmodell.jpg" alt="Steckdosenleiste mit Endpoints 0 bis 3, Adresse steckdosenleiste / 3 / OnOff / Toggle, Cluster OnOff mit Attribut, Befehlen und Events">
+      <ul>
+        <li>Ein <span class="fach">Cluster</span> ist eine Fähigkeit mit Attributen, Befehlen und Events. Die Adresse eines Befehls ist wie eine URL aufgebaut: Node / Endpoint / Cluster / Befehl.</li>
+        <li><span class="fach">Endpoint 0</span> hat jedes Gerät: Hersteller, Netzwerk, Zertifikate, Liste der Endpoints.</li>
+        <li>Der <span class="fach">Descriptor</span> ist der Steckbrief jedes Endpoints: Gerätetyp und Cluster. Die App liest ihn und baut daraus die Bedienung. Sie braucht keinen Treiber.</li>
+        <li>Namen und Nummern legt die CSA fest, nicht der Hersteller.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <h2>Wie reden Geräte miteinander?</h2>
+    <div class="zwei">
+      <table>
+        <tr><th style="width:19%">Anfrage</th><th style="width:24%">wie in REST</th><th>Beispiel</th></tr>
+        <tr><td class="fach">Read</td><td>GET</td><td>„Ist die Lampe an?“</td></tr>
+        <tr><td class="fach">Write</td><td>PUT</td><td>„Dein Name ist jetzt Flur.“</td></tr>
+        <tr><td class="fach">Invoke</td><td>POST</td><td>„Schalte um!“</td></tr>
+        <tr><td class="fach">Subscribe</td><td>WebSocket</td><td>„Sag Bescheid bei Änderungen.“</td></tr>
+      </table>
+      <ul>
+        <li><b>Subscribe:</b> Das Gerät meldet Änderungen von selbst. Ein leerer Bericht heißt: „Ich bin noch da.“</li>
+        <li><b>Transport:</b> IPv6 und UDP, Port 5540.</li>
+        <li><b>Sicherheit:</b> Der Inhalt ist mit AES-CCM verschlüsselt. Lesbar sind nur Session-ID und Nachrichtenzähler. Der Zähler macht alte, erneut gesendete Pakete wertlos.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <h2>Wie kommt ein Gerät ins Netz?</h2>
+    <div class="streifen">
+      <figure><img src="bilder/einrichtung-1.jpg" alt="Schritt 1: Das Handy scannt den QR-Code der Steckdose"><b>1 QR-Code</b></figure>
+      <figure><img src="bilder/einrichtung-2.jpg" alt="Schritt 2: Die Steckdose meldet sich per Bluetooth: Ich bin neu"><b>2 Bluetooth</b></figure>
+      <figure><img src="bilder/einrichtung-4.jpg" alt="Schritte 3 und 4: verschlüsselte Verbindung mit Schloss, das Geräte-Zertifikat bekommt Stempel"><b>3 Geheimcode · 4 Ausweis</b></figure>
+      <figure><img src="bilder/einrichtung-7.jpg" alt="Schritt 7: Die Tür Mein Zuhause ist offen, die Steckdose zieht ein"><b>7 Fertig</b></figure>
+    </div>
+    <table>
+      <tr><th colspan="2">Schritt</th><th>Was passiert</th><th style="width:21%">Fachbegriff</th></tr>
+      <tr><td style="width:5mm"><b>1</b></td><td class="nr">QR-Code</td><td>Das Handy scannt den Code: Hersteller, Produkt und ein Einrichtungscode.</td><td class="fach">Onboarding Payload</td></tr>
+      <tr><td><b>2</b></td><td class="nr">Bluetooth</td><td>Das Gerät ist noch in keinem Netz und meldet sich per Bluetooth: „Ich bin neu.“</td><td class="fach">Bluetooth LE</td></tr>
+      <tr><td><b>3</b></td><td class="nr">Geheimcode</td><td>Beide bauen aus dem Code eine verschlüsselte Verbindung auf, ohne ihn zu senden.</td><td class="fach">PASE</td></tr>
+      <tr><td><b>4</b></td><td class="nr">Ausweis</td><td>Das Gerät zeigt sein Herstellerzertifikat. Das Handy prüft, ob das Produkt zertifiziert ist.</td><td class="fach">Device Attestation</td></tr>
+      <tr><td><b>5</b></td><td class="nr">Hausausweis</td><td>Das Handy stellt ein Zertifikat für genau dieses Zuhause aus.</td><td class="fach">Fabric</td></tr>
+      <tr><td><b>6</b></td><td class="nr">Schlüssel</td><td>Erst jetzt bekommt das Gerät die Zugangsdaten für das Thread-Netz oder das WLAN.</td><td class="fach">Network Commissioning</td></tr>
+      <tr><td><b>7</b></td><td class="nr">Fertig</td><td>Bluetooth ist jetzt aus. Bei jeder Verbindung zeigen beide Seiten ihren Hausausweis.</td><td class="fach">CASE</td></tr>
+    </table>
+    <p class="grau" style="font-size:8pt;margin-top:0.6mm">PASE: Passcode-Authenticated Session Establishment · CASE: Certificate Authenticated Session Establishment</p>
+  </div>
+
+  <div class="drei">
+    <div class="karte">
+      <img src="bilder/wg.jpg" alt="Zwei Handys, eine Steckdose mit zwei Hausausweisen">
+      <h2>Ein Gerät, mehrere Systeme</h2>
+      <ul>
+        <li>Ein Gerät kann zu mehreren <span class="fach">Fabrics</span> gehören, etwa Apple Home und Google Home. Pflicht sind mindestens fünf.</li>
+        <li>Kein System sieht die Schlüssel des anderen. Alles läuft lokal, auch ohne Internet.</li>
+      </ul>
+    </div>
+    <div class="karte">
+      <img src="bilder/finden.jpg" alt="Wohnung von oben: Sensoren melden sich beim Border Router an">
+      <h2>Wie finden sich Geräte?</h2>
+      <ul>
+        <li>Der Controller kennt nur die ID. Die IP-Adresse findet er über Namen (<span class="fach">DNS-SD</span>).</li>
+        <li><b>WLAN:</b> Frage per Multicast an alle.</li>
+        <li><b>Thread:</b> Jedes Gerät meldet sich einmal beim Border Router an (<span class="fach">SRP</span>). Er antwortet für die schlafenden Sensoren.</li>
+      </ul>
+    </div>
+    <div class="karte">
+      <img src="bilder/bruecke.jpg" alt="Die Hue Bridge übersetzt den Zettel nach Zigbee">
+      <h2>Und die alten Geräte?</h2>
+      <ul>
+        <li>Eine <span class="fach">Bridge</span> zeigt sich selbst als Matter-Gerät. Ihr <span class="fach">Aggregator</span>-Endpoint sagt: „Hinter mir hängen noch Geräte.“</li>
+        <li>Die Bridge übersetzt den Befehl, zum Beispiel nach Zigbee. Der Border Router wechselt nur das Netz.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <div class="fazitkopf"><h2>Kommt jetzt Ordnung ins Smart Home?</h2><div class="antwort">Ja, bei Sprache und Netz. Aufgeräumt wird noch.</div></div>
+    <div class="zwei" style="gap:3mm;grid-template-columns:0.88fr 1.12fr">
+      <table>
+        <tr><th style="width:40%">heute</th><th colspan="2">mit Matter und Thread</th></tr>
+        <tr><td>Viele Apps</td><td>Ein Gerät läuft in jeder App.</td><td class="ja">✓</td></tr>
+        <tr><td>Eigene Schnittstellen</td><td>Eine Sprache: Matter.</td><td class="ja">✓</td></tr>
+        <tr><td>Eigene Cloud</td><td>Lokal, auch ohne Internet.</td><td class="ja">✓</td></tr>
+      </table>
+      <table>
+        <tr><th style="width:43%">heute</th><th colspan="2">mit Matter und Thread</th></tr>
+        <tr><td>Eigener Funk, eigene Bridge</td><td>IPv6 über Thread, WLAN, Ethernet.</td><td class="ja">✓</td></tr>
+        <tr><td>Alte Geräte</td><td>Sie brauchen weiter eine Bridge.</td><td class="aber">!</td></tr>
+        <tr><td>Selbst gebaut</td><td>Matter braucht viel Technik.</td><td class="aber">!</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="quellen">
+    <b>Quellen</b> (abgerufen am 09.12.2026) ·
+    [1] CSA: Matter Specification, Version 1.0, Core Specification, 28.09.2022, csa-iot.org ·
+    [2] Thread Group: „Thread Stack Fundamentals“, White Paper, Rev. 2.0, 13.07.2015, threadgroup.org ·
+    [3] OpenThread: Thread Primer und Border Router Guide, openthread.io/guides ·
+    Folien und alle Quellen: github.com/Anton-M-R/matter-thread-praesentation
+  </div>
+</div>
+
+</body>
+</html>
