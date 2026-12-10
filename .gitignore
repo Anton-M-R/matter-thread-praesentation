@@ -7,3 +7,5 @@ blender/polyhaven/
 blender/gen/
 *.blend
 *.blend1
+
+__pycache__/

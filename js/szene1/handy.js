@@ -72,7 +72,10 @@ export function createCard() {
     set(name) {
       if (name === shown) return;
       shown = name;
-      if (name) card.innerHTML = CARDS[name];
+      if (name) {
+        card.innerHTML = CARDS[name];
+        card.dataset.karte = name; // das CSS stellt jede Karte an ihren Platz
+      }
       card.classList.toggle('weg', !name);
     },
     state(words) {

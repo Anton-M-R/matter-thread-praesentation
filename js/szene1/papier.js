@@ -61,6 +61,11 @@ const ZETTEL = {
   neu: { kopf: 'Bluetooth', farbe: '#2F7FE0', zeilen: ['Ich bin neu'] },
   geheim: { kopf: 'Einrichtungscode', farbe: '#7F7F7F', zeilen: ['3497-011-2332'] },
   hausausweis: { kopf: 'Hausausweis', farbe: '#ED7D31', zeilen: ['Mein Zuhause', 'Gerät 8FC7'] },
+  offen: { kopf: 'Matter · Bericht', farbe: '#4472C4', zeilen: ['Fenster offen'] },
+  bestaetigung: { kopf: 'Matter', farbe: '#4472C4', zeilen: ['Bestätigung ✓'] },
+  srp: { kopf: 'SRP', farbe: '#548235', zeilen: ['Ich bin 8FC7', 'fd00::a1'] },
+  frage: { kopf: 'DNS-SD', farbe: '#7F7F7F', zeilen: ['Wo ist 8FC7…?'] },
+  antwort: { kopf: 'DNS-SD', farbe: '#548235', zeilen: ['8FC7… = fd00::a1'] },
 };
 export const ZW = 0.105, ZH = 0.074; // Zettel in Metern
 

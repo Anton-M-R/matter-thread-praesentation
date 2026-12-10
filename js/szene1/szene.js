@@ -15,6 +15,7 @@ import { createPhone, createCard } from './handy.js';
 import { createPost } from './nachbearbeitung.js';
 import { createShipments } from './sendungen.js';
 import { createFlur, STATIONS } from './flur.js';
+import { createWohnung } from './wohnung.js';
 
 const ASSETS = new URL('../../assets/szene1/', import.meta.url).href;
 const FOV = 50;
@@ -29,6 +30,7 @@ const GREY = { sky: new THREE.Color(0.9, 0.96, 1.06).multiplyScalar(21), warmth:
 const SUN = new THREE.Color(1.0, 0.9, 0.76).multiplyScalar(12);
 const SUN_BOUNCE = 2.0; // das indirekte Sonnenlicht etwas stärker als gerechnet: gibt dem Zimmer Wärme
 const TENT = new THREE.Color(1.0, 0.85, 0.95).multiplyScalar(0.07);
+const LAMPS = new THREE.Color(1.0, 0.8, 0.56).multiplyScalar(0.42); // die Lampen der Wohnung, warm
 
 // Die Folie auf dem Monitor soll nach dem Tonemapping so aussehen wie im Browser.
 // Deshalb rechnet dieses Material die ACES-Kurve von three.js vorab heraus. Weiß landet bei 93 %.
@@ -51,37 +53,35 @@ function screenMaterial(map) {
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const damp = (value, target, rate, dt) => value + (target - value) * (1 - Math.exp(-rate * dt));
 
-// Mischt die gebackenen Lightmaps zu einer. So lassen sich Sonne, Himmel und Lampen getrennt regeln.
-function createLightmap(renderer, info, maps) {
-  const size = maps.himmel.image.width;
+// Mischt gebackene Lightmaps zu einer. layers: bis zu vier Kanäle { map, scale }. So lassen sich Sonne, Himmel und Lampen getrennt regeln.
+function createLightmap(renderer, layers) {
+  const size = layers[0].map.image.width;
   // Ohne Mipmaps: sonst mischen sich bei flachem Blick benachbarte Inseln des Atlas in die Wandränder
   const target = new THREE.WebGLRenderTarget(size, size, { type: THREE.HalfFloatType, depthBuffer: false });
   target.texture.channel = 1; // zweiter UV-Satz
+  const black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1);
+  black.needsUpdate = true;
+  const colors = [0, 1, 2, 3].map(() => new THREE.Color());
   const quad = new FullScreenQuad(new THREE.ShaderMaterial({
     uniforms: {
-      tSky: { value: maps.himmel }, tSun: { value: maps.sonne }, tHue: { value: maps.hue }, tTent: { value: maps.zelt },
-      uSky: { value: new THREE.Color() }, uSun: { value: new THREE.Color() }, uHue: { value: new THREE.Color() },
-      uTent: { value: new THREE.Color() },
+      tA: { value: layers[0].map }, tB: { value: layers[1]?.map ?? black }, tC: { value: layers[2]?.map ?? black }, tD: { value: layers[3]?.map ?? black },
+      uA: { value: colors[0] }, uB: { value: colors[1] }, uC: { value: colors[2] }, uD: { value: colors[3] },
     },
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: /* glsl */ `
-      uniform sampler2D tSky, tSun, tHue, tTent;
-      uniform vec3 uSky, uSun, uHue, uTent;
+      uniform sampler2D tA, tB, tC, tD;
+      uniform vec3 uA, uB, uC, uD;
       varying vec2 vUv;
       vec3 decode(sampler2D map) { return pow(texture2D(map, vUv).rgb, vec3(2.2)); }
       void main() {
-        gl_FragColor = vec4(decode(tSky) * uSky + decode(tSun) * uSun + decode(tHue) * uHue + decode(tTent) * uTent, 1.0);
+        gl_FragColor = vec4(decode(tA) * uA + decode(tB) * uB + decode(tC) * uC + decode(tD) * uD, 1.0);
       }`,
   }));
-  const u = quad.material.uniforms;
-  const scale = info.lightmaps;
   return {
     texture: target.texture,
-    update(sky, sun, hue) {
-      u.uSky.value.copy(sky).multiplyScalar(scale.himmel.scale);
-      u.uSun.value.copy(sun).multiplyScalar(scale.sonne.scale * SUN_BOUNCE);
-      u.uHue.value.copy(hue).multiplyScalar(scale.hue.scale);
-      u.uTent.value.copy(TENT).multiplyScalar(scale.zelt.scale);
+    // light: je Kanal die Farbe seines Lichts
+    update(...light) {
+      light.forEach((color, i) => colors[i].copy(color).multiplyScalar(layers[i].scale));
       const previous = renderer.getRenderTarget();
       renderer.setRenderTarget(target);
       quad.render(renderer);
@@ -137,9 +137,11 @@ export async function createSzene1(canvas, slides) {
     return t;
   });
   const info = await (await fetch(ASSETS + 'szene.json')).json();
-  const data = (name) => load(info.lightmaps[name].file, THREE.NoColorSpace, false);
-  const [gltf, himmel, sonne, hue, zelt, skySunny, skyCloudy, gardenSunny, gardenCloudy, treeShadow] = await Promise.all([
-    new GLTFLoader().loadAsync(ASSETS + 'zimmer.glb'), data('himmel'), data('sonne'), data('hue'), data('zelt'),
+  const layer = (set, name) => load(set[name].file, THREE.NoColorSpace, false).then((map) => ({ map, scale: set[name].scale }));
+  const [gltf, flatGltf, roomLayers, flatLayers, skySunny, skyCloudy, gardenSunny, gardenCloudy, treeShadow] = await Promise.all([
+    new GLTFLoader().loadAsync(ASSETS + 'zimmer.glb'), new GLTFLoader().loadAsync(ASSETS + 'wohnung.glb'),
+    Promise.all(['himmel', 'sonne', 'hue', 'zelt'].map((name) => layer(info.lightmaps, name))),
+    Promise.all(['himmel', 'lampen'].map((name) => layer(info.wohnung.lightmaps, name))),
     load('himmel_sonnig.jpg'), load('himmel_bedeckt.jpg'), load(info.garten.files[0]), load(info.garten.files[1]), load(info.schatten.file),
     document.fonts.load('700 76px Carlito'), // für die Schilder der Clouds
   ]);
@@ -158,16 +160,21 @@ export async function createSzene1(canvas, slides) {
   room.updateMatrixWorld(true);
 
   const sunDir = new THREE.Vector3().fromArray(info.sonne);
-  const lightmap = createLightmap(renderer, info, { himmel, sonne, hue, zelt });
+  const lightmap = createLightmap(renderer, roomLayers);
+  const flatLightmap = createLightmap(renderer, flatLayers);
   const outside = createOutside(scene, room, info, { skySunny, skyCloudy, gardenSunny, gardenCloudy, treeShadow });
   const effects = createEffects(scene, room, sunDir, treeShadow, info);
   prepareMaterials(room, lightmap.texture, effects.uTime);
+  room.getObjectByName('Raum_Decke').material.side = THREE.FrontSide; // von oben sieht man durch die Decke ins Zimmer
+  const flat = flatGltf.scene;
+  prepareMaterials(flat, flatLightmap.texture, effects.uTime);
+  const wohnung = createWohnung(scene, graphics, room, flat, ACTS);
   const devices = createDevices(scene, room);
   const post = createPost(renderer, scene, graphics, camera);
   const HEUTE = ACTS.heute.steps;
   const cameras = { 3: HEUTE[3].camera[0].pose.position, 4: HEUTE[4].camera[0].pose.position, wide: TOTALE.position };
   const traces = createTraces(graphics, room, cameras, post.depth, post.resolution);
-  const shipments = createShipments(scene, room, camera, STATIONS);
+  const shipments = createShipments(scene, room, camera, { ...STATIONS, ...wohnung.stations });
   const flur = createFlur(scene, room, camera);
   // Schilder über einzelnen Geräten, im Stil der Cloud-Schilder aus Szene 1
   const signs = Object.entries(SIGNS).map(([name, { text, at, size }]) => {
@@ -220,6 +227,12 @@ export async function createSzene1(canvas, slides) {
     reflectedMood = mood;
   }
 
+  // Geteiltes Bild: links sieht man zusätzlich Ebene 1, rechts Ebene 2. So zeigt jede Hälfte ihr eigenes Netz.
+  const halves = [1, 2].map((layer) => {
+    const half = camera.clone();
+    half.layers.enable(layer);
+    return half;
+  });
   let pointScale = 1;
   function resize() {
     const ratio = Math.min(window.devicePixelRatio, Math.sqrt(MAX_PIXELS / (window.innerWidth * window.innerHeight)));
@@ -228,6 +241,10 @@ export async function createSzene1(canvas, slides) {
     post.setSize(window.innerWidth, window.innerHeight, ratio);
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
+    for (const half of halves) {
+      half.aspect = camera.aspect / 2;
+      half.updateProjectionMatrix();
+    }
     pointScale = (window.innerHeight * ratio) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
   }
   window.addEventListener('resize', resize);
@@ -246,7 +263,7 @@ export async function createSzene1(canvas, slides) {
   // Zustand: Die Geräte nähern sich weich ihrem Ziel aus ablauf.js. So bleibt jeder Klick unterbrechbar, auch rückwärts.
   const state = { mood: 0, rain: 0, hue: HUE.warm.clone(), levoit: 0, fan: 0, listening: 0, error: 0, candle: 1, steam: 1, internet: 1 };
   const RATES = { mood: 0.55, rain: 0.35, levoit: 2.5, fan: 1.4, listening: 4, error: 4, candle: 3, steam: 0.5, internet: 12 };
-  const light = { sky: new THREE.Color(), sun: new THREE.Color() };
+  const light = { sky: new THREE.Color(), sun: new THREE.Color(), bounce: new THREE.Color() };
 
   function applyState(time, dt) {
     const goal = targets(act, step, stepTime, traces.arrival, shipments.landed[act]);
@@ -260,7 +277,8 @@ export async function createSzene1(canvas, slides) {
     light.sun.copy(SUN).multiplyScalar(sunAmount);
     light.sky.copy(SUNNY.sky).lerp(GREY.sky, THREE.MathUtils.smoothstep(m, 0.05, 0.6)); // der Himmel hellt auf, bevor die Sonne ganz weg ist
     sun.color.copy(light.sun);
-    lightmap.update(light.sky, light.sun, state.hue);
+    lightmap.update(light.sky, light.bounce.copy(light.sun).multiplyScalar(SUN_BOUNCE), state.hue, TENT);
+    if (def().netz) flatLightmap.update(light.sky, LAMPS);
     effects.setSun(light.sun);
     const mix = THREE.MathUtils.smoothstep(m, 0, 0.9);
     outside.sky.uMix.value = outside.garden.uMix.value = mix;
@@ -389,6 +407,8 @@ export async function createSzene1(canvas, slides) {
     traces.update(traceStep(act, step), stepTime, instantly ? 1e3 : dt, time, points.handy?.top ?? null, post.resolution.y);
     const moving = shipments.update(act, step, stepTime, time, points);
     flur.update(act === 'tuer' ? step : -1, stepTime, time, points.handy, state.fan);
+    wohnung.update(def().netz, stepTime, time, instantly ? 1e3 : dt, camera);
+    outside.setAbove(camera.position.y > 2.6); // über der Decke: kein Gartenbild, kein Regen im Blick
     sun.shadow.needsUpdate = moving; // Papier wirft Schatten, solange es im Bild ist
     for (const [name, phone] of Object.entries(phones)) phone.state(phoneState(act, step, stepTime, shipments.landed[act], name));
     card.state(phoneState(act, step, stepTime, shipments.landed[act], 'karte'));
@@ -398,7 +418,12 @@ export async function createSzene1(canvas, slides) {
       sign.uniforms.uAlpha.value = sign.alpha;
     }
     setFocus(instantly ? 1e3 : dt);
-    post.render(dt);
+    for (const half of halves) {
+      half.position.copy(camera.position);
+      half.quaternion.copy(camera.quaternion);
+      half.updateMatrixWorld();
+    }
+    post.render(dt, def().split ? halves : null);
   }
 
   function frame(now) {
@@ -523,7 +548,11 @@ export async function createSzene1(canvas, slides) {
   camera.lookAt(pose.target);
   applyState(0, 1e3);
   captureReflections(0);
+  flat.visible = true; // einmal mit der Wohnung übersetzen: sonst ruckelt der erste Blick von oben
+  flatLightmap.update(light.sky, LAMPS);
   await renderer.compileAsync(scene, camera);
+  await renderer.compileAsync(scene, halves[1]); // die rechte Hälfte des geteilten Bildes hat ein Licht mehr
+  flat.visible = false;
   post.render(0);
 
   return { setStep, leave };

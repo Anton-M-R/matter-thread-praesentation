@@ -67,14 +67,16 @@ function rainOnGlass(glass, across, rain, uTime) {
   const mesh = new THREE.Mesh(glass.geometry, new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uTime, uRain: rain, uAcross: { value: across } },
+    // uPlace: die Lage der geschlossenen Scheibe. Daran hängt das Muster der Tropfen, auch wenn der Flügel aufgeht.
+    uniforms: { uTime, uRain: rain, uAcross: { value: across }, uPlace: { value: glass.matrixWorld.clone() } },
     vertexShader: /* glsl */ `
       uniform vec3 uAcross;
+      uniform mat4 uPlace;
       varying vec2 vP;
       void main() {
-        vec4 world = modelMatrix * vec4(position, 1.0);
-        vP = vec2(dot(world.xyz, uAcross), world.y);
-        gl_Position = projectionMatrix * viewMatrix * world;
+        vec4 closed = uPlace * vec4(position, 1.0);
+        vP = vec2(dot(closed.xyz, uAcross), closed.y);
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
       }`,
     fragmentShader: /* glsl */ `
       uniform float uTime, uRain;
@@ -108,8 +110,9 @@ function rainOnGlass(glass, across, rain, uTime) {
         gl_FragColor = vec4(vec3(result.x) * vec3(0.9, 0.95, 1.0) * 1.3, result.y * smoothstep(0.0, 0.15, uRain));
       }`,
   }));
-  mesh.matrix.copy(glass.matrixWorld);
-  mesh.matrixAutoUpdate = false;
+  mesh.matrixWorld = glass.matrixWorld; // dieselbe Matrix: Die Tropfen folgen der Scheibe
+  mesh.matrixAutoUpdate = mesh.matrixWorldAutoUpdate = false;
+  mesh.frustumCulled = false;
   mesh.renderOrder = 2;
   return mesh;
 }
@@ -117,8 +120,10 @@ function rainOnGlass(glass, across, rain, uTime) {
 export function createOutside(scene, room, info, tex) {
   const rain = { value: 0 }; // 0 trocken, 1 kräftiger Regen
   const uTime = { value: 0 };
-  scene.add(createRain(rain, uTime));
+  const streaks = createRain(rain, uTime);
+  scene.add(streaks);
   scene.add(rainOnGlass(room.getObjectByName('Fenster_Hinten_Glas'), new THREE.Vector3(1, 0, 0), rain, uTime));
+  scene.add(rainOnGlass(room.getObjectByName('Fenster_Hinten_Fluegel_Glas'), new THREE.Vector3(1, 0, 0), rain, uTime));
   scene.add(rainOnGlass(room.getObjectByName('Fenster_Links_Glas'), new THREE.Vector3(0, 0, 1), rain, uTime));
   // Himmel: zwei Panoramen, die sich von sonnig zu bedeckt überblenden lassen
   const sky = new THREE.Mesh(
@@ -192,5 +197,11 @@ export function createOutside(scene, room, info, tex) {
   shadow.castShadow = true;
   scene.add(shadow);
 
-  return { sky: sky.material.uniforms, garden: garden.material.uniforms, lawn: lawn.material.color, rain, uTime };
+  return {
+    sky: sky.material.uniforms, garden: garden.material.uniforms, lawn: lawn.material.color, rain, uTime,
+    // Blick von oben auf das Haus: Das Gartenbild stünde wie eine Plakatwand dahinter, und der Regen fiele nur neben das offene Dach.
+    setAbove(above) {
+      garden.visible = streaks.visible = !above;
+    },
+  };
 }

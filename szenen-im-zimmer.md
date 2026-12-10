@@ -1,6 +1,7 @@
 # Szenen im Zimmer
 
-Das Zimmer aus Szene 1 kommt im Vortrag fünfmal wieder. Jeder Besuch gehört zu einer Folie und heißt im Code „Akt“.
+Das Zimmer aus Szene 1 kommt im Vortrag neunmal wieder. Jeder Besuch gehört zu einer Folie und heißt im Code „Akt“.
+Fünf Besuche spielen im Zimmer, vier zeigen die Wohnung um das Zimmer von oben.
 
 ## Ablauf eines Besuchs
 
@@ -28,6 +29,25 @@ Das Zimmer aus Szene 1 kommt im Vortrag fünfmal wieder. Jeder Besuch gehört zu
 | Ein Gerät, mehrere Systeme | `wg` | Zwei Handys. Jedes stellt der Steckdose einen Hausausweis aus. Nach dem Ausfall des Internets schaltet das zweite Handy weiter. |
 | Und die alten Geräte? | `bruecke` | Die Hue Bridge öffnet den Umschlag, dreht den Zettel um und schickt ihn in Zigbee zur Stehlampe. |
 
+## Die Wohnung von oben
+
+Das Zimmer ist ein Raum einer Wohnung: davor der Flur, rechts das Wohnzimmer, vorn rechts die Küche. Die Decke fehlt, die Wände zur Kamera hin sind auf 1 m geschnitten.
+
+| Folie | Akt | Was passiert |
+|---|---|---|
+| Der Fensterkontakt funkt nur kurz | `fenster` | Nahaufnahme am Fenster. Es geht auf, der Kontakt packt „Fenster offen“ in einen grünen Flieger. Die Kamera steigt durch die Decke und folgt ihm zur Steckdose im Flur. Die Bestätigung wartet dort, bis der Kontakt nachfragt. Die Spur „Funk an, Funk aus“ steht als Karte im Bild. |
+| Ein zweiter Funkweg durch die Küche | `mesh` | Ganze Wohnung. Die Meldung fliegt Fenster, Flur, Wohnzimmer. Bei Klick 2 ist die direkte Strecke rot, die Meldung nimmt den Weg über die Küche. |
+| Stern und Mesh im Vergleich | `stern` | Geteiltes Bild: links die Wohnung als Stern um eine Zentrale, rechts als Thread-Mesh. Links fällt der Flieger an der Lücke herunter, rechts geht die Stehlampe im Wohnzimmer an. |
+| Wie finden sich Geräte? | `finden` | Gelbe Wellen vom Laptop durch die Wohnung, nur die Lampe antwortet. Orange Wellen im Thread-Netz wecken die Sensoren. Dann meldet sich jeder Sensor beim Border Router im Regal an, das Telefonbuch füllt sich. |
+
+Zeichen in der Draufsicht:
+
+- Grüner Schein am Boden: Das Gerät hört immer zu (Thread-Router).
+- Ring am Boden: Ein Gerät funkt. Grün ist Thread, gelb WLAN, orange der Ruf an alle im Thread-Netz.
+- Linie: Funkstrecke. Gestrichelt grau ist möglich, grün ist der Weg der Nachricht, rot mit Kreuz ist ausgefallen.
+- „zZ“ und Batterie: schlafendes Endgerät.
+- Das Papier wächst mit dem Abstand zur Kamera, damit es von oben lesbar bleibt.
+
 ## Die sieben Schritte an der Tür
 
 | Klick | Was man sieht |
@@ -44,6 +64,7 @@ Das Zimmer aus Szene 1 kommt im Vortrag fünfmal wieder. Jeder Besuch gehört zu
 
 - Sie wird nie angesprochen.
 - Am Ende von Szene 1 regnet es. Von Besuch zu Besuch lässt der Regen nach, und der Himmel reißt auf: Regen bei `reise`, Wolken ab `tuer`, Sonne bei `bruecke`.
+- In der Draufsicht bleibt die Sonne weg. Sie schiene sonst ohne Schatten in die Räume ohne Decke.
 
 ## Code
 
@@ -52,5 +73,9 @@ Das Zimmer aus Szene 1 kommt im Vortrag fünfmal wieder. Jeder Besuch gehört zu
 - `js/szene1/papier.js`: Zettel, Umschlag und faltbares Blatt mit ihren Texten.
 - `js/szene1/flur.js`: Flur, Tür, Paket, Schlauch, Schloss, Karten und Schlüssel.
 - `blender/szene1_build.py`: das Zimmer selbst mit Geräten, Kabeln und Kleinkram. Nach einer Änderung neu bauen und mit `szene1_export.py` backen.
+- `js/szene1/wohnung.js`: die Wohnung von oben mit Schein, Wellen, Linien und Schildern. Was je Klick zu sehen ist, steht unter `netz` in `ablauf.js`.
+- `js/szene1/nachbearbeitung.js`: das geteilte Bild. Ein Schritt mit `split: true` zeichnet die Szene zweimal nebeneinander. `seite: 1` ist nur links zu sehen, `seite: 2` nur rechts.
+- `blender/wohnung_build.py` und `blender/wohnung_export.py`: Flur, Küche und Wohnzimmer. Bauen dauert 1 Minute, Backen 3 Minuten.
+- `blender/bau.py` und `blender/backen.py`: gemeinsames Werkzeug beider Blender-Szenen.
 - `js/szene1/apps.js`: die Apps auf dem Handy und die Karte über der Szene.
 - Eine Folie gehört über `data-akt="name"` zu ihrem Akt. Das Foto landet im `<img class="bild">` mit der ID aus `ACTS`.

@@ -2,19 +2,19 @@
  "lightmaps": {
   "himmel": {
    "file": "lm_himmel.jpg",
-   "scale": 0.59502
+   "scale": 0.60551
   },
   "sonne": {
    "file": "lm_sonne.jpg",
-   "scale": 0.07655
+   "scale": 0.08749
   },
   "hue": {
    "file": "lm_hue.jpg",
-   "scale": 4.79906
+   "scale": 4.87506
   },
   "zelt": {
    "file": "lm_zelt.jpg",
-   "scale": 9.01764
+   "scale": 8.12847
   }
  },
  "sonne": [
@@ -53,5 +53,17 @@
   ],
   "size": 11.0,
   "file": "baum_schatten.png"
+ },
+ "wohnung": {
+  "lightmaps": {
+   "himmel": {
+    "file": "lm_wohnung_himmel.jpg",
+    "scale": 0.69196
+   },
+   "lampen": {
+    "file": "lm_wohnung_lampen.jpg",
+    "scale": 3.52734
+   }
+  }
  }
 }

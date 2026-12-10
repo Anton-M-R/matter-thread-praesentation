@@ -34,4 +34,21 @@ export const CARDS = {
     <div class="k-zeile"><span>Matter</span>Ein</div>
     <div class="k-zeile"><span>IPv6-Ziel</span><div>Adresse der Steckdose<i class="k-balken"></i></div></div>
     <div class="k-zeile"><span>Funknetz</span><div class="k-wechsel"><b>WLAN</b><b>Thread · 6LoWPAN</b></div></div>`,
+  // Folie "Der Fensterkontakt funkt nur kurz": wann der Funk des Kontakts an ist. Die Spur zeichnet sich mit den Klicks.
+  funk: `<svg viewBox="0 0 640 150">
+      <text x="92" y="48" text-anchor="end">Funk an</text><text x="92" y="118" text-anchor="end">aus</text>
+      <path class="k-achse" d="M104 112H630"/>
+      <path class="k-spur k-s1" pathLength="1" d="M104 112H130V40H198V112H362"/>
+      <path class="k-spur k-s2" pathLength="1" d="M362 112H392V40H482V112H630"/>
+      <text class="k-s1" x="164" y="28" text-anchor="middle">sendet</text><text class="k-s2" x="437" y="28" text-anchor="middle">fragt nach</text>
+      <text x="630" y="140" text-anchor="end">Zeit →</text>
+    </svg>`,
+  // Folie "Stern und Mesh im Vergleich": Namen der beiden Hälften und die Linie dazwischen
+  teilung: '<b>Stern</b><b>Thread-Mesh</b><i></i>',
+  // Folie "Wie finden sich Geräte?": Jedes Thread-Gerät trägt sich einmal ein.
+  buch: `<div class="k-kopf">Telefonbuch im Border Router</div>
+    <div class="k-zeile k-b1"><span>8FC7…</span>fd00::a1</div>
+    <div class="k-zeile k-b2"><span>21B4…</span>fd00::b7</div>
+    <div class="k-zeile k-b3"><span>C03E…</span>fd00::c2</div>
+    <div class="k-zeile k-b4"><span>5D90…</span>fd00::d4</div>`,
 };

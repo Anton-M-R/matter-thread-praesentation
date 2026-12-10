@@ -30,6 +30,31 @@ MODELS = {  # Name: Texturauflösung
     "throw_pillows_01": "1k",
     "concrete_cat_statue": "1k",
     "hanging_picture_frame_03": "1k",
+    # Wohnung um das Zimmer (wohnung_build.py): Wohnzimmer, Küche, Flur und Garten
+    "sofa_03": "1k",
+    "modern_coffee_table_01": "1k",
+    "modern_arm_chair_01": "1k",
+    "wooden_display_shelves_01": "1k",
+    "ClassicConsole_01": "1k",
+    "ceramic_vase_03": "1k",
+    "calathea_orbifolia_01": "1k",
+    "pachira_aquatica_01": "1k",
+    "Ukulele_01": "1k",
+    "Ottoman_01": "1k",
+    "round_wooden_table_01": "1k",
+    "dining_chair_02": "1k",
+    "vintage_electric_kettle": "1k",
+    "wooden_cutting_board": "1k",
+    "lemon": "1k",
+    "croissant": "1k",
+    "tea_set_01": "1k",
+    "wooden_bowl_01": "1k",
+    "pot_enamel_01": "1k",
+    "drawer_cabinet": "1k",
+    "rubber_boots": "1k",
+    "fern_02": "1k",
+    "shrub_02": "1k",
+    "shrub_04": "1k",
 }
 TEXTURES = {
     "laminate_floor_02": "2k",
@@ -39,6 +64,9 @@ TEXTURES = {
     "cotton_jersey": "1k",
     "wool_boucle": "1k",
     "leafy_grass": "1k",
+    "herringbone_parquet": "1k",
+    "floor_tiles_06": "1k",
+    "concrete_pavers": "1k",
 }
 SKIES = ["kloofendal_48d_partly_cloudy_puresky", "kloofendal_overcast_puresky"]
 

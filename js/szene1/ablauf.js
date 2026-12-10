@@ -182,6 +182,176 @@ const WG_STEPS = [
   { camera: [{ pose: WG, duration: 1 }], phone: APPLE, phone2: GOOGLE, shipments: [befehl('handy2', 'aus'), bericht('handy', 2.7)], back: 7 },
 ];
 
+// ---------- Die Wohnung von oben (wohnung.js) ----------
+// Die Kamera steigt vom Fenster durch die Decke und sieht die Wohnung von oben. "netz": was vom Funknetz zu sehen ist.
+const G = 2.5; // ab diesem Abstand zur Kamera wächst das Papier mit, damit es von oben lesbar bleibt
+const FENSTER = pose([-0.78, 1.74, 1.36], [-1.36, 1.7, 0], [-1.3, 1.9, 0.1], 5, 0.82);
+const UEBER_ZIMMER = pose([0.3, 10.6, 9.7], [0.3, 0, 3.9], [0.3, 1, 4.2], 7, 1.25); // Zimmer und Flur
+const OBEN = pose([2.8, 13.6, 10.9], [2.8, 0, 4.05], [2.8, 0.8, 4.4], 7, 1.25);    // die ganze Wohnung
+const oben = (p = OBEN) => [{ pose: p, duration: 1.4, follow: 7 }];
+const pin = (an, text, versatz) => ({ an, text, art: 'pin', versatz });
+const rolle = (an, text, versatz = [0, 0.35, 1.12]) => ({ an, text, art: 'rolle', versatz, hoch: 0.36 });
+const schlaf = (an, zeiten) => ({ an, text: 'zZ', art: 'schlaf', versatz: [0.2, 0.2, 0.12], hoch: 0.34, immer: true, zeiten });
+const IMMER = [[0, Infinity]];
+
+// "fenster": Der Fensterkontakt funkt nur kurz. Er meldet "Fenster offen" an seinen Router im Flur und schläft wieder.
+// Die Bestätigung wartet am Router, bis der Kontakt mit einem Data Poll nachfragt.
+const SENDEN = 1.3 + WRAP;          // Sekunden nach Klick 1, bis der Flieger am Fenster abhebt
+const GELANDET = SENDEN + 3.2;      // dann ist er an der Steckdose im Flur
+const WARTET = 8.2 + 0.3 + 2.2;     // dann liegt die Bestätigung am Router bereit
+const AM_FENSTER = [0, 0.8, -0.3]; // das Schild steht über dem Fenster, davor ist Platz für das Papier
+const FENSTER_PINS = [pin('kontakt', 'Fensterkontakt', AM_FENSTER), pin('flur', 'Thread-Router', [0.2, 0.35, 0.75])];
+const FENSTERAKT = [
+  { ...ruhe(FENSTER), netz: { zeichen: [schlaf('kontakt', IMMER)] } },
+  {
+    camera: [{ pose: FENSTER, duration: 1, follow: 5 }, { at: SENDEN - 0.3, pose: UEBER_ZIMMER, duration: 3.6, follow: 7 }],
+    card: 'funk',
+    shipments: [
+      { name: 'offen', ab: 1.3, von: 'kontakt', zettel: 'offen', adresse: 'fd00::7c', gross: G, parts: [['zettel'], ['umschlag'], ['falten', 'thread'], ['flug', 'flur', 3.2], ['eintauchen']] },
+      { name: 'bestaetigung', ab: 8.2, von: 'wohn', bleibt: true, bis: 1, gross: G, parts: [['erscheinen', 'thread'], ['flug', 'flur', 2.2]] },
+    ],
+    netz: {
+      offen: 0.3, led: [[1.2, SENDEN + 0.4]], wach: ['flur'],
+      zeichen: [schlaf('kontakt', [[0, 0.9], [SENDEN + 0.8, Infinity]]), ...FENSTER_PINS, { an: 'flur', text: 'wartet', art: 'rolle', versatz: [0.1, 1.6, -0.45], hoch: 0.42, von: WARTET }],
+      wellen: [{ at: SENDEN, von: 'kontakt', radius: 2.4 }, { at: GELANDET, von: 'flur', radius: 1.5 }, { at: WARTET, von: 'flur', radius: 1.5 }],
+    },
+  },
+  {
+    camera: oben(UEBER_ZIMMER), card: 'funk',
+    shipments: [
+      { name: 'poll', ab: 0.4, von: 'kontakt', gross: G, parts: [['erscheinen', 'thread'], ['flug', 'flur', 1.4], ['eintauchen']] },
+      { name: 'antwort', ab: 0, von: 'flur', zettel: 'bestaetigung', adresse: 'fd00::51', gross: G, parts: [['wartet', 'thread', 2.5, 'wohn'], ['flug', 'kontakt', 1.8], ['entfalten'], ['oeffnen'], ['halt', 1.0], ['abgeben']] },
+    ],
+    netz: {
+      offen: true, led: [[0.2, 7.2]], wach: ['flur'],
+      zeichen: [schlaf('kontakt', [[0, 0.2], [7.6, Infinity]]), ...FENSTER_PINS,
+        { an: 'kontakt', text: 'Liegt etwas für mich bereit?', art: 'blase', versatz: [1.2, 0.5, 1.3], von: 0.3, bis: 3.4 },
+        { an: 'flur', text: 'Data Poll', art: 'rolle', versatz: [0.1, 1.6, -0.45], hoch: 0.42, von: 1.9, bis: 3.4 }],
+      wellen: [{ at: 0.4, von: 'kontakt', radius: 2.4 }, { at: 2.1, von: 'flur', radius: 1.5 }],
+    },
+  },
+  { camera: oben(UEBER_ZIMMER), netz: { offen: true, wach: ['flur'], zeichen: [schlaf('kontakt', IMMER), ...FENSTER_PINS] }, back: 0.6 },
+];
+
+// Weg einer Nachricht über mehrere Funkstrecken: An jedem Router hält der Flieger kurz und fliegt weiter.
+const STRECKE = 1.5, HOP = 0.5;
+const route = (name, ab, weg, funk = 'thread', extra = {}) => ({
+  name, ab, von: weg[0], gross: G, ...extra,
+  parts: [['erscheinen', funk], ...weg.slice(1).flatMap((ziel, i, rest) => [['flug', ziel, STRECKE], i < rest.length - 1 ? ['hop'] : ['eintauchen']])],
+});
+const ankunft = (ab, i) => ab + 0.3 + (i + 1) * STRECKE + i * HOP; // dann erreicht die Nachricht ihr Ziel Nummer i
+const wellen = (ab, weg, extra = {}) => [{ at: ab + 0.2, von: weg[0], radius: 2.0, ...extra }, ...weg.slice(1).map((von, i) => ({ at: ankunft(ab, i), von, radius: 1.6, ...extra }))];
+
+// "mesh": Ein zweiter Funkweg durch die Küche. Erst Fenster, Flur, Wohnzimmer. Dann fällt die direkte Strecke aus.
+const ROUTER = ['flur', 'kueche', 'wohn'];
+const MESH_PINS = [pin('kontakt', 'Fensterkontakt', AM_FENSTER), pin('flur', 'Steckdose'), pin('kueche', 'Router', [-0.75, 0.35, 0.35]), pin('wohn', 'Router', [-0.8, 0.35, 0.3])];
+const ROLLEN = [rolle('kontakt', 'Endgerät', [0, 0.6, 0.02]), rolle('flur', 'Thread-Router')];
+const DIREKT = ['kontakt', 'flur', 'wohn'], UMWEG = ['kontakt', 'flur', 'kueche', 'wohn'];
+const STRECKEN = [['kontakt', 'flur', 'weg'], ['flur', 'wohn', 'weg'], ['flur', 'kueche', 'frei'], ['kueche', 'wohn', 'frei']];
+const MESH = [
+  { ...ruhe(OBEN), netz: { raeume: true, wach: ROUTER, zeichen: MESH_PINS, linien: STRECKEN } },
+  {
+    camera: oben(), shipments: [route('offen', 1.2, DIREKT)],
+    netz: { raeume: true, wach: ROUTER, zeichen: [...MESH_PINS, ...ROLLEN], linien: STRECKEN, offen: 0.2, led: [[0.9, 2.0]], wellen: wellen(1.2, DIREKT) },
+  },
+  {
+    camera: oben(), shipments: [route('offen', 1.6, UMWEG)],
+    netz: {
+      raeume: true, wach: ROUTER, zeichen: [...MESH_PINS, ...ROLLEN], offen: true, led: [[1.3, 2.4]], wellen: wellen(1.6, UMWEG),
+      linien: [['kontakt', 'flur', 'weg'], ['flur', 'wohn', 'tot'], ['flur', 'kueche', 'weg', 0.5], ['kueche', 'wohn', 'weg', 1.0]],
+    },
+    back: ankunft(1.6, 2) + 1.6,
+  },
+];
+
+// "stern": Stern und Mesh im Vergleich. Das Bild ist geteilt (split): links dieselbe Wohnung als Stern um eine Zentrale,
+// rechts als Thread-Mesh. "seite" 1 ist nur links zu sehen, "seite" 2 nur rechts.
+const TEILUNG = pose([2.8, 19.4, 15.9], [2.8, 0, 6.4], [2.8, 0.8, 4.6], 7, 1.25);
+const links = (item) => (Array.isArray(item) ? [item[0], item[1], item[2], item[3] ?? 0, 1] : { ...item, seite: 1 });
+const rechts = (item) => (Array.isArray(item) ? [item[0], item[1], item[2], item[3] ?? 0, 2] : { ...item, seite: 2 });
+const LAMPE_PIN = pin('wohnlampe', 'Lampe', [-0.75, 0.3, 0.35]);
+const STERN_PINS = [
+  ...[pin('schalter', 'Schalter', [0.5, 0.3, 0.6]), LAMPE_PIN, pin('zentrale', 'Zentrale', [0.2, 0.3, 0.7]), pin('kontakt', 'Fensterkontakt', AM_FENSTER)].map(links),
+  ...[pin('schalter', 'Schalter', [0.5, 0.3, 0.6]), LAMPE_PIN, pin('flur', 'Router im Flur', [0.3, 0.3, 0.75]), pin('kueche', 'Router in der Küche', [-1.5, 0.35, 0.35])].map(rechts),
+];
+const sternNetz = (linienLinks, linienRechts, extra = {}) => ({
+  wach: ['flur', 'kueche'], wachSeite: 2, zeichen: STERN_PINS,
+  linien: [['schalter', 'zentrale', 'wlan'], ['zentrale', 'kontakt', 'frei'], ...linienLinks].map(links).concat([['schalter', 'flur', 'weg'], ...linienRechts].map(rechts)),
+  ...extra,
+});
+const UEBER_KUECHE = ['schalter', 'flur', 'kueche', 'wohnlampe'];
+const LICHT_AN = ankunft(0.5, 2);
+const STERN = [
+  { ...ruhe(TEILUNG), split: true, card: 'teilung', netz: sternNetz([['zentrale', 'wohnlampe', 'wlan']], [['flur', 'wohnlampe', 'weg'], ['flur', 'kueche', 'frei'], ['kueche', 'wohnlampe', 'frei']]) },
+  { // 1: Auf beiden Seiten fällt die direkte Strecke zur Lampe aus
+    camera: oben(TEILUNG), split: true, card: 'teilung',
+    netz: sternNetz([['zentrale', 'wohnlampe', 'tot']], [['flur', 'wohnlampe', 'tot'], ['flur', 'kueche', 'frei'], ['kueche', 'wohnlampe', 'frei']]),
+  },
+  { // 2: Beide Schalter werden gedrückt. Links fällt der Befehl an der Lücke herunter, rechts kommt er über die Küche an.
+    camera: oben(TEILUNG), split: true, card: 'teilung',
+    shipments: [
+      { name: 'stern', ab: 0.5, von: 'schalter', gross: G, seite: 1, parts: [['erscheinen', 'wlan'], ['flug', 'zentrale', STRECKE], ['hop'], ['flug', 'luecke', 1.2], ['fallen']] },
+      route('mesh', 0.5, UEBER_KUECHE, 'thread', { seite: 2 }),
+    ],
+    netz: sternNetz([['zentrale', 'wohnlampe', 'tot']], [['flur', 'wohnlampe', 'tot'], ['flur', 'kueche', 'weg', 1.6], ['kueche', 'wohnlampe', 'weg', 3.6]], {
+      licht: LICHT_AN,
+      wellen: [...wellen(0.5, ['schalter', 'zentrale'], { farbe: 'wlan', seite: 1 }), ...wellen(0.5, UEBER_KUECHE, { seite: 2 })],
+    }),
+    back: LICHT_AN + 2.6,
+  },
+];
+
+// "finden": Wie finden sich Geräte? Im WLAN fragt der Controller alle. Im Thread-Mesh würde das jeden Sensor wecken,
+// deshalb meldet sich jedes Gerät einmal beim Border Router an, und der antwortet für sie.
+const SENSOREN = ['kontakt', 'tuerkontakt', 'thermo', 'kuechenkontakt'];
+const SENSOR_VERSATZ = { kontakt: [0, 0.3, 0.5], tuerkontakt: [0.45, 0.3, -0.35], thermo: [0.55, 0.3, 0], kuechenkontakt: [-0.6, 0.3, 0.1] };
+const batterie = (art = 'batterie') => SENSOREN.map((an) => ({ an, art, versatz: SENSOR_VERSATZ[an], hoch: 0.34 }));
+const schlafen = (zeiten = IMMER) => SENSOREN.map((an) => ({ ...schlaf(an, zeiten), versatz: SENSOR_VERSATZ[an].map((v, i) => v + [0.42, 0.1, -0.3][i]), immer: false }));
+const FINDEN_PINS = [
+  pin('laptop', 'Controller', [-0.2, 0.3, 0.6]), pin('tv', 'Fernseher', [0, 0.3, 0.75]), pin('drucker', 'Drucker', [0.35, 0.3, 0.6]),
+  pin('levoit', 'Luftreiniger'), pin('flurlampe', 'Lampe', [-0.45, 0.3, 0.6]), pin('router', 'Border Router', [0, 0.3, 0.7]),
+];
+const THREAD = ['flur', 'kueche', 'wohn'];
+const FRAGE = { an: 'laptop', text: 'an alle: Wo ist 8FC7…?', art: 'gelb', versatz: [-0.2, 1.2, -0.55] };
+const SRP = SENSOREN.map((von, i) => ({ name: `srp${i}`, ab: 0.4 + 0.35 * i, von, gross: G, parts: [['erscheinen', 'thread'], ['flug', 'router', 1.7], ['eintauchen']] }));
+export const EINGETRAGEN = SRP.map((s) => s.ab + 0.3 + 1.7); // dann steht das Gerät im Telefonbuch
+const FINDEN = [
+  { ...ruhe(OBEN), netz: { raeume: true, wach: THREAD, zeichen: [...FINDEN_PINS, ...batterie(), ...schlafen()] } },
+  { // 1: WLAN. Die Frage geht an alle, nur die Lampe antwortet.
+    camera: oben(), shipments: [{ name: 'ich', ab: 2.5, von: 'flurlampe', gross: G, parts: [['erscheinen', 'wlan'], ['flug', 'laptop', 1.5], ['eintauchen']] }],
+    netz: {
+      raeume: true, wach: THREAD,
+      zeichen: [...FINDEN_PINS, ...batterie(), ...schlafen(), { ...FRAGE, von: 0.2 },
+        ...['tv', 'drucker', 'levoit'].map((an, i) => ({ an, text: '?', art: 'frage', versatz: [0.1, 1.1, -0.4], von: 1.3 + 0.15 * i })),
+        { an: 'flurlampe', text: 'Ich! fd00::12', art: 'blase', versatz: [-0.3, 1.2, -0.5], von: 2.2 }],
+      wellen: [0.2, 0.55, 0.9].map((at) => ({ at, von: 'laptop', farbe: 'wlan', radius: 12, dauer: 2.0 })),
+    },
+  },
+  { // 2: derselbe Ruf im Thread-Mesh. Jeder Router reicht ihn weiter, jeder Sensor wacht auf und verliert Batterie.
+    camera: oben(),
+    netz: {
+      raeume: true, wach: THREAD,
+      zeichen: [...FINDEN_PINS, ...SENSOREN.map((an) => ({ an, art: 'batterie', versatz: SENSOR_VERSATZ[an], hoch: 0.34, bis: 2.3 })), ...SENSOREN.map((an) => ({ an, art: 'leer', versatz: SENSOR_VERSATZ[an], hoch: 0.34, von: 2.3 })),
+        ...schlafen([[0, 1.5]]), ...SENSOREN.map((an, i) => ({ an, text: '!', art: 'warnung', versatz: SENSOR_VERSATZ[an].map((v, k) => v + [0.42, 0.1, -0.3][k]), hoch: 0.36, von: 1.7 + 0.1 * i }))],
+      wellen: [{ at: 0.2, von: 'router', farbe: 'orange', radius: 5.5, dauer: 1.4 }, ...THREAD.map((von, i) => ({ at: 0.9 + 0.25 * i, von, farbe: 'orange', radius: 4.2, dauer: 1.4 }))],
+    },
+  },
+  { // 3: Jedes Gerät meldet sich einmal beim Border Router an (SRP).
+    camera: oben(), card: 'buch', shipments: SRP,
+    netz: { raeume: true, wach: THREAD, zeichen: [...FINDEN_PINS, ...batterie(), ...schlafen([[3.2, Infinity]])], wellen: EINGETRAGEN.map((at) => ({ at, von: 'router', radius: 1.3 })) },
+  },
+  { // 4: Der Border Router antwortet aus seinem Telefonbuch. Die Sensoren schlafen weiter.
+    camera: oben(), card: 'buch',
+    shipments: [
+      { name: 'frage', ab: 0.5, von: 'laptop', gross: G, parts: [['erscheinen', 'wlan'], ['flug', 'router', 1.6], ['eintauchen']] },
+      { name: 'antwort', ab: 3.1, von: 'router', zettel: 'antwort', inhalt: 'zettel', zettelSkala: 1.7, gross: G, parts: [['erscheinen', 'wlan'], ['flug', 'laptop', 1.6], ['entfalten'], ['halt', 2.2], ['abgeben']] },
+    ],
+    netz: { raeume: true, wach: THREAD, zeichen: [...FINDEN_PINS, ...batterie(), ...schlafen(), { an: 'laptop', text: 'Wo ist 8FC7…?', art: 'gelb', versatz: [-0.2, 1.2, -0.55], von: 0.2, bis: 2.6 }], wellen: [{ at: 2.4, von: 'router', radius: 1.3 }] },
+    back: 9.2,
+  },
+];
+export const TREFFER = 2.4; // Sekunden nach Klick 4, bis der Border Router den Eintrag gefunden hat
+
 // Jeder Akt: Rahmen für das eingefrorene Bild und Schritte. Schritt = Anzahl der gezeigten Fragmente.
 export const ACTS = {
   heute: { picture: 'szene-1-standbild', steps: HEUTE },
@@ -190,6 +360,10 @@ export const ACTS = {
   bruecke: { picture: 'bild-bruecke', steps: BRUECKE },
   tuer: { picture: 'bild-tuer', steps: TUER },
   wg: { picture: 'bild-wg', steps: WG_STEPS },
+  fenster: { picture: 'bild-fenster', steps: FENSTERAKT },
+  mesh: { picture: 'bild-mesh', steps: MESH },
+  stern: { picture: 'bild-stern', steps: STERN },
+  finden: { picture: 'bild-finden', steps: FINDEN },
 };
 
 // Schilder an der Regalkante unter einem Gerät: Text, Ort und Breite in Metern
@@ -220,6 +394,13 @@ export function targets(act, step, t, arrival, landed) {
       return { ...quiet, mood: 0.42, fan: after(4, landed[4].befehl) && !after(6, landed[6].befehl) ? 1 : 0, internet: after(5, 1.9) ? 0 : 1 };
     case 'bruecke':
       return { ...quiet, mood: 0.12, hue: after(2, landed[2].toggle) ? 'warm' : 'aus' };
+    // Von oben bleibt die Sonne weg: Sie schiene sonst ohne Schatten in die Räume ohne Decke.
+    case 'fenster':
+    case 'mesh':
+    case 'stern':
+      return { ...quiet, mood: 0.9, rain: 0.3 };
+    case 'finden':
+      return { ...quiet, mood: 0.8 };
   }
   return {
     mood: MOOD[step],
@@ -240,7 +421,11 @@ export function targets(act, step, t, arrival, landed) {
 export function phoneState(act, step, t, landed, name) {
   const after = (s, t0 = 0) => step > s || (step === s && t >= t0);
   const wort = (bedingung, w) => (bedingung ? w : '');
-  if (name === 'karte') return wort(act === 'grenze' && after(2, 4.9), 'thread'); // der Umschlag bekommt sein grünes Blatt
+  if (name === 'karte') { // Karten über der Szene (apps.js)
+    if (act === 'fenster') return [wort(after(1, 0.05), 's1'), wort(after(2, 0.05), 's2')].join(' '); // die Spur zeichnet sich mit
+    if (act === 'finden') return [...EINGETRAGEN.map((t0, i) => wort(after(3, t0), `r${i + 1}`)), wort(after(4, TREFFER), 'treffer')].join(' ');
+    return wort(act === 'grenze' && after(2, 4.9), 'thread'); // der Umschlag bekommt sein grünes Blatt
+  }
   switch (act) {
     case 'reise':
       return [wort((step === 1 && t > 1.0) || (step === 2 && t > 1.3), 'tipp'), wort(after(1, landed[1].wlan) && !after(2, landed[2].thread), 'an')].join(' ');

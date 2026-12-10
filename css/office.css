@@ -414,3 +414,25 @@ canvas.szene {
 .szenenkarte .k-wechsel b + b { opacity: 0; color: #548235; font-weight: 700; }
 .szenenkarte[data-zustand~="thread"] .k-wechsel b { opacity: 0; }
 .szenenkarte[data-zustand~="thread"] .k-wechsel b + b { opacity: 1; }
+/* Spur des Funks auf der Folie "Der Fensterkontakt funkt nur kurz": unten in der Mitte */
+.szenenkarte[data-karte="funk"] { right: auto; left: 50%; top: auto; bottom: 4.5vh; width: 78vh; margin-left: -39vh; padding: 0.6vh 1.6vh 0.4vh; }
+.szenenkarte[data-karte="funk"].weg { transform: translateY(3vh); }
+.szenenkarte svg { display: block; width: 100%; }
+.szenenkarte svg text { font-size: 21px; fill: #404040; }
+.szenenkarte .k-achse { fill: none; stroke: #BFBFBF; stroke-width: 2; }
+.szenenkarte .k-spur { fill: none; stroke: #70AD47; stroke-width: 5; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.szenenkarte text.k-s1, .szenenkarte text.k-s2 { opacity: 0; transition: opacity 0.5s 1.4s; }
+.szenenkarte[data-zustand~="s1"] .k-s1 { stroke-dashoffset: 0; opacity: 1; }
+.szenenkarte[data-zustand~="s2"] .k-s2 { stroke-dashoffset: 0; opacity: 1; }
+.szenenkarte[data-zustand~="s1"] path.k-s1 { transition: stroke-dashoffset 10.5s linear; }
+.szenenkarte[data-zustand~="s2"] path.k-s2 { transition: stroke-dashoffset 7.5s linear; }
+/* Geteiltes Bild auf der Folie "Stern und Mesh im Vergleich": zwei Namen und eine Linie in der Mitte */
+.szenenkarte[data-karte="teilung"] { left: 0; right: 0; top: 0; width: auto; height: 100vh; background: none; border: 0; box-shadow: none; }
+.szenenkarte[data-karte="teilung"] b { position: absolute; top: 4vh; width: 50%; text-align: center; color: #fff; font-size: 4.6vh; text-shadow: 0 0.2vh 1vh rgba(0, 0, 0, 0.7); }
+.szenenkarte[data-karte="teilung"] b + b { left: 50%; }
+.szenenkarte[data-karte="teilung"] i { position: absolute; left: 50%; top: 0; bottom: 0; width: 0.5vh; margin-left: -0.25vh; background: #fff; box-shadow: 0 0 1.2vh rgba(0, 0, 0, 0.5); }
+/* Telefonbuch auf der Folie "Wie finden sich Geräte?" */
+.szenenkarte[data-karte="buch"] { width: 40vh; }
+.szenenkarte[data-karte="buch"] .k-zeile { opacity: 0; transition: opacity 0.4s, background 0.3s; }
+.szenenkarte[data-zustand~="r1"] .k-b1, .szenenkarte[data-zustand~="r2"] .k-b2, .szenenkarte[data-zustand~="r3"] .k-b3, .szenenkarte[data-zustand~="r4"] .k-b4 { opacity: 1; }
+.szenenkarte[data-zustand~="treffer"] .k-b1 { background: #FBE5D6; font-weight: 700; }

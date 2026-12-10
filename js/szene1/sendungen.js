@@ -15,14 +15,20 @@
 //   ['ablegen', x, y]      der Zettel bleibt klein neben dem Gerät hängen
 //   ['verschwinden']       der Inhalt schrumpft an seinem Platz weg
 //   ['halt', dauer]        Pause
+//   ['hop']                Zwischenhalt an einem Router: der Flieger taucht kurz ein und fliegt weiter
+//   ['wartet', funk, dauer, von]  der fertige Flieger schwebt am Start, als wäre er eben von "von" gekommen
+//   ['fallen']             der Flieger kommt nicht weiter: Er fällt und verblasst
+// Angaben an der Sendung: tempo (Dauer der Teile), bleibt (liegt nach dem Ende weiter im Bild), bis (letzter Schritt, in dem
+// sie liegen bleibt), gross (Abstand zur Kamera in Metern, ab dem das Papier mitwächst: so bleibt es von oben lesbar),
+// seite (1 oder 2: nur in dieser Hälfte des geteilten Bildes zu sehen).
 // Jede Stellung hängt nur von der Zeit seit dem Klick ab. So bleibt jeder Klick unterbrechbar, auch rückwärts.
 import * as THREE from 'three';
 import { ACTS } from './ablauf.js';
 import { createBundle, UH, ZH } from './papier.js';
 
-const DAUER = { zettel: 0.8, umschlag: 0.8, falten: 0.75, erscheinen: 0.3, entfalten: 0.75, oeffnen: 0.75, wenden: 1.0, abgeben: 0.35, verschwinden: 0.3, eintauchen: 0.25, einziehen: 0.45, auslegen: 0.9, ablegen: 0.6 };
+const DAUER = { zettel: 0.8, umschlag: 0.8, falten: 0.75, erscheinen: 0.3, entfalten: 0.75, oeffnen: 0.75, wenden: 1.0, abgeben: 0.35, verschwinden: 0.3, eintauchen: 0.25, einziehen: 0.45, auslegen: 0.9, ablegen: 0.6, hop: 0.5, fallen: 0.9 };
 // tempo: so viel länger dauert jeder Teil dieser Sendung. Eine Pause bleibt, wie sie ist.
-const dauer = (part, tempo = 1) => (part[0] === 'halt' ? part[1] : tempo * (part[0] === 'flug' ? part[2] : DAUER[part[0]]));
+const dauer = (part, tempo = 1) => (part[0] === 'halt' ? part[1] : part[0] === 'wartet' ? part[2] : tempo * (part[0] === 'flug' ? part[2] : DAUER[part[0]]));
 
 const clamp01 = (x) => Math.min(Math.max(x, 0), 1);
 const glatt = (x) => x * x * (3 - 2 * x);
@@ -69,8 +75,9 @@ export function createShipments(scene, room, camera, extra = {}) {
       for (const spec of s.shipments ?? []) {
         let t = 0;
         const parts = spec.parts.map((part) => ({ part, t0: t, t1: (t += dauer(part, spec.tempo)) }));
-        const funk = spec.parts.filter((p) => p[0] === 'falten' || p[0] === 'erscheinen').map((p) => p[1]);
+        const funk = spec.parts.filter((p) => ['falten', 'erscheinen', 'wartet'].includes(p[0])).map((p) => p[1]);
         const bundle = createBundle({ ...spec, funk: [...new Set(funk)] });
+        if (spec.seite) bundle.group.traverse((o) => o.layers.set(spec.seite));
         scene.add(bundle.group);
         all.push({ act, step, spec, parts, end: spec.ab + t, bundle, phase: all.length * 1.7 });
         times[spec.name] = spec.ab + t;
@@ -111,7 +118,7 @@ export function createShipments(scene, room, camera, extra = {}) {
     richtung.set(0, 0, -1).applyQuaternion(camera.quaternion);
     let fliegt = false;
 
-    for (const { part, t0, t1 } of s.parts) {
+    for (const [i, { part, t0, t1 }] of s.parts.entries()) {
       if (t < t0) break;
       const u = clamp01((t - t0) / (t1 - t0));
       const fertig = t >= t1;
@@ -148,6 +155,24 @@ export function createShipments(scene, room, camera, extra = {}) {
           pos.lerpVectors(start.ort, schweb, glatt(u));
           richtung.subVectors(ort(s.parts.find((p) => p.part[0] === 'flug').part[1]).schweb, schweb).normalize();
           break;
+        case 'fallen':
+          z.blattWeg = u * u;
+          pos.y -= 0.25 * u * u;
+          if (fertig) z.weg = true;
+          break;
+        case 'wartet':
+          z.blatt = part[1];
+          z.falt = z.flug = 1;
+          richtung.subVectors(schweb, ort(part[3]).schweb).normalize();
+          break;
+        case 'hop': { // kurz in den Router hinein, dann zeigt die Spitze schon zur nächsten Strecke
+          const k = glatt(Math.sin(Math.PI * u));
+          pos.lerpVectors(schweb, ziel, 0.8 * k);
+          z.skala = 1 - 0.5 * k;
+          const weiter = s.parts.slice(i + 1).find((p) => p.part[0] === 'flug');
+          if (weiter && u > 0.5) richtung.subVectors(ort(weiter.part[1]).schweb, schweb).normalize();
+          break;
+        }
         case 'flug': {
           const nach = ort(part[1]);
           a.copy(schweb);
@@ -222,7 +247,8 @@ export function createShipments(scene, room, camera, extra = {}) {
     if (z.weg) return null;
     if (!fliegt) pos.y += 0.005 * Math.sin(time * 1.7 + s.phase);
     bundle.group.position.copy(pos);
-    bundle.group.scale.setScalar(Math.max(z.skala, 1e-4));
+    const fern = spec.gross ? Math.max(camera.position.distanceTo(pos) / spec.gross, 1) : 1;
+    bundle.group.scale.setScalar(Math.max(z.skala * fern, 1e-4));
     bundle.flach.quaternion.copy(camera.quaternion);
 
     for (const [name, sheet] of Object.entries(bundle.sheets)) {
@@ -271,7 +297,7 @@ export function createShipments(scene, room, camera, extra = {}) {
       this.focus = null;
       let moving = false;
       for (const s of all) {
-        const stays = s.spec.bleibt && s.act === act && step > s.step;
+        const stays = s.spec.bleibt && s.act === act && step > s.step && step <= (s.spec.bis ?? Infinity);
         const now = s.act === act && s.step === step && t >= s.spec.ab && (t < s.end || s.spec.bleibt);
         if (!stays && !now) {
           s.bundle.group.visible = false;
